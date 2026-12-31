@@ -1,0 +1,40 @@
+name: Daily Opportunity Sync (₹0 Free Filter)
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC (05:30 AM IST)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run daily free-only opportunity sync
+        run: npm run sync
+
+      - name: Verify TypeScript & production build
+        run: npm run build
+
+      - name: Commit updated opportunities dataset
+        run: |
+          if git diff --quiet public/data/; then
+            echo "No new changes in public/data/ today."
+            exit 0
+          fi
+          git config user.name "zerofee-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/data/opportunities.json public/data/sync-meta.json
+          git commit -m "chore(data): daily sync verified ₹0 opportunities ($(date -u +%Y-%m-%d))"
+          git push

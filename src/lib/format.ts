@@ -29,6 +29,46 @@ export function isClosingSoon(opp: Opportunity): boolean {
   return days !== null && days >= 0 && days <= 7;
 }
 
+export function formatLiveDeadline(
+  deadlineIso: string | null,
+  fallbackLabel: string
+): string {
+  // Keep explicit start-date labels for live contests (CodeChef/Codeforces/LeetCode/Devpost)
+  if (!deadlineIso || /^(Starts in|Live\s*·|about\s+)/i.test(fallbackLabel)) {
+    return fallbackLabel;
+  }
+  const target = new Date(deadlineIso);
+  if (Number.isNaN(target.getTime())) return fallbackLabel;
+
+  const now = new Date();
+  const istOpts: Intl.DateTimeFormatOptions = {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  };
+  const todayIst = new Intl.DateTimeFormat('en-CA', istOpts).format(now);
+  const targetIst = new Intl.DateTimeFormat('en-CA', istOpts).format(target);
+  const datePart = target.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+
+  if (target.getTime() < now.getTime()) return `Closed · ${datePart}`;
+  if (todayIst === targetIst) return `Closes today · ${datePart}`;
+
+  const diffDays = Math.ceil(
+    (new Date(`${targetIst}T00:00:00+05:30`).getTime() -
+      new Date(`${todayIst}T00:00:00+05:30`).getTime()) /
+      (1000 * 60 * 60 * 24)
+  );
+  if (diffDays === 1) return `Tomorrow · ${datePart}`;
+  if (diffDays > 1 && diffDays <= 14) return `${diffDays} days left · ${datePart}`;
+  return datePart;
+}
+
 export function formatSyncTimestamp(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return 'Recently';

@@ -26,7 +26,7 @@ export function Header({
   onToggleTheme,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--header-bg)]/95 backdrop-blur-sm">
       <div className="page-container flex h-[60px] items-center justify-between gap-4">
         {/* Brand */}
         <button
@@ -55,16 +55,16 @@ export function Header({
                 key={id}
                 type="button"
                 onClick={() => onChangeView(id)}
-                className={`ui-transition ui-press relative inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap cursor-pointer ${
+                className={`ui-transition ui-press relative inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] whitespace-nowrap cursor-pointer ${
                   active
                     ? 'bg-[var(--surface-muted)] text-[var(--ink)] font-semibold'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--surface)] hover:text-[var(--ink)]'
+                    : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
                 <span>{label}</span>
                 {id === 'saved' && savedCount > 0 && (
-                  <span className="tabular-nums rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--accent)]">
+                  <span className="tabular-nums rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[var(--accent)]">
                     {savedCount}
                   </span>
                 )}
@@ -78,7 +78,7 @@ export function Header({
           <button
             type="button"
             onClick={() => onChangeView('sync')}
-            className="ui-transition hidden h-8 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[12px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)] lg:inline-flex cursor-pointer"
+            className="ui-transition hidden h-8 items-center gap-2 rounded-full bg-[var(--surface-muted)] px-3 text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] lg:inline-flex cursor-pointer"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--free)]" aria-hidden="true" />
             <span className="tabular-nums">{totalFreeCount} free</span>
@@ -87,7 +87,7 @@ export function Header({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)] cursor-pointer"
+            className="ui-transition ui-press flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--surface-muted)] text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
             {theme === 'dark' ? (

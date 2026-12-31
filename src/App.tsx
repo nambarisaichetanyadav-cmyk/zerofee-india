@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
+  ChevronDown,
   LayoutGrid,
   List,
   RefreshCw,
@@ -506,16 +507,16 @@ export default function App() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setCategory(tab.id)}
-                        className={`ui-transition ui-press inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-[13px] font-medium cursor-pointer ${
+                        className={`ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] cursor-pointer ${
                           active
-                            ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                            ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
+                            : 'bg-[var(--surface-muted)] font-medium text-[var(--ink-secondary)] hover:bg-[var(--border)] hover:text-[var(--ink)]'
                         }`}
                       >
                         <span>{tab.label}</span>
                         <span
                           className={`tabular-nums text-[12px] ${
-                            active ? 'text-[var(--accent)]/80' : 'text-[var(--ink-tertiary)]'
+                            active ? 'opacity-75' : 'text-[var(--ink-tertiary)]'
                           }`}
                         >
                           {count}
@@ -614,29 +615,35 @@ export default function App() {
                     <label htmlFor="sort-select" className="sr-only">
                       Sort opportunities
                     </label>
-                    <select
-                      id="sort-select"
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as SortOption)}
-                      className="ui-transition h-8 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[12px] font-medium text-[var(--ink)] hover:border-[var(--border-strong)]"
-                    >
-                      <option value="closing_soon">Closing soon</option>
-                      <option value="popular">Most popular</option>
-                      <option value="reward">Highest prize / stipend</option>
-                      <option value="newest">Recently synced</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="sort-select"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as SortOption)}
+                        className="ui-transition h-8 appearance-none rounded-lg bg-[var(--surface-muted)] pl-3 pr-7 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--border)] cursor-pointer"
+                      >
+                        <option value="closing_soon">Closing soon</option>
+                        <option value="popular">Most popular</option>
+                        <option value="reward">Highest reward</option>
+                        <option value="newest">Recently synced</option>
+                      </select>
+                      <ChevronDown
+                        className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-tertiary)]"
+                        aria-hidden="true"
+                      />
+                    </div>
 
                     <div
-                      className="inline-flex h-8 items-center rounded-md border border-[var(--border)] bg-[var(--surface)] p-0.5"
+                      className="inline-flex h-8 items-center rounded-lg bg-[var(--surface-muted)] p-0.5"
                       role="group"
                       aria-label="View layout"
                     >
                       <button
                         type="button"
                         onClick={() => setViewMode('grid')}
-                        className={`ui-transition flex h-6.5 w-7 items-center justify-center rounded cursor-pointer ${
+                        className={`ui-transition flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
                           viewMode === 'grid'
-                            ? 'bg-[var(--surface-muted)] text-[var(--ink)]'
+                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[var(--card-shadow)]'
                             : 'text-[var(--ink-tertiary)] hover:text-[var(--ink)]'
                         }`}
                         aria-label="Grid view"
@@ -647,9 +654,9 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setViewMode('list')}
-                        className={`ui-transition flex h-6.5 w-7 items-center justify-center rounded cursor-pointer ${
+                        className={`ui-transition flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
                           viewMode === 'list'
-                            ? 'bg-[var(--surface-muted)] text-[var(--ink)]'
+                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[var(--card-shadow)]'
                             : 'text-[var(--ink-tertiary)] hover:text-[var(--ink)]'
                         }`}
                         aria-label="List view"

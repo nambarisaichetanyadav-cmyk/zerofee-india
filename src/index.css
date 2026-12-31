@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* Crisp, Airy Light Mode (Linear / Vercel / Stripe Light aesthetic) */
-  --bg: #f8f9fb;
+  /* Calm, Airy Light Mode — minimal borders, generous whitespace */
+  --bg: #f6f7f9;
   --surface: #ffffff;
   --surface-hover: #f3f4f6;
-  --surface-muted: #eff1f5;
+  --surface-muted: #f0f2f5;
+  --header-bg: #ffffff;
   --ink: #0f172a;
   --ink-secondary: #475569;
   --ink-tertiary: #64748b;
-  --border: #e5e7eb;
-  --border-strong: #cbd5e1;
-  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.01);
-  --card-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --border: #e8eaee;
+  --border-strong: #d1d5db;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --card-shadow-hover: 0 6px 20px rgba(15, 23, 42, 0.06);
 
   /* Brand Accent */
   --accent: #2563eb;
@@ -20,10 +21,10 @@
   --accent-soft: #eff6ff;
   --accent-border: #bfdbfe;
 
-  /* Semantic Status (calibrated for daylight legibility) */
+  /* Semantic Status (quiet, borderless tints) */
   --free: #047857;
   --free-soft: #ecfdf5;
-  --free-border: #a7f3d0;
+  --free-border: transparent;
   --warn: #b45309;
   --warn-soft: #fffbeb;
   --danger: #be123c;
@@ -41,6 +42,7 @@
   --surface: #12161f;
   --surface-hover: #171c28;
   --surface-muted: #1a202e;
+  --header-bg: #0b0d12;
   --ink: #f3f5f9;
   --ink-secondary: #a1aab8;
   --ink-tertiary: #6f7a8e;

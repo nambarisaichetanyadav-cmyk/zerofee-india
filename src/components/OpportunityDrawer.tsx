@@ -12,6 +12,7 @@ import {
   CATEGORY_META,
   MODE_LABEL,
   formatCount,
+  formatLiveDeadline,
   formatSyncTimestamp,
 } from '../lib/format';
 import type { Opportunity } from '../types';
@@ -58,9 +59,12 @@ export function OpportunityDrawer({
   if (!opp) return null;
   const cat = CATEGORY_META[opp.category];
   const reward =
-    opp.rewardLabel && !/^\$\s*0\b/i.test(opp.rewardLabel)
+    opp.rewardLabel &&
+    !/^\$\s*0\b/i.test(opp.rewardLabel) &&
+    !/see\s+(official\s+)?(details|page|listing|contest)/i.test(opp.rewardLabel)
       ? opp.rewardLabel
-      : 'See official listing';
+      : 'Check official page';
+  const deadlineText = formatLiveDeadline(opp.deadlineIso, opp.deadlineLabel);
 
   async function handleCopy() {
     if (!opp) return;
@@ -138,7 +142,7 @@ export function OpportunityDrawer({
             <div className="flex items-start justify-between gap-4 py-3">
               <dt className="text-[var(--ink-tertiary)]">Deadline</dt>
               <dd className="text-right font-medium tabular-nums text-[var(--ink)]">
-                {opp.deadlineLabel}
+                {deadlineText}
               </dd>
             </div>
             <div className="flex items-start justify-between gap-4 py-3">

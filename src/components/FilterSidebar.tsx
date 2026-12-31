@@ -131,7 +131,7 @@ export function FilterSidebar({
             id="location-filter"
             value={filters.locationFilter}
             onChange={(e) => onChange({ ...filters, locationFilter: e.target.value })}
-            className="ui-transition h-9 w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-3 pr-8 text-[13px] text-[var(--ink)] hover:border-[var(--border-strong)]"
+            className="clean-select ui-transition h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-3 pr-8 text-[13px] text-[var(--ink)] hover:border-[var(--border-strong)]"
           >
             <option value="">All India</option>
             {availableLocations.map((loc) => (

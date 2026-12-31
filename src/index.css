@@ -150,10 +150,20 @@ h1, h2, h3, h4 {
   top: 12px;
 }
 
-/* Skip layout/paint for offscreen directory cards */
+/* Prevent blank flash when clicking Load More */
 .card-cv {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 260px;
+  contain: layout style;
+}
+
+/* Guarantee single custom chevron on selects (no native browser arrow) */
+select.clean-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+select.clean-select::-ms-expand {
+  display: none;
 }
 
 /* Minimal purposeful transitions only */

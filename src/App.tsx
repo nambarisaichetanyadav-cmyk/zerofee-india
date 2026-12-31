@@ -19,7 +19,6 @@ import flagshipData from './data/flagship-portals.json';
 import {
   CATEGORY_META,
   formatSyncTimestamp,
-  getDaysRemaining,
   isClosingSoon,
 } from './lib/format';
 import {
@@ -338,10 +337,11 @@ export default function App() {
       if (sortBy === 'newest') {
         return new Date(b.syncedAtIso).getTime() - new Date(a.syncedAtIso).getTime();
       }
-      const da = getDaysRemaining(a.deadlineIso);
-      const db = getDaysRemaining(b.deadlineIso);
-      const va = da !== null && da >= 0 ? da : 99999;
-      const vb = db !== null && db >= 0 ? db : 99999;
+      const nowMs = Date.now();
+      const ta = a.deadlineIso ? new Date(a.deadlineIso).getTime() : Number.POSITIVE_INFINITY;
+      const tb = b.deadlineIso ? new Date(b.deadlineIso).getTime() : Number.POSITIVE_INFINITY;
+      const va = !Number.isNaN(ta) && ta >= nowMs - 2 * 3600 * 1000 ? ta : Number.POSITIVE_INFINITY;
+      const vb = !Number.isNaN(tb) && tb >= nowMs - 2 * 3600 * 1000 ? tb : Number.POSITIVE_INFINITY;
       if (va !== vb) return va - vb;
       return (b.participantsCount || 0) - (a.participantsCount || 0);
     });
@@ -620,7 +620,7 @@ export default function App() {
                         id="sort-select"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="ui-transition h-8 appearance-none rounded-lg bg-[var(--surface-muted)] pl-3 pr-7 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--border)] cursor-pointer"
+                        className="clean-select ui-transition h-8 rounded-lg bg-[var(--surface-muted)] pl-3 pr-7 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--border)] cursor-pointer"
                       >
                         <option value="closing_soon">Closing soon</option>
                         <option value="popular">Most popular</option>

@@ -29,6 +29,58 @@ function isBeginner(opp: Opportunity): boolean {
   return /beginner|student|fresher|all|open to|first.?time|undergraduate|college/.test(hay);
 }
 
+function computeSerial(code: string, id: string): string {
+  const digits = id.replace(/\D/g, '').slice(-6);
+  if (digits.length >= 4) return digits.padStart(6, '0');
+  return code.replace('HS-', '100');
+}
+
+function computePrizeShort(prize: string | null): string {
+  if (!prize) return 'See page';
+  const cleaned = prize.replace(/\s*(pool|prizes?)\s*$/i, '').trim();
+  const inr = cleaned.match(/₹\s*([\d,]+)/);
+  if (inr) {
+    const n = Number(inr[1].replace(/,/g, ''));
+    if (n >= 10000000) return `₹${(n / 10000000).toFixed(1).replace(/\.0$/, '')}Cr`;
+    if (n >= 100000) return `₹${(n / 100000).toFixed(1).replace(/\.0$/, '')}L`;
+    if (n >= 1000) return `₹${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+    return `₹${n}`;
+  }
+  const usd = cleaned.match(/\$\s*([\d,]+)/);
+  if (usd) {
+    const n = Number(usd[1].replace(/,/g, ''));
+    if (n >= 1000) return `$${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+    return `$${n}`;
+  }
+  return cleaned.length > 14 ? `${cleaned.slice(0, 12)}…` : cleaned;
+}
+
+function computeCloseParts(
+  iso: string | null,
+  fallback: string,
+  nowMs: number
+): { date: string; sub: string; urgent: boolean } {
+  if (!iso) {
+    return {
+      date: fallback.replace(/^(TODAY|TMRW)\s*·\s*/i, '').slice(0, 10) || 'OPEN',
+      sub: 'Open now',
+      urgent: false,
+    };
+  }
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) {
+    return { date: 'OPEN', sub: fallback.slice(0, 16), urgent: false };
+  }
+  const dateStr = d
+    .toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })
+    .toUpperCase();
+  const diffDays = Math.ceil((d.getTime() - nowMs) / 86400000);
+  if (diffDays <= 0) return { date: dateStr, sub: 'today', urgent: true };
+  if (diffDays === 1) return { date: dateStr, sub: 'tomorrow', urgent: true };
+  if (diffDays <= 7) return { date: dateStr, sub: `in ${diffDays} days`, urgent: true };
+  return { date: dateStr, sub: `in ${diffDays} days`, urgent: false };
+}
+
 export function formatDepartureTime(deadlineIso: string | null, fallback: string): string {
   if (!deadlineIso) return fallback;
   const target = new Date(deadlineIso);
@@ -42,13 +94,11 @@ export function formatDepartureTime(deadlineIso: string | null, fallback: string
   };
   const todayKey = new Intl.DateTimeFormat('en-CA', ist).format(now);
   const targetKey = new Intl.DateTimeFormat('en-CA', ist).format(target);
-  const datePart = target.toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    timeZone: 'Asia/Kolkata',
-  }).toUpperCase();
+  const datePart = target
+    .toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' })
+    .toUpperCase();
 
-  if (target.getTime() < now.getTime()) return `DEPARTED`;
+  if (target.getTime() < now.getTime()) return 'DEPARTED';
   if (todayKey === targetKey) return `TODAY · ${datePart}`;
   const diffDays = Math.ceil(
     (new Date(`${targetKey}T00:00:00+05:30`).getTime() -
@@ -66,14 +116,16 @@ export function isClosingWithinDays(d: Destination, days: number): boolean {
   return diff >= 0 && diff <= days * 86400000;
 }
 
-export function adaptOpportunityToDestination(opp: Opportunity, index: number): Destination {
+export function adaptOpportunityToDestination(
+  opp: Opportunity,
+  index: number,
+  nowMs: number = Date.now()
+): Destination {
   const kind = mapKind(opp);
-  const nowMs = Date.now();
   const endMs = opp.deadlineIso ? new Date(opp.deadlineIso).getTime() : NaN;
   const isOpen = Number.isNaN(endMs) ? true : endMs >= nowMs - 2 * 3600 * 1000;
   const teamLabel = opp.teamSizeLabel || (kind === 'hackathon' ? '1–4 members' : 'Individual');
-  const isIndividualAllowed =
-    /individual|solo|1\s*[–-]/i.test(teamLabel) || kind !== 'hackathon';
+  const isIndividualAllowed = /individual|solo|1\s*[–-]/i.test(teamLabel) || kind !== 'hackathon';
 
   const cleanPrize =
     opp.rewardLabel &&
@@ -82,9 +134,12 @@ export function adaptOpportunityToDestination(opp: Opportunity, index: number): 
       ? opp.rewardLabel
       : null;
 
+  const code = `HS-${String(index + 1).padStart(3, '0')}`;
+  const closeParts = computeCloseParts(opp.deadlineIso, opp.deadlineLabel, nowMs);
+
   return {
     id: opp.id,
-    code: `HS-${String(index + 1).padStart(3, '0')}`,
+    code,
     platform: PLATFORM_MAP[opp.source] || 'PLT 10',
     title: opp.title,
     organizer: opp.organizer,
@@ -95,7 +150,13 @@ export function adaptOpportunityToDestination(opp: Opportunity, index: number): 
     city: opp.city,
     source: opp.source,
     url: opp.url,
-    bannerUrl: opp.logoUrl,
+    bannerUrl: opp.coverUrl || null,
+    logoUrl: opp.logoUrl || null,
+    serial: computeSerial(code, opp.id),
+    prizeShort: computePrizeShort(cleanPrize),
+    closeDate: closeParts.date,
+    closeSub: closeParts.sub,
+    isUrgent: closeParts.urgent,
     isFree: opp.entryFee === 0,
     feeLabel: opp.entryFee === 0 ? 'FREE · ₹0' : 'CHECK FEE',
     prizeLabel: cleanPrize,
@@ -123,8 +184,8 @@ export function adaptOpportunityToDestination(opp: Opportunity, index: number): 
     ],
     faqs: [
       { q: 'Is registration really free?', a: opp.feeVerifiedNote },
-      { q: 'Where do I officially submit my registration?', a: `Click "Board / Register" to open the official ${opp.source} page directly.` },
-      { q: 'Can I find a crew here first?', a: 'Yes — open Find Your Crew to match with builders who bring complementary skills.' },
+      { q: 'Where do I officially submit my registration?', a: `Click "Register on Official Site" to open the official ${opp.source} page directly.` },
+      { q: 'Can I find a crew here first?', a: 'Yes — open Team Finder to match with builders who bring complementary skills.' },
     ],
     syncedAtIso: opp.syncedAtIso,
   };
@@ -133,16 +194,17 @@ export function adaptOpportunityToDestination(opp: Opportunity, index: number): 
 export function adaptSubmissionToDestination(sub: EventSubmission, index: number): Destination {
   const isFree = /^\s*(free|0|₹\s*0|rs\.?\s*0)\b/i.test((sub.entryFee || 'free').trim());
   const deadlineMs = sub.deadline ? new Date(sub.deadline).getTime() : NaN;
-  // Treat date-only YYYY-MM-DD deadline as end-of-day IST
   const endMs =
     sub.deadline && /^\d{4}-\d{2}-\d{2}$/.test(sub.deadline.trim())
       ? new Date(`${sub.deadline.trim()}T23:59:59+05:30`).getTime()
       : deadlineMs;
   const isOpen = Number.isNaN(endMs) ? true : endMs >= Date.now();
+  const code = `ST-${String(index + 1).padStart(2, '0')}`;
+  const closeParts = computeCloseParts(sub.deadline || null, sub.deadline || 'Open', Date.now());
 
   return {
     id: `sub-${sub.id}`,
-    code: `ST-${String(index + 1).padStart(2, '0')}`,
+    code,
     platform: 'PLT 12',
     title: sub.title,
     organizer: sub.organizer,
@@ -154,6 +216,12 @@ export function adaptSubmissionToDestination(sub: EventSubmission, index: number
     source: 'Community Submission',
     url: sub.registrationUrl,
     bannerUrl: sub.bannerUrl || null,
+    logoUrl: null,
+    serial: computeSerial(code, sub.id),
+    prizeShort: computePrizeShort(sub.prizePool || null),
+    closeDate: closeParts.date,
+    closeSub: closeParts.sub,
+    isUrgent: closeParts.urgent,
     isFree,
     feeLabel: isFree ? 'FREE · ₹0' : sub.entryFee,
     prizeLabel: sub.prizePool || null,

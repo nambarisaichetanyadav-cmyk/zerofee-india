@@ -126,14 +126,28 @@ export function DestinationDetailModal({
           {/* Hero Boarding Pass */}
           <div className="overflow-hidden rounded-xl border border-[#e4dccb] bg-white shadow-sm">
             <div className="grid grid-cols-1 md:grid-cols-12">
-              <div className="flex min-h-[160px] items-center justify-center bg-[#181818] p-6 md:col-span-5">
-                {d.bannerUrl && /cloudfront\.net.*challenge_thumbnails/i.test(d.bannerUrl) ? (
-                  <img src={d.bannerUrl} alt="" className="max-h-40 w-full rounded-lg object-cover" />
+              <div className="flex min-h-[180px] items-center justify-center overflow-hidden bg-[#181818] md:col-span-5">
+                {d.bannerUrl ? (
+                  <img
+                    src={d.bannerUrl}
+                    alt={`${d.title} cover`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : d.logoUrl ? (
+                  <div className="flex h-full w-full items-center justify-center bg-[#f2ede0] p-6">
+                    <img
+                      src={d.logoUrl}
+                      alt={d.organizer}
+                      className="h-28 w-28 rounded-xl border border-[#dfd5c0] bg-white object-contain p-2 shadow-xs"
+                    />
+                  </div>
                 ) : (
-                  <div className="w-full rounded-md border-2 border-[#FFD400] px-4 py-3 text-center">
-                    <p className="font-display text-[22px] font-extrabold uppercase leading-tight text-[#FFD400]">
-                      {d.title}
-                    </p>
+                  <div className="w-full px-6">
+                    <div className="rounded-md border-2 border-[#FFD400] px-4 py-3 text-center">
+                      <p className="font-display text-[22px] font-extrabold uppercase leading-tight text-[#FFD400]">
+                        {d.title}
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

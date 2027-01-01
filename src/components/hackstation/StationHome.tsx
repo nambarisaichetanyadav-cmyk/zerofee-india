@@ -211,54 +211,101 @@ export function StationHome({
 
   return (
     <div className="pb-16">
-      {/* Subtle Illustrated Railway Station Skyline Ribbon */}
+      {/* Atmospheric Vintage Railway Terminal & Express Locomotive Banner */}
       <div className="w-full overflow-hidden bg-[#181818]" aria-hidden="true">
         <svg
-          viewBox="0 0 1440 78"
-          className="block h-[54px] w-full sm:h-[70px]"
+          viewBox="0 0 1440 108"
+          className="block h-[74px] w-full sm:h-[96px]"
           preserveAspectRatio="xMidYMax slice"
         >
-          <rect width="1440" height="78" fill="#181818" />
-          {/* Distant skyline blocks */}
-          <rect x="40" y="34" width="60" height="44" fill="#232323" />
-          <rect x="120" y="22" width="48" height="56" fill="#212121" />
-          <rect x="200" y="38" width="84" height="40" fill="#242424" />
-          <rect x="330" y="26" width="56" height="52" fill="#222222" />
-          <rect x="420" y="36" width="90" height="42" fill="#252525" />
-          <rect x="930" y="34" width="88" height="44" fill="#242424" />
-          <rect x="1060" y="24" width="52" height="54" fill="#222222" />
-          <rect x="1150" y="38" width="76" height="40" fill="#252525" />
-          <rect x="1270" y="20" width="54" height="58" fill="#212121" />
-          <rect x="1350" y="34" width="64" height="44" fill="#232323" />
+          <defs>
+            <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#141414" />
+              <stop offset="100%" stopColor="#231f16" />
+            </linearGradient>
+          </defs>
+          <rect width="1440" height="108" fill="url(#hs-sky)" />
+          {/* Subtle warm radial glow behind central station clock */}
+          <circle cx="720" cy="60" r="140" fill="#FFD400" opacity="0.06" />
+          {/* Distant city skyline */}
+          <g fill="#22201c">
+            <rect x="20" y="54" width="52" height="54" />
+            <rect x="86" y="40" width="44" height="68" />
+            <rect x="148" y="60" width="76" height="48" />
+            <rect x="244" y="46" width="54" height="62" />
+            <rect x="318" y="56" width="84" height="52" />
+            <rect x="424" y="48" width="60" height="60" />
+            <rect x="956" y="50" width="62" height="58" />
+            <rect x="1038" y="42" width="48" height="66" />
+            <rect x="1104" y="58" width="78" height="50" />
+            <rect x="1202" y="46" width="54" height="62" />
+            <rect x="1276" y="54" width="70" height="54" />
+            <rect x="1364" y="38" width="58" height="70" />
+          </g>
           {/* Glowing warm windows */}
-          <g fill="#FFD400" opacity="0.65">
-            <rect x="52" y="42" width="5" height="6" />
-            <rect x="66" y="42" width="5" height="6" />
-            <rect x="132" y="32" width="5" height="6" />
-            <rect x="148" y="46" width="5" height="6" />
-            <rect x="220" y="48" width="5" height="6" />
-            <rect x="252" y="48" width="5" height="6" />
-            <rect x="346" y="38" width="5" height="6" />
-            <rect x="444" y="46" width="5" height="6" />
-            <rect x="954" y="46" width="5" height="6" />
-            <rect x="1076" y="34" width="5" height="6" />
-            <rect x="1174" y="48" width="5" height="6" />
-            <rect x="1286" y="32" width="5" height="6" />
-            <rect x="1370" y="44" width="5" height="6" />
+          <g fill="#FFD400" opacity="0.55">
+            <rect x="32" y="64" width="4" height="5" />
+            <rect x="44" y="64" width="4" height="5" />
+            <rect x="98" y="50" width="4" height="5" />
+            <rect x="110" y="66" width="4" height="5" />
+            <rect x="170" y="70" width="4" height="5" />
+            <rect x="192" y="70" width="4" height="5" />
+            <rect x="260" y="56" width="4" height="5" />
+            <rect x="342" y="66" width="4" height="5" />
+            <rect x="974" y="60" width="4" height="5" />
+            <rect x="1052" y="52" width="4" height="5" />
+            <rect x="1126" y="68" width="4" height="5" />
+            <rect x="1218" y="58" width="4" height="5" />
+            <rect x="1378" y="48" width="4" height="5" />
+            <rect x="1394" y="62" width="4" height="5" />
           </g>
-          {/* Central arched train terminal dome */}
-          <path d="M580 78 L580 54 A140 42 0 0 1 860 54 L860 78 Z" fill="#2b261b" stroke="#FFD400" strokeWidth="1.5" opacity="0.9" />
-          <path d="M625 78 A95 30 0 0 1 815 78" fill="#FFD400" opacity="0.18" />
-          <rect x="615" y="48" width="210" height="30" fill="#1f1c14" />
-          <g stroke="#FFD400" strokeWidth="1" opacity="0.55">
-            <line x1="650" y1="48" x2="650" y2="78" />
-            <line x1="685" y1="48" x2="685" y2="78" />
-            <line x1="720" y1="48" x2="720" y2="78" />
-            <line x1="755" y1="48" x2="755" y2="78" />
-            <line x1="790" y1="48" x2="790" y2="78" />
+          {/* Central arched Grand Station terminal */}
+          <path d="M555 104 L555 68 A165 54 0 0 1 885 68 L885 104 Z" fill="#2a2417" stroke="#FFD400" strokeWidth="1.5" opacity="0.95" />
+          <path d="M598 104 A122 40 0 0 1 842 104" fill="#FFD400" opacity="0.14" />
+          {/* Clock tower */}
+          <rect x="700" y="16" width="40" height="40" fill="#1b1812" stroke="#FFD400" strokeWidth="1.2" />
+          <polygon points="696,16 720,4 744,16" fill="#FFD400" opacity="0.9" />
+          <circle cx="720" cy="36" r="11" fill="#181818" stroke="#FFD400" strokeWidth="1.5" />
+          <line x1="720" y1="36" x2="720" y2="29" stroke="#FFD400" strokeWidth="1.5" />
+          <line x1="720" y1="36" x2="726" y2="36" stroke="#FFD400" strokeWidth="1.5" />
+          {/* Arch ribs */}
+          <g stroke="#FFD400" strokeWidth="1" opacity="0.4">
+            <line x1="636" y1="62" x2="636" y2="104" />
+            <line x1="678" y1="54" x2="678" y2="104" />
+            <line x1="720" y1="56" x2="720" y2="104" />
+            <line x1="762" y1="54" x2="762" y2="104" />
+            <line x1="804" y1="62" x2="804" y2="104" />
           </g>
-          {/* Ground rail */}
-          <line x1="0" y1="76" x2="1440" y2="76" stroke="#FFD400" strokeWidth="2" strokeDasharray="10 6" />
+          {/* Sleek Express Train silhouette entering left platform */}
+          <g transform="translate(80,76)">
+            <rect x="0" y="6" width="96" height="18" rx="3" fill="#111" stroke="#FFD400" strokeWidth="1" />
+            <rect x="104" y="6" width="96" height="18" rx="3" fill="#111" stroke="#FFD400" strokeWidth="1" />
+            <path d="M208,24 L208,6 L262,6 Q284,6 290,24 Z" fill="#FFD400" />
+            <rect x="256" y="10" width="16" height="7" rx="1" fill="#181818" />
+            {/* Glowing train carriage windows */}
+            <g fill="#FFD400" opacity="0.85">
+              <rect x="10" y="10" width="14" height="6" rx="1" />
+              <rect x="30" y="10" width="14" height="6" rx="1" />
+              <rect x="50" y="10" width="14" height="6" rx="1" />
+              <rect x="70" y="10" width="14" height="6" rx="1" />
+              <rect x="114" y="10" width="14" height="6" rx="1" />
+              <rect x="134" y="10" width="14" height="6" rx="1" />
+              <rect x="154" y="10" width="14" height="6" rx="1" />
+              <rect x="174" y="10" width="14" height="6" rx="1" />
+            </g>
+            {/* Headlight cone */}
+            <polygon points="290,18 390,8 390,28" fill="#FFD400" opacity="0.16" />
+          </g>
+          {/* Right signal post */}
+          <g transform="translate(1155,44)">
+            <rect x="8" y="8" width="4" height="52" fill="#3b362b" />
+            <rect x="2" y="2" width="16" height="24" rx="4" fill="#181818" stroke="#FFD400" strokeWidth="1.2" />
+            <circle cx="10" cy="9" r="3" fill="#C93B2B" />
+            <circle cx="10" cy="19" r="3" fill="#22c55e" />
+          </g>
+          {/* Track bed & twin yellow sleepers */}
+          <rect x="0" y="101" width="1440" height="7" fill="#141414" />
+          <line x1="0" y1="103" x2="1440" y2="103" stroke="#FFD400" strokeWidth="2" strokeDasharray="12 7" />
         </svg>
       </div>
 
@@ -490,13 +537,33 @@ export function StationHome({
               className="ticket-card flex cursor-pointer flex-col overflow-hidden lg:col-span-7"
             >
               <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
-                <div className="relative flex min-h-[190px] items-center justify-center bg-[#181818] p-6 sm:col-span-6">
-                  <div className="w-full rounded-md border-2 border-[#FFD400] bg-[#181818] px-4 py-3 text-center">
-                    <p className="font-display text-[22px] font-extrabold uppercase leading-tight text-[#FFD400]">
-                      {heroFeatured.title}
-                    </p>
-                  </div>
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-[#181818]">
+                <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden bg-[#181818] sm:col-span-6">
+                  {heroFeatured.bannerUrl ? (
+                    <img
+                      src={heroFeatured.bannerUrl}
+                      alt={heroFeatured.title}
+                      loading="eager"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : heroFeatured.logoUrl ? (
+                    <div className="flex h-full w-full items-center justify-center bg-[#f2ede0] p-6">
+                      <img
+                        src={heroFeatured.logoUrl}
+                        alt={heroFeatured.organizer}
+                        className="h-28 w-28 rounded-xl border border-[#dfd5c0] bg-white object-contain p-2 shadow-xs"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-full px-6">
+                      <div className="rounded-md border-2 border-[#FFD400] bg-[#181818] px-4 py-3 text-center">
+                        <p className="font-display text-[22px] font-extrabold uppercase leading-tight text-[#FFD400]">
+                          {heroFeatured.title}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-[#181818]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#15803D]" aria-hidden="true" />
                     Open
                   </span>
@@ -589,10 +656,28 @@ export function StationHome({
                     className="ticket-card flex cursor-pointer items-stretch overflow-hidden"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3 p-3.5">
-                      <div className="flex h-14 w-20 shrink-0 items-center justify-center rounded-md bg-[#181818] px-2 text-center">
-                        <span className="line-clamp-2 font-display text-[11px] font-bold uppercase leading-tight text-[#FFD400]">
-                          {item.title}
-                        </span>
+                      <div className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#181818] text-center">
+                        {item.bannerUrl ? (
+                          <img
+                            src={item.bannerUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : item.logoUrl ? (
+                          <img
+                            src={item.logoUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full bg-[#f2ede0] object-contain p-1"
+                          />
+                        ) : (
+                          <span className="line-clamp-2 px-2 font-display text-[11px] font-bold uppercase leading-tight text-[#FFD400]">
+                            {item.title}
+                          </span>
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[11px] text-[#7c766a]">{item.organizer}</p>

@@ -34,6 +34,7 @@ export interface Opportunity {
   source: SourcePlatform;
   url: string;
   logoUrl: string | null;
+  coverUrl?: string | null;
   entryFee: 0;
   feeVerifiedNote: string;
   rewardLabel: string | null;

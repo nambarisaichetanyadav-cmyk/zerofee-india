@@ -43,6 +43,12 @@ export interface Destination {
   source: string;
   url: string;
   bannerUrl: string | null;
+  logoUrl: string | null;
+  serial: string;
+  prizeShort: string;
+  closeDate: string;
+  closeSub: string;
+  isUrgent: boolean;
   isFree: boolean;
   feeLabel: string;
   prizeLabel: string | null;

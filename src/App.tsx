@@ -102,48 +102,62 @@ export function App() {
     saveLocalState(store);
   }, [store]);
 
-  // Fetch live verified opportunities from 8-source sync engine
+  // Instant-paint loader: serve CDN-cached JSON (with official cover banners) immediately,
+  // then silently refresh open listings from /api/opportunities while preserving cached coverUrl images.
   const fetchOpportunities = useCallback(async () => {
-    setLoadingOpps(true);
     setLoadError(null);
+    let cachedCovers = new Map<string, string>();
     try {
-      let usedFallback = false;
-      let res = await fetch('/api/opportunities');
-      if (!res.ok) {
-        usedFallback = true;
-        res = await fetch('/data/opportunities.json');
+      const staticRes = await fetch('/data/opportunities.json');
+      if (staticRes.ok) {
+        const staticList: Opportunity[] = await staticRes.json();
+        if (Array.isArray(staticList) && staticList.length > 0) {
+          cachedCovers = new Map(
+            staticList.filter((o) => o.coverUrl).map((o) => [o.id, o.coverUrl!])
+          );
+          setRawOpps(staticList);
+          setSyncedAt(staticList[0]?.syncedAtIso || null);
+          setLoadingOpps(false);
+        }
       }
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
+      fetch('/data/sync-meta.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((m) => {
+          if (m) {
+            setSyncMeta(m as SyncMeta);
+            if (m.lastSyncedIso) setSyncedAt(m.lastSyncedIso);
+          }
+        })
+        .catch(() => {});
+    } catch {
+      // Fall through to live API
+    }
+
+    try {
+      const res = await fetch('/api/opportunities');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      const list: Opportunity[] = Array.isArray(data)
+      const liveList: Opportunity[] = Array.isArray(data)
         ? data
         : Array.isArray(data?.opportunities)
           ? data.opportunities
           : [];
-      setRawOpps(list);
+      if (liveList.length > 0) {
+        const merged = liveList.map((o) =>
+          o.coverUrl ? o : { ...o, coverUrl: cachedCovers.get(o.id) || null }
+        );
+        setRawOpps(merged);
+      }
       if (data?.meta) {
         setSyncMeta(data.meta as SyncMeta);
-        setSyncedAt(data.meta.lastSyncedIso || list[0]?.syncedAtIso || null);
-      } else if (usedFallback) {
-        setSyncedAt(list[0]?.syncedAtIso || null);
-        fetch('/data/sync-meta.json')
-          .then((r) => (r.ok ? r.json() : null))
-          .then((m) => {
-            if (m) {
-              setSyncMeta(m as SyncMeta);
-              if (m.lastSyncedIso) setSyncedAt(m.lastSyncedIso);
-            }
-          })
-          .catch(() => {});
-      } else {
-        setSyncedAt(list[0]?.syncedAtIso || null);
+        setSyncedAt(data.meta.lastSyncedIso || liveList[0]?.syncedAtIso || null);
       }
     } catch (err) {
-      setLoadError(
-        err instanceof Error ? err.message : 'Unable to reach station timetable.'
-      );
+      if (cachedCovers.size === 0) {
+        setLoadError(
+          err instanceof Error ? err.message : 'Unable to reach station timetable.'
+        );
+      }
     } finally {
       setLoadingOpps(false);
     }

@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { opportunities, meta } = await runSync({ flagshipCount: 24 });
+    const { opportunities, meta } = await runSync({ flagshipCount: 24, enrichCovers: false });
     // Edge cache for 1 hour, serve stale while revalidating for 24h so every visit stays fast & fresh
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

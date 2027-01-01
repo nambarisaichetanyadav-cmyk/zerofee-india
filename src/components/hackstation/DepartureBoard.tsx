@@ -42,14 +42,17 @@ export function DepartureBoard({
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[680px] border-collapse text-left">
+          <caption className="sr-only">
+            {title} — {subtitle}
+          </caption>
           <thead>
             <tr className="border-b border-[#2c2c2c] font-mono-num text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8e8a81]">
-              <th className="px-5 py-2.5">CODE</th>
-              <th className="px-4 py-2.5">DESTINATION</th>
-              <th className="px-4 py-2.5">PLT</th>
-              <th className="px-4 py-2.5">MODE</th>
-              <th className="px-4 py-2.5">DEPARTS</th>
-              <th className="px-5 py-2.5 text-right">STATUS</th>
+              <th scope="col" className="px-5 py-2.5">CODE</th>
+              <th scope="col" className="px-4 py-2.5">DESTINATION</th>
+              <th scope="col" className="px-4 py-2.5">PLT</th>
+              <th scope="col" className="px-4 py-2.5">MODE</th>
+              <th scope="col" className="px-4 py-2.5">DEPARTS</th>
+              <th scope="col" className="px-5 py-2.5 text-right">STATUS</th>
             </tr>
           </thead>
           <tbody>

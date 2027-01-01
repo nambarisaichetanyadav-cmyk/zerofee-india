@@ -1,0 +1,6 @@
+# HackStation — default-allow policy for search & AI discovery crawlers
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://zerofee-india.vercel.app/sitemap.xml

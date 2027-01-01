@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "sync": "node scripts/sync-opportunities.mjs",
+    "seo": "node scripts/generate-seo.mjs",
+    "sync": "node scripts/sync-opportunities.mjs && node scripts/generate-seo.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/generate-seo.mjs && tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

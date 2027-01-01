@@ -8,6 +8,10 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-01 — Installed `Illyism/seo-skills` as global plugin `seo-skills` (all **32** skills verified live) and shipped targeted technical + on-page + GEO SEO fixes (zero visual redesign):
+  - Added `scripts/generate-seo.mjs` (wired into `npm run build` & `npm run sync`) generating `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, and build-synced `<noscript>` semantic HTML (`<h1>`, direct lead, category `<table>`, Q&A) from `public/data/sync-meta.json` so counts never drift.
+  - Optimized `index.html` `<title>` (`Free Hackathons & Internships in India | HackStation`), meta description, `canonical`, Open Graph + Twitter cards (`public/og-image.jpg`), and `WebSite` + `Organization` JSON-LD.
+  - Added `sr-only` `<caption>` + `scope="col"` on `DepartureBoard.tsx`, sitewide security & MIME headers in `vercel.json`, and revenue-ordered `seo/roast-roadmap.md`.
 - 2027-01-01 — Installed `Motionsites-AI/claude-skill` as global plugin `motionsites` (`motionsites-web-builder`, `cinematic-scroll-websites`, `3d-website-builder`, `walk-in`) and applied zero-lag MotionSites craft upgrades to HackStation (strict Black `#0A0A0A` / Yellow `#FFD400` / White `#FFFFFF` preserved):
   - Themed yellow-on-black `::selection` highlight and static SVG ticket-stock film-grain layer (`.hs-grain`, ~3.2% opacity, zero repaint cost).
   - Machined 115° diagonal sweep shine on hover for `.rail-btn-primary`, `.rail-btn-dark`, and Navbar `Submit Event` (`.hs-btn-shine`) + directional arrow nudge (`.hs-arrow-nudge`).

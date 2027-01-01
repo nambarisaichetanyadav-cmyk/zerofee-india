@@ -1,0 +1,40 @@
+# HackStation
+
+> HackStation is a free-only (₹0 entry fee) railway-themed discovery and team-matching platform for hackathons, internships, quizzes, coding contests, and fellowships in India and online.
+
+## Live Verified Inventory (updated 2027-01-01)
+
+- Total verified ₹0 free opportunities: 750
+- Paid listings automatically blocked: 85
+- Hackathons: 287
+- Internships: 286
+- Quizzes: 93
+- Competitions / Coding Contests: 81
+- Fellowships: 3
+- Modes: 457 online, 215 in-person, 78 hybrid
+
+## Trusted Sources Synced Daily
+
+- Unstop (formerly Dare2Compete): 571 verified free listings
+- Internshala: 90 verified free listings
+- Devpost: 34 verified free listings
+- Devfolio: 30 verified free listings
+- AtCoder: 8 verified free listings
+- HackerEarth: 5 verified free listings
+- LeetCode: 4 verified free listings
+- Arbeitnow: 4 verified free listings
+- Codeforces: 3 verified free listings
+- CodeChef: 1 verified free listing
+
+## Key Policies
+
+- Every listing must have a ₹0 free entry fee. Paid opportunities are filtered out automatically.
+- Completed or expired registration deadlines are pruned automatically every day (Daily at 05:30 IST (00:00 UTC) + auto-prune on visit).
+- No fake events and no fake participant profiles are seeded on the platform.
+- Teammate matching pairs builders with complementary skills, interests, availability, and hackathon themes.
+
+## Primary Links
+
+- Homepage & live departure board: https://zerofee-india.vercel.app/
+- Live opportunities API (JSON): https://zerofee-india.vercel.app/api/opportunities
+- Static snapshot metadata (JSON): https://zerofee-india.vercel.app/data/sync-meta.json

@@ -10,7 +10,7 @@ interface DepartureBoardProps {
 
 export function DepartureBoard({
   title = 'LIVE DEPARTURES',
-  subtitle = 'SYNCED FROM 8 VERIFIED SOURCES',
+  subtitle = 'AUTO-SYNCED DAILY FROM VERIFIED SOURCES',
   destinations,
   onSelect,
   onViewAll,

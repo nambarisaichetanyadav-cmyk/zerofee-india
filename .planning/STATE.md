@@ -8,6 +8,7 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-01 — Expanded HackStation daily AI sync engine (`lib/sync-engine.mjs`) from 8 to 11 trusted sources (added `AtCoder`, `Remotive`, `Arbeitnow`, deepened parallel pagination across `Unstop (Dare2Compete)`, `Devfolio`, `Devpost`, `Internshala`), pushed live inventory to **759 verified ₹0 listings** (**292 hackathons**, **288 internships**, **93 quizzes**, **83 competitions**, **3 fellowships**; `77` paid blocked). Added live Daily AI Sync status strip & source breakdown chips on `StationHome`, plus paginated category counts in `EventsView`.
 - 2027-01-01 — Replaced ZeroFee UI with **HackStation**, a vintage railway-themed Hackathon Discovery & Team Collaboration Platform (`#111111`, `#FFD600`, `#F5F0E5`, `#FFFFFF`, `#777777`, `#D94135`, `Space Grotesk` + `Inter`):
   - Full global navigation (`Station`, `Hackathons`, `Events`, `Find Your Crew`, `Community`, `My Tickets`, `Inbox`, `Notifications`, `Profile`, `Submit Event`).
   - `StationHome`: hero `"YOUR NEXT BIG IDEA DEPARTS HERE."`, universal search, status board, departure board table, popular routes, featured/closing soon/upcoming events, honest recommended teammates empty state, recently added.

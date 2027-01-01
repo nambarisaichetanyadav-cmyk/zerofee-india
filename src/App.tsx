@@ -10,7 +10,7 @@ import {
 } from './lib/hackstationStore';
 import { matchBuilders } from './lib/matching';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
-import type { Opportunity } from './types';
+import type { Opportunity, SyncMeta } from './types';
 import type {
   Crew,
   Destination,
@@ -71,6 +71,7 @@ function makeDefaultPass(id: string, email: string, name: string): TravelPass {
 export function App() {
   const [store, setStore] = useState<HackStationState>(() => loadLocalState());
   const [rawOpps, setRawOpps] = useState<Opportunity[]>([]);
+  const [syncMeta, setSyncMeta] = useState<SyncMeta | null>(null);
   const [loadingOpps, setLoadingOpps] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
@@ -105,8 +106,10 @@ export function App() {
     setLoadingOpps(true);
     setLoadError(null);
     try {
+      let usedFallback = false;
       let res = await fetch('/api/opportunities');
       if (!res.ok) {
+        usedFallback = true;
         res = await fetch('/data/opportunities.json');
       }
       if (!res.ok) {
@@ -119,7 +122,23 @@ export function App() {
           ? data.opportunities
           : [];
       setRawOpps(list);
-      setSyncedAt(data?.meta?.lastSyncedIso || list[0]?.syncedAtIso || null);
+      if (data?.meta) {
+        setSyncMeta(data.meta as SyncMeta);
+        setSyncedAt(data.meta.lastSyncedIso || list[0]?.syncedAtIso || null);
+      } else if (usedFallback) {
+        setSyncedAt(list[0]?.syncedAtIso || null);
+        fetch('/data/sync-meta.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((m) => {
+            if (m) {
+              setSyncMeta(m as SyncMeta);
+              if (m.lastSyncedIso) setSyncedAt(m.lastSyncedIso);
+            }
+          })
+          .catch(() => {});
+      } else {
+        setSyncedAt(list[0]?.syncedAtIso || null);
+      }
     } catch (err) {
       setLoadError(
         err instanceof Error ? err.message : 'Unable to reach station timetable.'
@@ -717,6 +736,7 @@ export function App() {
             {activeView === 'station' && (
               <StationHome
                 destinations={destinations}
+                syncMeta={syncMeta}
                 profiles={store.profiles}
                 matches={matches}
                 savedIds={savedSet}

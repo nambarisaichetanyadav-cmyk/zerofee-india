@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Search, Users, Compass, Calendar, Sparkles } from 'lucide-react';
 import { isClosingWithinDays } from '../../lib/destinations';
+import type { SyncMeta } from '../../types';
 import type { Destination, MatchResult, StationView, TravelPass } from '../../types/hackstation';
 import { DepartureBoard } from './DepartureBoard';
 import { TicketCard } from './TicketCard';
 
 interface StationHomeProps {
   destinations: Destination[];
+  syncMeta: SyncMeta | null;
   profiles: TravelPass[];
   matches: MatchResult[];
   savedIds: Set<string>;
@@ -32,6 +34,7 @@ const POPULAR_CATEGORIES = [
 
 export function StationHome({
   destinations,
+  syncMeta,
   profiles,
   matches,
   savedIds,
@@ -54,6 +57,28 @@ export function StationHome({
     () => destinations.filter((d) => !d.isHackathon && d.isOpen),
     [destinations]
   );
+  const internshipsCount = useMemo(
+    () => destinations.filter((d) => d.kind === 'internship' && d.isOpen).length,
+    [destinations]
+  );
+  const quizzesAndContestsCount = useMemo(
+    () =>
+      destinations.filter(
+        (d) => !d.isHackathon && d.kind !== 'internship' && d.isOpen
+      ).length,
+    [destinations]
+  );
+  const activeSources = useMemo(() => {
+    if (syncMeta?.bySource && Object.keys(syncMeta.bySource).length > 0) {
+      return Object.entries(syncMeta.bySource).sort((a, b) => b[1] - a[1]);
+    }
+    const counts = new Map<string, number>();
+    for (const d of destinations) {
+      if (d.source === 'Community Submission') continue;
+      counts.set(d.source, (counts.get(d.source) || 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [syncMeta, destinations]);
   const liveDepartures = useMemo(
     () => [...hackathons].slice(0, 7),
     [hackathons]
@@ -273,10 +298,18 @@ export function StationHome({
                   </div>
                   <div className="p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#777777]">
-                      Tech Events
+                      Internships
                     </p>
                     <p className="mt-1 font-display text-[30px] font-bold leading-none tabular-nums text-[#111111]">
-                      {events.length}
+                      {internshipsCount}
+                    </p>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#777777]">
+                      Quizzes &amp; Contests
+                    </p>
+                    <p className="mt-1 font-display text-[30px] font-bold leading-none tabular-nums text-[#111111]">
+                      {quizzesAndContestsCount}
                     </p>
                   </div>
                   <div className="p-4">
@@ -287,17 +320,9 @@ export function StationHome({
                       {hackathons.filter((d) => isClosingWithinDays(d, 7)).length}
                     </p>
                   </div>
-                  <div className="p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#777777]">
-                      Active Builders
-                    </p>
-                    <p className="mt-1 font-display text-[30px] font-bold leading-none tabular-nums text-[#111111]">
-                      {profiles.length}
-                    </p>
-                  </div>
                 </div>
-                <div className="border-t-2 border-[#111111] bg-[#FFD600] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#111111]">
-                  Live data · Auto-pruned daily · Zero fake listings
+                <div className="border-t-2 border-[#111111] bg-[#FFD600] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#111111] tabular-nums">
+                  {destinations.length} Free Live · {activeSources.length} Trusted Sources · Auto-Synced Daily
                 </div>
               </div>
             </div>
@@ -309,9 +334,42 @@ export function StationHome({
       <section className="station-container mt-12">
         <DepartureBoard
           destinations={liveDepartures}
+          subtitle={`AUTO-SYNCED DAILY FROM ${activeSources.length} TRUSTED SOURCES${syncMeta ? ` · ${syncMeta.totalPaidFilteredOut} PAID BLOCKED` : ''}`}
           onSelect={onOpenDetail}
           onViewAll={() => onNavigate('hackathons')}
         />
+
+        {/* Daily AI Sync & Verified Sources Strip */}
+        <div className="mt-4 border-2 border-[#111111] bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5decb] pb-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-[#1c7c4a] px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-white">
+                DAILY AI SYNC ACTIVE
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+                {syncMeta?.aiMode === 'gemini'
+                  ? 'Gemini 2.0 Flash Audit'
+                  : syncMeta?.aiMode === 'openai'
+                    ? 'OpenAI gpt-4o-mini Audit'
+                    : 'Zero-Fee & Expiry Auto-Prune'}
+              </span>
+            </div>
+            <span className="text-[11px] font-medium text-[#666666] tabular-nums">
+              {syncMeta?.scheduleLabel || 'Daily at 05:30 IST (00:00 UTC) + auto-prune on visit'}
+            </span>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {activeSources.map(([src, count]) => (
+              <span
+                key={src}
+                className="inline-flex items-center gap-1.5 border border-[#111111] bg-[#F5F0E5] px-2.5 py-1 text-[11px] font-bold text-[#111111]"
+              >
+                <span>{src === 'Unstop' ? 'Unstop (Dare2Compete)' : src}</span>
+                <span className="bg-[#FFD600] px-1 text-[10px] tabular-nums">{count}</span>
+              </span>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* POPULAR CATEGORIES */}

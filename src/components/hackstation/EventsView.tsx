@@ -34,11 +34,20 @@ export function EventsView({
   const [kind, setKind] = useState<'all' | DestinationKind>('all');
   const [mode, setMode] = useState<'all' | 'online' | 'offline' | 'hybrid'>('all');
   const [query, setQuery] = useState('');
+  const [visible, setVisible] = useState(24);
 
   const events = useMemo(
     () => destinations.filter((d) => !d.isHackathon),
     [destinations]
   );
+
+  const countsByKind = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const d of events) {
+      map.set(d.kind, (map.get(d.kind) || 0) + 1);
+    }
+    return map;
+  }, [events]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -91,18 +100,23 @@ export function EventsView({
       <div className="mt-5 flex flex-wrap gap-1.5">
         {EVENT_KINDS.map((k) => {
           const active = kind === k.id;
+          const cnt = k.id === 'all' ? events.length : countsByKind.get(k.id) || 0;
+          if (k.id !== 'all' && cnt === 0) return null;
           return (
             <button
               key={k.id}
               type="button"
-              onClick={() => setKind(k.id)}
-              className={`border-2 px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
+              onClick={() => {
+                setKind(k.id);
+                setVisible(24);
+              }}
+              className={`border-2 px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wider cursor-pointer tabular-nums ${
                 active
                   ? 'border-[#111111] bg-[#111111] text-[#FFD600]'
                   : 'border-[#111111] bg-white text-[#111111] hover:bg-[#FFD600]'
               }`}
             >
-              {k.label}
+              {k.label} ({cnt})
             </button>
           );
         })}
@@ -119,18 +133,31 @@ export function EventsView({
           <p className="mt-1 text-[13px] text-[#666666]">Try another category or submit an event using the top-right button.</p>
         </div>
       ) : (
-        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((d) => (
-            <TicketCard
-              key={d.id}
-              destination={d}
-              saved={savedIds.has(d.id)}
-              registered={registeredIds.has(d.id)}
-              onToggleSave={onToggleSave}
-              onOpenDetail={onOpenDetail}
-            />
-          ))}
-        </div>
+        <>
+          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.slice(0, visible).map((d) => (
+              <TicketCard
+                key={d.id}
+                destination={d}
+                saved={savedIds.has(d.id)}
+                registered={registeredIds.has(d.id)}
+                onToggleSave={onToggleSave}
+                onOpenDetail={onOpenDetail}
+              />
+            ))}
+          </div>
+          {visible < filtered.length && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisible((v) => v + 24)}
+                className="rail-btn-dark px-6 py-2.5 text-[12px] uppercase tracking-wider cursor-pointer"
+              >
+                Load more ({filtered.length - visible} remaining)
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

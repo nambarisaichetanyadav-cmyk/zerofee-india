@@ -11,7 +11,7 @@ const OUT_META = path.join(OUT_DIR, 'sync-meta.json');
 const FLAGSHIP_PATH = path.join(ROOT, 'src', 'data', 'flagship-portals.json');
 
 async function main() {
-  console.log('Starting ZeroFee v2 daily sync across 8 trusted sources…');
+  console.log('Starting HackStation daily sync across 11 trusted sources…');
   await fs.mkdir(OUT_DIR, { recursive: true });
 
   let previousItems = [];

@@ -10,7 +10,10 @@ const PLATFORM_MAP: Record<string, string> = {
   CodeChef: 'PLT 06',
   LeetCode: 'PLT 07',
   Internshala: 'PLT 08',
-  Submission: 'PLT 09',
+  AtCoder: 'PLT 09',
+  Remotive: 'PLT 10',
+  Arbeitnow: 'PLT 11',
+  Submission: 'PLT 12',
 };
 
 function mapKind(opp: Opportunity): DestinationKind {

@@ -16,6 +16,9 @@ export type SourcePlatform =
   | 'CodeChef'
   | 'Codeforces'
   | 'LeetCode'
+  | 'AtCoder'
+  | 'Remotive'
+  | 'Arbeitnow'
   | 'Official Portal';
 
 export interface Opportunity {

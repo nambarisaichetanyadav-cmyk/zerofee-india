@@ -174,10 +174,14 @@ export function CitiesView({
 
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--ink-secondary)]">
               {city.hackathons > 0 && (
-                <span className="tabular-nums">{city.hackathons} hackathons</span>
+                <span className="tabular-nums">
+                  {city.hackathons} {city.hackathons === 1 ? 'hackathon' : 'hackathons'}
+                </span>
               )}
               {city.internships > 0 && (
-                <span className="tabular-nums">{city.internships} internships</span>
+                <span className="tabular-nums">
+                  {city.internships} {city.internships === 1 ? 'internship' : 'internships'}
+                </span>
               )}
               {city.other > 0 && <span className="tabular-nums">{city.other} more</span>}
             </div>

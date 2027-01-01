@@ -13,7 +13,7 @@ function escapeIcs(text: string): string {
 }
 
 export function buildGoogleCalendarUrl(opp: Opportunity): string | null {
-  const iso = opp.startsAtIso || opp.deadlineIso;
+  const iso = opp.deadlineIso || opp.startsAtIso;
   if (!iso) return null;
   const start = new Date(iso);
   if (Number.isNaN(start.getTime())) return null;
@@ -29,7 +29,7 @@ export function buildGoogleCalendarUrl(opp: Opportunity): string | null {
 }
 
 export function downloadIcsFile(opp: Opportunity): boolean {
-  const iso = opp.startsAtIso || opp.deadlineIso;
+  const iso = opp.deadlineIso || opp.startsAtIso;
   if (!iso) return false;
   const start = new Date(iso);
   if (Number.isNaN(start.getTime())) return false;

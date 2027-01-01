@@ -187,7 +187,7 @@ export function HackathonsView({
               <button
                 type="button"
                 onClick={() => setMode('offline')}
-                className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#C93B2B] hover:underline cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1 whitespace-nowrap text-left text-[11px] font-semibold text-[#C93B2B] hover:underline cursor-pointer"
               >
                 <MapPin className="h-3 w-3" aria-hidden="true" />
                 Browse in-person cities
@@ -251,7 +251,7 @@ export function HackathonsView({
                     key={t.value}
                     type="button"
                     onClick={() => setThemeChip(themeChip === t.value ? '' : t.value)}
-                    className={`rounded-md border px-2 py-1 text-[11px] font-bold uppercase tracking-wide cursor-pointer transition-colors ${
+                    className={`rounded-md border px-2 py-1 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap cursor-pointer transition-colors ${
                       themeChip === t.value
                         ? 'border-[#181818] bg-[#FFD400] text-[#181818]'
                         : 'border-[#e4dccb] bg-white text-[#4b473f] hover:border-[#181818]'

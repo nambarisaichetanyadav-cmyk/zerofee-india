@@ -752,7 +752,7 @@ export function App() {
         onOpenSubmit={() => setSubmitOpen(true)}
       />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="relative z-0 flex-1">
         {loadingOpps && rawOpps.length === 0 ? (
           <div className="station-container py-24 text-center">
             <div className="mx-auto inline-flex items-center gap-3 border-2 border-[#111111] bg-white px-6 py-4">

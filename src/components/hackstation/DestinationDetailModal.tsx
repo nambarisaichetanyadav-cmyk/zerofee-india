@@ -95,13 +95,13 @@ export function DestinationDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-2 sm:p-5 isolate"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ticket-detail-title"
     >
-      <div className="fixed inset-0 bg-black/65 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#e4dccb] bg-[#F5F0E5] shadow-2xl">
+      <div className="fixed inset-0 bg-black/75" onClick={onClose} aria-hidden="true" />
+      <div className="relative z-20 flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#e4dccb] bg-[#F5F0E5] shadow-2xl">
         {/* Top bar */}
         <div className="flex items-center justify-between border-b border-[#e4dccb] bg-[#181818] px-5 py-3 text-white">
           <div className="flex items-center gap-2 font-mono-num text-[11px] uppercase tracking-wider text-[#d4d0c6]">
@@ -357,7 +357,7 @@ export function DestinationDetailModal({
                     <button
                       type="button"
                       onClick={() => navigator.clipboard?.writeText(d.url)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#dcd2bf] bg-white px-3 py-1.5 text-[11px] font-bold uppercase text-[#181818] hover:border-[#181818] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#dcd2bf] bg-white px-3 py-1.5 text-[11px] font-bold uppercase text-[#181818] hover:border-[#181818] cursor-pointer"
                     >
                       Copy Link
                     </button>

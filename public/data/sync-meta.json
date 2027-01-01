@@ -1,29 +1,29 @@
 {
-  "lastSyncedIso": "2027-01-01T11:17:36.016Z",
+  "lastSyncedIso": "2027-01-01T11:43:49.484Z",
   "nextScheduledUtc": "2027-01-02T00:00:00.000Z",
   "scheduleLabel": "Daily at 05:30 IST (00:00 UTC) + auto-prune on visit",
-  "totalFreeOpportunities": 754,
+  "totalFreeOpportunities": 753,
   "totalPaidFilteredOut": 83,
   "prunedExpiredCount": 0,
   "prunedSamples": [],
   "aiMode": "heuristic",
-  "aiAuditedCount": 754,
+  "aiAuditedCount": 753,
   "aiFlaggedPaidCount": 0,
   "aiNote": "Rule-based ₹0 fee & completed-deadline auto-deletion active (add GEMINI_API_KEY in Vercel env for LLM deep-audit)",
   "byCategory": {
     "hackathon": 287,
-    "internship": 288,
+    "internship": 287,
     "quiz": 93,
     "competition": 83,
     "fellowship": 3
   },
   "byMode": {
-    "online": 458,
-    "offline": 217,
-    "hybrid": 79
+    "online": 457,
+    "offline": 218,
+    "hybrid": 78
   },
   "bySource": {
-    "Unstop": 575,
+    "Unstop": 574,
     "Devpost": 34,
     "AtCoder": 8,
     "LeetCode": 4,

@@ -1,8 +1,9 @@
 # Project State
 
 - **Active Phase:** HackStation v1 Production Build & Deploy
-- **Stage:** deploying
+- **Stage:** verified
 - **Production URL:** https://zerofee-india.vercel.app
+- **Latest Commit:** `1419136` (deployed `READY` on Vercel `dpl_5rjQ5nb1pJnNwEXyuLHyddb4zVae`)
 - **Supabase Status:** Schema ready at `supabase/schema.sql`; cloud project creation hit free-tier 2-project limit on org `bzhosjqyhcnrukdwaioc`. Dual-mode persistence active via `src/lib/hackstationStore.ts` + conditional `src/lib/supabase.ts` client.
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
@@ -14,4 +15,4 @@
   - `DestinationDetailModal`: overview, schedule, rules & eligibility, FAQs, Google Calendar, `.ics`, WhatsApp share, bookmark, mark registered, jump to Find Crew.
   - `CrewView`, `CommunityView`, `InboxView`, `ProfileViews`, `MyTicketsView`, `Modals`: complementary-skill matching algorithm (`src/lib/matching.ts`), crew creation/join/invite/accept/decline/withdraw/leave/remove, connection requests, permission-gated DMs, crew discussions, event submissions, notifications.
   - Kept real 8-source sync engine (`lib/sync-engine.mjs`, `/api/opportunities`, `/api/sync`) intact; zero fake events or fake participant profiles seeded.
-  - Verified clean `npm.cmd run build` (`tsc --noEmit && vite build` exited 0).
+  - Verified live on Vercel with **Obscura** (`StationHome`, `HackathonsView`, `CrewView`, `0` console errors, `128` live hackathons + `171` tech events + `26` closing < 7d, `0` fake builders). Fixed ticket logo framing, title wrapping, and hero CTA alignment in `1419136`.

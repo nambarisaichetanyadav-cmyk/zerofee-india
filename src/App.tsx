@@ -892,7 +892,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => navigate(id)}
-                      className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                      className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
                     >
                       {label}
                     </button>
@@ -910,7 +910,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => navigate('community')}
-                    className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                    className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
                   >
                     Community Directory
                   </button>
@@ -919,7 +919,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => navigate('tickets')}
-                    className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                    className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
                   >
                     My Tickets Dashboard
                   </button>
@@ -928,7 +928,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => setSubmitOpen(true)}
-                    className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                    className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
                   >
                     Submit an Event
                   </button>

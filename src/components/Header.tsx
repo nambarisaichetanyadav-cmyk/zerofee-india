@@ -1,4 +1,4 @@
-import { Moon, ShieldCheck, Sun } from 'lucide-react';
+import { Moon, Plus, ShieldCheck, Sun } from 'lucide-react';
 import type { ActiveView } from '../types';
 
 interface HeaderProps {
@@ -8,12 +8,15 @@ interface HeaderProps {
   totalFreeCount: number;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  onOpenSubmit: () => void;
 }
 
 const NAV_ITEMS: { id: ActiveView; label: string; mobileLabel: string }[] = [
   { id: 'discover', label: 'Discover', mobileLabel: 'Discover' },
+  { id: 'cities', label: 'Cities', mobileLabel: 'Cities' },
+  { id: 'calendar', label: 'Calendar', mobileLabel: 'Calendar' },
   { id: 'flagship', label: 'Portals', mobileLabel: 'Portals' },
-  { id: 'sync', label: 'Daily Sync', mobileLabel: 'Sync' },
+  { id: 'sync', label: 'Sync', mobileLabel: 'Sync' },
   { id: 'saved', label: 'Saved', mobileLabel: 'Saved' },
 ];
 
@@ -24,10 +27,11 @@ export function Header({
   totalFreeCount,
   theme,
   onToggleTheme,
+  onOpenSubmit,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--header-bg)]/95 backdrop-blur-sm">
-      <div className="page-container flex h-[60px] items-center justify-between gap-4">
+      <div className="page-container flex h-[60px] items-center justify-between gap-3">
         {/* Brand */}
         <button
           type="button"
@@ -45,7 +49,7 @@ export function Header({
 
         {/* Desktop Nav */}
         <nav
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-0.5 md:flex"
           aria-label="Primary navigation"
         >
           {NAV_ITEMS.map(({ id, label }) => {
@@ -55,7 +59,7 @@ export function Header({
                 key={id}
                 type="button"
                 onClick={() => onChangeView(id)}
-                className={`ui-transition ui-press relative inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] whitespace-nowrap cursor-pointer ${
+                className={`ui-transition ui-press relative inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 lg:px-3 text-[13px] whitespace-nowrap cursor-pointer ${
                   active
                     ? 'bg-[var(--surface-muted)] text-[var(--ink)] font-semibold'
                     : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
@@ -78,10 +82,19 @@ export function Header({
           <button
             type="button"
             onClick={() => onChangeView('sync')}
-            className="ui-transition hidden h-8 items-center gap-2 rounded-full bg-[var(--surface-muted)] px-3 text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] lg:inline-flex cursor-pointer"
+            className="ui-transition hidden h-8 items-center gap-1.5 rounded-full bg-[var(--surface-muted)] px-3 text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] xl:inline-flex cursor-pointer"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--free)]" aria-hidden="true" />
             <span className="tabular-nums">{totalFreeCount} free</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSubmit}
+            className="ui-transition ui-press inline-flex h-8 items-center gap-1 rounded-lg bg-[var(--surface-muted)] px-2.5 text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--border)] cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Submit</span>
           </button>
 
           <button
@@ -99,9 +112,9 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile Nav */}
+      {/* Mobile Nav — cleanly scrollable strip */}
       <nav
-        className="grid grid-cols-4 border-t border-[var(--border)] px-2 py-1 md:hidden"
+        className="flex items-center gap-1 overflow-x-auto border-t border-[var(--border)] px-2.5 py-1.5 md:hidden thin-scroll"
         aria-label="Mobile navigation"
       >
         {NAV_ITEMS.map(({ id, mobileLabel }) => {
@@ -111,7 +124,7 @@ export function Header({
               key={id}
               type="button"
               onClick={() => onChangeView(id)}
-              className={`ui-transition flex h-9 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium whitespace-nowrap cursor-pointer ${
+              className={`ui-transition shrink-0 inline-flex h-8 items-center justify-center gap-1 rounded-lg px-3 text-[12px] font-medium whitespace-nowrap cursor-pointer ${
                 active
                   ? 'bg-[var(--surface-muted)] text-[var(--ink)] font-semibold'
                   : 'text-[var(--ink-secondary)]'

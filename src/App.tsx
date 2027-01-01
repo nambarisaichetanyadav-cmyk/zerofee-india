@@ -8,13 +8,17 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { CalendarView } from './components/CalendarView';
+import { CitiesView } from './components/CitiesView';
 import { FilterSidebar, type FilterValues } from './components/FilterSidebar';
 import { FlagshipView } from './components/FlagshipView';
 import { Header } from './components/Header';
 import { OpportunityCard } from './components/OpportunityCard';
 import { OpportunityDrawer } from './components/OpportunityDrawer';
+import { SubmitModal } from './components/SubmitModal';
 import { SyncLogView } from './components/SyncLogView';
 import flagshipData from './data/flagship-portals.json';
+import { formatPrizePoolInr } from './lib/calendar';
 import {
   CATEGORY_META,
   formatSyncTimestamp,
@@ -57,22 +61,61 @@ const CATEGORY_TABS: { id: OpportunityCategory | 'all'; label: string }[] = [
   { id: 'fellowship', label: 'Fellowships' },
 ];
 
+const THEME_CHIPS: { label: string; query: string }[] = [
+  { label: 'AI / ML', query: 'ai' },
+  { label: 'Web Dev', query: 'web' },
+  { label: 'Data Science', query: 'data' },
+  { label: 'DSA & Coding', query: 'coding' },
+  { label: 'Cybersecurity', query: 'cyber' },
+  { label: 'FinTech', query: 'fintech' },
+  { label: 'Design / UI', query: 'design' },
+  { label: 'Web3', query: 'web3' },
+  { label: 'Marketing', query: 'marketing' },
+];
+
 const PAGE_SIZE = 24;
 
+function readInitialUrlState() {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const v = p.get('view') as ActiveView | null;
+    const validViews: ActiveView[] = ['discover', 'cities', 'calendar', 'flagship', 'sync', 'saved'];
+    const cat = p.get('cat') as OpportunityCategory | 'all' | null;
+    const validCats = ['all', 'hackathon', 'internship', 'quiz', 'competition', 'fellowship'];
+    const mode = p.get('mode') as FilterValues['mode'] | null;
+    const validModes = ['all', 'online', 'offline', 'hybrid'];
+    return {
+      view: v && validViews.includes(v) ? v : 'discover',
+      cat: cat && validCats.includes(cat) ? cat : 'all',
+      mode: mode && validModes.includes(mode) ? mode : 'all',
+      city: p.get('city') || '',
+      q: p.get('q') || '',
+    };
+  } catch {
+    return { view: 'discover' as ActiveView, cat: 'all' as OpportunityCategory | 'all', mode: 'all' as FilterValues['mode'], city: '', q: '' };
+  }
+}
+
 export default function App() {
+  const initialUrl = useMemo(() => readInitialUrlState(), []);
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [meta, setMeta] = useState<SyncMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
 
-  const [activeView, setActiveView] = useState<ActiveView>('discover');
-  const [category, setCategory] = useState<OpportunityCategory | 'all'>('all');
-  const [query, setQuery] = useState('');
+  const [activeView, setActiveView] = useState<ActiveView>(initialUrl.view);
+  const [category, setCategory] = useState<OpportunityCategory | 'all'>(initialUrl.cat);
+  const [query, setQuery] = useState(initialUrl.q);
   const [sortBy, setSortBy] = useState<SortOption>('closing_soon');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [filters, setFilters] = useState<FilterValues>(INITIAL_FILTERS);
+  const [filters, setFilters] = useState<FilterValues>({
+    ...INITIAL_FILTERS,
+    mode: initialUrl.mode,
+    locationFilter: initialUrl.city,
+  });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [submitOpen, setSubmitOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [selectedOpp, setSelectedOpp] = useState<Opportunity | null>(null);
@@ -96,6 +139,23 @@ export default function App() {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     saveTheme(theme);
   }, [theme]);
+
+  // Shareable URL deep-link sync (no page reload!)
+  useEffect(() => {
+    try {
+      const p = new URLSearchParams();
+      if (activeView !== 'discover') p.set('view', activeView);
+      if (category !== 'all') p.set('cat', category);
+      if (filters.mode !== 'all') p.set('mode', filters.mode);
+      if (filters.locationFilter) p.set('city', filters.locationFilter);
+      if (query.trim()) p.set('q', query.trim());
+      const qs = p.toString();
+      const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      window.history.replaceState(null, '', target);
+    } catch {
+      // Ignore in restricted history contexts
+    }
+  }, [activeView, category, filters.mode, filters.locationFilter, query]);
 
   useEffect(() => {
     return () => {
@@ -130,7 +190,6 @@ export default function App() {
         let oppsJson: Opportunity[] | null = null;
         let metaJson: SyncMeta | null = null;
 
-        // On Vercel production, try live edge-cached serverless endpoint first
         try {
           const liveRes = await fetch(`/api/opportunities${bust}`, {
             signal: AbortSignal.timeout(8000),
@@ -146,7 +205,7 @@ export default function App() {
             }
           }
         } catch {
-          // Static local preview or offline — fall through cleanly to static JSON snapshot
+          // Static fallback
         }
 
         if (!oppsJson || !metaJson) {
@@ -163,7 +222,6 @@ export default function App() {
           ])) as [Opportunity[], SyncMeta];
         }
 
-        // Real-time auto-pruning on visit: never display closed/expired registrations
         const { clean, prunedNow } = pruneAndVerify(oppsJson);
         setOpportunities(clean);
         setMeta({
@@ -200,14 +258,14 @@ export default function App() {
           target.tagName === 'TEXTAREA' ||
           target.tagName === 'SELECT' ||
           target.isContentEditable);
-      if (e.key === '/' && !typing && activeView === 'discover' && !selectedOpp) {
+      if (e.key === '/' && !typing && activeView === 'discover' && !selectedOpp && !submitOpen) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeView, selectedOpp]);
+  }, [activeView, selectedOpp, submitOpen]);
 
   const toggleSave = useCallback(
     (id: string) => {
@@ -293,6 +351,16 @@ export default function App() {
     return counts;
   }, [opportunities]);
 
+  // Real calculated open prize pool (excluding unrealistic outliers > ₹5 Cr)
+  const totalOpenPrizePool = useMemo(() => {
+    return opportunities.reduce((sum, o) => {
+      if (o.rewardKind === 'prize' && o.rewardValueNumeric > 0 && o.rewardValueNumeric < 50000000) {
+        return sum + o.rewardValueNumeric;
+      }
+      return sum;
+    }, 0);
+  }, [opportunities]);
+
   const activeFilterCount =
     (filters.mode !== 'all' ? 1 : 0) +
     filters.sources.length +
@@ -310,9 +378,10 @@ export default function App() {
         if (filters.sources.length > 0 && !filters.sources.includes(o.source)) return false;
         if (filters.locationFilter) {
           const target = filters.locationFilter.toLowerCase();
-          const matchCity = o.city?.toLowerCase() === target;
+          const altTarget = target === 'bangalore' ? 'bengaluru' : target === 'bengaluru' ? 'bangalore' : target;
+          const matchCity = o.city?.toLowerCase() === target || o.city?.toLowerCase() === altTarget;
           const matchState = o.state?.toLowerCase() === target;
-          const matchLoc = o.location.toLowerCase().includes(target);
+          const matchLoc = o.location.toLowerCase().includes(target) || o.location.toLowerCase().includes(altTarget);
           if (!matchCity && !matchState && !matchLoc) return false;
         }
         if (filters.closingSoonOnly && !isClosingSoon(o)) return false;
@@ -324,6 +393,7 @@ export default function App() {
         o.organizer.toLowerCase().includes(q) ||
         o.location.toLowerCase().includes(q) ||
         o.source.toLowerCase().includes(q) ||
+        o.description.toLowerCase().includes(q) ||
         o.tags.some((t) => t.toLowerCase().includes(q)) ||
         o.eligibility.some((e) => e.toLowerCase().includes(q))
       );
@@ -371,6 +441,7 @@ export default function App() {
         totalFreeCount={opportunities.length}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onOpenSubmit={() => setSubmitOpen(true)}
       />
 
       <main id="main-content" className="flex-1">
@@ -396,12 +467,30 @@ export default function App() {
             <button
               type="button"
               onClick={() => void fetchSnapshot(true)}
-              className="ui-transition ui-press mt-5 inline-flex h-9 items-center gap-2 rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
+              className="ui-transition ui-press mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Try again
             </button>
           </div>
+        ) : activeView === 'cities' ? (
+          <CitiesView
+            opportunities={opportunities}
+            onSelectCity={(city) => {
+              setFilters({ ...INITIAL_FILTERS, locationFilter: city });
+              setCategory('all');
+              setActiveView('discover');
+              window.scrollTo({ top: 0 });
+            }}
+            onSelectOnline={() => {
+              setFilters({ ...INITIAL_FILTERS, mode: 'online' });
+              setCategory('all');
+              setActiveView('discover');
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        ) : activeView === 'calendar' ? (
+          <CalendarView opportunities={opportunities} onOpenDetail={setSelectedOpp} />
         ) : activeView === 'flagship' ? (
           <FlagshipView portals={flagships} />
         ) : activeView === 'sync' && meta ? (
@@ -433,7 +522,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveView('discover')}
-                  className="ui-transition ui-press mt-5 inline-flex h-9 items-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
+                  className="ui-transition ui-press mt-5 inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
                 >
                   Browse opportunities
                 </button>
@@ -456,8 +545,8 @@ export default function App() {
           </section>
         ) : (
           <section className="page-container pt-8 pb-16 sm:pt-10">
-            {/* Compact, calm editorial header — real content visible immediately */}
-            <div className="border-b border-[var(--border)] pb-7">
+            {/* Compact, calm editorial header */}
+            <div className="border-b border-[var(--border)] pb-6">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-2xl">
                   <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight text-[var(--ink)] sm:text-[36px]">
@@ -469,13 +558,24 @@ export default function App() {
                 </div>
 
                 {meta && lastSyncedShort && (
-                  <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--ink-tertiary)] lg:text-right">
+                  <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--ink-tertiary)] lg:justify-end">
                     <span className="tabular-nums">
                       <span className="font-semibold text-[var(--ink)]">
                         {meta.totalFreeOpportunities}
                       </span>{' '}
-                      verified free
+                      open free
                     </span>
+                    {totalOpenPrizePool > 0 && (
+                      <>
+                        <span className="hidden sm:inline" aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          <span className="font-semibold text-[var(--ink)]">
+                            {formatPrizePoolInr(totalOpenPrizePool)}+
+                          </span>{' '}
+                          stated prizes
+                        </span>
+                      </>
+                    )}
                     <span className="hidden sm:inline" aria-hidden="true">·</span>
                     <span className="tabular-nums">
                       <span className="font-semibold text-[var(--ink)]">
@@ -489,7 +589,7 @@ export default function App() {
                 )}
               </div>
 
-              {/* Unified Search + Category bar */}
+              {/* Category pills + Search */}
               <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div
                   className="flex flex-wrap items-center gap-1.5"
@@ -538,7 +638,7 @@ export default function App() {
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Search role, city, topic… (/)"
                       aria-label="Search opportunities"
-                      className="ui-transition h-9 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] pl-9 pr-8 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-tertiary)] hover:border-[var(--border-strong)] focus:border-[var(--accent)]"
+                      className="ui-transition h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-9 pr-8 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-tertiary)] hover:border-[var(--border-strong)] focus:border-[var(--accent)]"
                     />
                     {query && (
                       <button
@@ -555,7 +655,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setMobileFiltersOpen(true)}
-                    className="ui-transition ui-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-medium text-[var(--ink)] lg:hidden cursor-pointer"
+                    className="ui-transition ui-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-medium text-[var(--ink)] lg:hidden cursor-pointer"
                     aria-label="Open filters"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -567,6 +667,30 @@ export default function App() {
                     )}
                   </button>
                 </div>
+              </div>
+
+              {/* Popular theme chips — subtle quick filter row */}
+              <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5 thin-scroll">
+                <span className="mr-1 shrink-0 text-[12px] text-[var(--ink-tertiary)]">
+                  Topics:
+                </span>
+                {THEME_CHIPS.map((chip) => {
+                  const active = query.trim().toLowerCase() === chip.query;
+                  return (
+                    <button
+                      key={chip.label}
+                      type="button"
+                      onClick={() => setQuery(active ? '' : chip.query)}
+                      className={`ui-transition shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                        active
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                          : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -608,6 +732,9 @@ export default function App() {
                       {filteredOpps.length}
                     </span>{' '}
                     free {category === 'all' ? 'opportunities' : CATEGORY_META[category].plural.toLowerCase()}
+                    {filters.locationFilter && (
+                      <span> in <strong className="text-[var(--ink)]">{filters.locationFilter === 'Bangalore' ? 'Bengaluru' : filters.locationFilter}</strong></span>
+                    )}
                   </p>
 
                   <div className="flex items-center gap-2">
@@ -676,7 +803,7 @@ export default function App() {
                         setCategory('all');
                         setFilters(INITIAL_FILTERS);
                       }}
-                      className="ui-transition ui-press mt-4 inline-flex h-9 items-center rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
+                      className="ui-transition ui-press mt-4 inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
                     >
                       Reset filters
                     </button>
@@ -708,7 +835,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                          className="ui-transition ui-press inline-flex h-9 items-center rounded-md border border-[var(--border)] bg-[var(--surface)] px-5 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
+                          className="ui-transition ui-press inline-flex h-9 items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
                         >
                           Load more ({filteredOpps.length - visibleCount} remaining)
                         </button>
@@ -726,18 +853,35 @@ export default function App() {
       <footer className="border-t border-[var(--border)] bg-[var(--bg)]">
         <div className="page-container flex flex-col gap-3 py-6 text-[12px] text-[var(--ink-tertiary)] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            <strong className="font-semibold text-[var(--ink-secondary)]">ZeroFee</strong> — Verified ₹0-entry public opportunities from Unstop, Devfolio, Devpost, Internshala, and official organizations.
+            <strong className="font-semibold text-[var(--ink-secondary)]">ZeroFee India</strong> — Verified ₹0-entry opportunities from Unstop, Devfolio, Devpost, Internshala, HackerEarth, CodeChef, Codeforces, LeetCode &amp; official portals.
           </p>
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex shrink-0 flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={() => {
-                setActiveView('flagship');
+                setActiveView('cities');
                 window.scrollTo({ top: 0 });
               }}
               className="ui-transition font-medium hover:text-[var(--ink)] cursor-pointer"
             >
-              Portals
+              Cities
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView('calendar');
+                window.scrollTo({ top: 0 });
+              }}
+              className="ui-transition font-medium hover:text-[var(--ink)] cursor-pointer"
+            >
+              Calendar
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubmitOpen(true)}
+              className="ui-transition font-medium hover:text-[var(--ink)] cursor-pointer"
+            >
+              Submit event
             </button>
             <button
               type="button"
@@ -764,11 +908,13 @@ export default function App() {
         onReportPaid={reportPaid}
       />
 
+      <SubmitModal open={submitOpen} onClose={() => setSubmitOpen(false)} />
+
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="animate-overlay-in fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[13px] font-medium text-[var(--ink)] shadow-lg"
+          className="animate-overlay-in fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[13px] font-medium text-[var(--ink)] shadow-lg"
         >
           {toast}
         </div>

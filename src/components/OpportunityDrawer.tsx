@@ -2,12 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
+  CalendarPlus,
   Check,
   Copy,
+  Download,
   Flag,
+  MessageCircle,
   ShieldCheck,
   X,
 } from 'lucide-react';
+import {
+  buildGoogleCalendarUrl,
+  buildWhatsAppShareUrl,
+  downloadIcsFile,
+} from '../lib/calendar';
 import {
   CATEGORY_META,
   MODE_LABEL,
@@ -65,6 +73,8 @@ export function OpportunityDrawer({
       ? opp.rewardLabel
       : 'Check official page';
   const deadlineText = formatLiveDeadline(opp.deadlineIso, opp.deadlineLabel);
+  const gcalUrl = buildGoogleCalendarUrl(opp);
+  const whatsappTeamUrl = buildWhatsAppShareUrl(opp, opp.category === 'hackathon' || opp.category === 'competition');
 
   async function handleCopy() {
     if (!opp) return;
@@ -185,7 +195,7 @@ export function OpportunityDrawer({
                 {opp.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[12px] text-[var(--ink-secondary)]"
+                    className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[12px] text-[var(--ink-secondary)]"
                   >
                     {tag}
                   </span>
@@ -193,6 +203,40 @@ export function OpportunityDrawer({
               </div>
             </div>
           )}
+
+          {/* Calendar & Team Invite Quick Actions */}
+          <div className="mt-6 flex flex-wrap gap-2">
+            {gcalUrl && (
+              <a
+                href={gcalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--surface-muted)] px-3 text-[12px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--border)] hover:text-[var(--ink)]"
+              >
+                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Add to Google Calendar</span>
+              </a>
+            )}
+            {opp.deadlineIso && (
+              <button
+                type="button"
+                onClick={() => downloadIcsFile(opp)}
+                className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--surface-muted)] px-3 text-[12px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--border)] hover:text-[var(--ink)] cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Download .ics</span>
+              </button>
+            )}
+            <a
+              href={whatsappTeamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ui-transition inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--surface-muted)] px-3 text-[12px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--border)] hover:text-[var(--ink)]"
+            >
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Share / find teammates</span>
+            </a>
+          </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4 text-[12px] text-[var(--ink-tertiary)]">
             <span>Synced {formatSyncTimestamp(opp.syncedAtIso)}</span>

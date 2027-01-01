@@ -105,6 +105,6 @@ export interface SyncMeta {
   flagshipCount: number;
 }
 
-export type ActiveView = 'discover' | 'flagship' | 'sync' | 'saved';
+export type ActiveView = 'discover' | 'cities' | 'calendar' | 'flagship' | 'sync' | 'saved';
 
 export type SortOption = 'closing_soon' | 'popular' | 'reward' | 'newest';

@@ -20,9 +20,9 @@ export function buildGoogleCalendarUrl(opp: Opportunity): string | null {
   const end = new Date(start.getTime() + 60 * 60 * 1000);
   const params = new URLSearchParams({
     action: 'TEMPLATE',
-    text: `[ZeroFee] ${opp.title}`,
+    text: `[HackStation] ${opp.title}`,
     dates: `${toIcsUtc(start)}/${toIcsUtc(end)}`,
-    details: `${opp.description}\n\nVerified ₹0 entry fee.\nOfficial link: ${opp.url}`,
+    details: `${opp.description}\n\nEntry fee: ${opp.feeVerifiedNote}.\nOfficial link: ${opp.url}`,
     location: opp.location,
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
@@ -38,15 +38,15 @@ export function downloadIcsFile(opp: Opportunity): boolean {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//ZeroFee India//Opportunity Hub//EN',
+    'PRODID:-//HackStation//Central Terminal//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:${opp.id}@zerofee-india.vercel.app`,
+    `UID:${opp.id}@hackstation`,
     `DTSTAMP:${toIcsUtc(new Date())}`,
     `DTSTART:${toIcsUtc(start)}`,
     `DTEND:${toIcsUtc(end)}`,
-    `SUMMARY:${escapeIcs(`[ZeroFee] ${opp.title}`)}`,
-    `DESCRIPTION:${escapeIcs(`Verified ₹0 entry fee. Register: ${opp.url}\n\n${opp.description}`)}`,
+    `SUMMARY:${escapeIcs(`[HackStation] ${opp.title}`)}`,
+    `DESCRIPTION:${escapeIcs(`Register: ${opp.url}\n\n${opp.description}`)}`,
     `LOCATION:${escapeIcs(opp.location)}`,
     `URL:${opp.url}`,
     'END:VEVENT',
@@ -68,7 +68,7 @@ export function downloadIcsFile(opp: Opportunity): boolean {
 export function buildWhatsAppShareUrl(opp: Opportunity, findTeammates = false): string {
   const intro = findTeammates
     ? `Anyone interested in teaming up for this FREE ${opp.category}?`
-    : `Check out this FREE ₹0 ${opp.category} on ZeroFee:`;
+    : `Check out this ${opp.category} on HackStation:`;
   const parts = [
     intro,
     '',

@@ -1,0 +1,323 @@
+import { useState } from 'react';
+import { Bell, X } from 'lucide-react';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import type {
+  DestinationKind,
+  EventSubmission,
+  NotificationItem,
+  ParticipationMode,
+  StationView,
+} from '../../types/hackstation';
+
+interface AuthModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmitAuth: (mode: 'signin' | 'signup', email: string, password: string, name: string) => Promise<string | null>;
+}
+
+export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
+  const [mode, setMode] = useState<'signup' | 'signin'>('signup');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!open) return null;
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim() || password.length < 6) {
+      setError('Enter a valid email and password (6+ characters).');
+      return;
+    }
+    if (mode === 'signup' && !name.trim()) {
+      setError('Enter your name for your Travel Pass.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const errMsg = await onSubmitAuth(mode, email.trim(), password, name.trim());
+    setBusy(false);
+    if (errMsg) setError(errMsg);
+    else onClose();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
+      <div className="w-full max-w-md border-2 border-[#111111] bg-[#F5F0E5]">
+        <div className="flex items-center justify-between border-b-2 border-[#FFD600] bg-[#111111] px-5 py-4 text-white">
+          <h2 className="font-display text-[18px] font-bold uppercase text-[#FFD600]">
+            {mode === 'signup' ? 'Issue Your Travel Pass' : 'Board HackStation'}
+          </h2>
+          <button type="button" onClick={onClose} className="text-white hover:text-[#FFD600] cursor-pointer" aria-label="Close auth modal">
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-[13px]">
+          {!isSupabaseConfigured && (
+            <p className="border-2 border-[#111111] bg-[#FFD600] px-3 py-2 text-[11px] font-semibold text-[#111111]">
+              Local session mode active — add Supabase env vars to sync across users &amp; devices.
+            </p>
+          )}
+          {mode === 'signup' && (
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Full Name</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full border-2 border-[#111111] bg-white px-3" />
+            </div>
+          )}
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase">Email</label>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 w-full border-2 border-[#111111] bg-white px-3" />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase">Password</label>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 w-full border-2 border-[#111111] bg-white px-3" />
+          </div>
+          {error && <p className="text-[12px] font-bold text-[#D94135]">{error}</p>}
+          <button type="submit" disabled={busy} className="rail-btn-primary h-11 w-full text-[13px] uppercase cursor-pointer">
+            {busy ? 'Processing…' : mode === 'signup' ? 'Create Travel Pass' : 'Sign In'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}
+            className="w-full pt-1 text-center text-[12px] font-semibold underline cursor-pointer"
+          >
+            {mode === 'signup' ? 'Already have a pass? Sign in' : 'New here? Issue a Travel Pass'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+interface SubmitEventModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmitEvent: (sub: Omit<EventSubmission, 'id' | 'submittedBy' | 'status' | 'createdAt'>) => void;
+}
+
+export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventModalProps) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [bannerUrl, setBannerUrl] = useState('');
+  const [organizer, setOrganizer] = useState('');
+  const [kind, setKind] = useState<DestinationKind>('hackathon');
+  const [mode, setMode] = useState<ParticipationMode>('online');
+  const [location, setLocation] = useState('');
+  const [registrationUrl, setRegistrationUrl] = useState('');
+  const [eventStart, setEventStart] = useState('');
+  const [eventEnd, setEventEnd] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [prizePool, setPrizePool] = useState('');
+  const [entryFee, setEntryFee] = useState('Free');
+  const [eligibility, setEligibility] = useState('Open to Students');
+  const [teamSize, setTeamSize] = useState('1–4 members');
+  const [technologies, setTechnologies] = useState('');
+  const [rules, setRules] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!title.trim() || !organizer.trim() || !description.trim()) {
+      setError('Title, organizer, and description are required.');
+      return;
+    }
+    if (!/^https:\/\//i.test(registrationUrl.trim())) {
+      setError('Registration URL must start with https://');
+      return;
+    }
+    setError(null);
+    onSubmitEvent({
+      title: title.trim(),
+      description: description.trim(),
+      bannerUrl: bannerUrl.trim(),
+      organizer: organizer.trim(),
+      kind,
+      mode,
+      location: location.trim() || (mode === 'online' ? 'Online' : 'India'),
+      registrationUrl: registrationUrl.trim(),
+      eventStart,
+      eventEnd,
+      deadline,
+      prizePool: prizePool.trim(),
+      entryFee: entryFee.trim() || 'Free',
+      eligibility: eligibility.trim() || 'Open to Students',
+      teamSize: teamSize.trim() || '1–4 members',
+      technologies: technologies.split(',').map((s) => s.trim()).filter(Boolean),
+      rules: rules.trim(),
+    });
+    setTitle('');
+    setDescription('');
+    setRegistrationUrl('');
+    onClose();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col border-2 border-[#111111] bg-[#F5F0E5]">
+        <div className="flex items-center justify-between border-b-2 border-[#FFD600] bg-[#111111] px-5 py-4 text-white">
+          <h2 className="font-display text-[18px] font-bold uppercase text-[#FFD600]">
+            Submit Hackathon / Event
+          </h2>
+          <button type="button" onClick={onClose} className="text-white hover:text-[#FFD600] cursor-pointer" aria-label="Close submit modal">
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-3.5 text-[13px] thin-scroll">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Title *</label>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Organizer *</label>
+              <input value={organizer} onChange={(e) => setOrganizer(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Type</label>
+              <select value={kind} onChange={(e) => setKind(e.target.value as DestinationKind)} className="h-9 w-full border-2 border-[#111111] bg-white px-2">
+                <option value="hackathon">Hackathon</option>
+                <option value="workshop">Workshop</option>
+                <option value="conference">Conference</option>
+                <option value="meetup">Meetup</option>
+                <option value="webinar">Webinar</option>
+                <option value="competition">Coding Competition</option>
+                <option value="talk">Tech Talk</option>
+                <option value="startup">Startup Event</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Mode</label>
+              <select value={mode} onChange={(e) => setMode(e.target.value as ParticipationMode)} className="h-9 w-full border-2 border-[#111111] bg-white px-2">
+                <option value="online">Online</option>
+                <option value="offline">Offline</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Location</label>
+              <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Bengaluru / Online" className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Registration URL *</label>
+              <input type="url" value={registrationUrl} onChange={(e) => setRegistrationUrl(e.target.value)} placeholder="https://..." className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Event Start</label>
+              <input type="date" value={eventStart} onChange={(e) => setEventStart(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Event End</label>
+              <input type="date" value={eventEnd} onChange={(e) => setEventEnd(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Registration Deadline</label>
+              <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Prize Pool</label>
+              <input value={prizePool} onChange={(e) => setPrizePool(e.target.value)} placeholder="₹1,00,000" className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Entry Fee</label>
+              <input value={entryFee} onChange={(e) => setEntryFee(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Team Size</label>
+              <input value={teamSize} onChange={(e) => setTeamSize(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Eligibility</label>
+              <input value={eligibility} onChange={(e) => setEligibility(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Banner URL (optional)</label>
+              <input value={bannerUrl} onChange={(e) => setBannerUrl(e.target.value)} placeholder="https://..." className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            </div>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase">Technologies (comma-separated)</label>
+            <input value={technologies} onChange={(e) => setTechnologies(e.target.value)} placeholder="React, AI/ML, Solidity" className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase">Description *</label>
+            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border-2 border-[#111111] bg-white p-2.5" />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase">Rules (one per line)</label>
+            <textarea rows={2} value={rules} onChange={(e) => setRules(e.target.value)} className="w-full border-2 border-[#111111] bg-white p-2.5" />
+          </div>
+          {error && <p className="text-[12px] font-bold text-[#D94135]">{error}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={onClose} className="rail-btn-ghost px-4 py-2 text-[12px] uppercase cursor-pointer">Cancel</button>
+            <button type="submit" className="rail-btn-primary px-5 py-2 text-[12px] uppercase cursor-pointer">Submit for Boarding</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+interface NotificationsDrawerProps {
+  open: boolean;
+  notifications: NotificationItem[];
+  onClose: () => void;
+  onMarkAllRead: () => void;
+  onNavigate: (view: StationView) => void;
+}
+
+export function NotificationsDrawer({
+  open,
+  notifications,
+  onClose,
+  onMarkAllRead,
+  onNavigate,
+}: NotificationsDrawerProps) {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+      <div className="fixed inset-0 bg-black/60" onClick={onClose} aria-hidden="true" />
+      <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-l-2 border-[#111111] bg-[#F5F0E5]">
+        <div className="flex items-center justify-between border-b-2 border-[#FFD600] bg-[#111111] px-4 py-3.5 text-white">
+          <span className="inline-flex items-center gap-2 font-display text-[14px] font-bold uppercase text-[#FFD600]">
+            <Bell className="h-4 w-4" aria-hidden="true" /> Announcements
+          </span>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={onMarkAllRead} className="text-[11px] font-semibold text-[#FFD600] underline cursor-pointer">
+              Mark all read
+            </button>
+            <button type="button" onClick={onClose} aria-label="Close notifications" className="cursor-pointer">
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto p-3 space-y-2 thin-scroll">
+          {notifications.length === 0 ? (
+            <p className="p-4 text-[13px] text-[#666666]">No station announcements yet.</p>
+          ) : (
+            notifications.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => {
+                  onNavigate(n.linkView);
+                  onClose();
+                }}
+                className={`block w-full border-2 border-[#111111] p-3 text-left cursor-pointer ${n.read ? 'bg-white' : 'bg-[#FFD600]'}`}
+              >
+                <p className="font-display text-[13px] font-bold">{n.title}</p>
+                {n.body && <p className="mt-0.5 text-[12px] text-[#333333]">{n.body}</p>}
+              </button>
+            ))
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

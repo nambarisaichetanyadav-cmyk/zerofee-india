@@ -1,69 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  /* Calm, Airy Light Mode — minimal borders, generous whitespace */
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-hover: #f3f4f6;
-  --surface-muted: #f0f2f5;
-  --header-bg: #ffffff;
-  --ink: #0f172a;
-  --ink-secondary: #475569;
-  --ink-tertiary: #64748b;
-  --border: #e8eaee;
-  --border-strong: #d1d5db;
-  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-  --card-shadow-hover: 0 6px 20px rgba(15, 23, 42, 0.06);
+  --ink: #111111;
+  --yellow: #ffd600;
+  --yellow-hover: #ecc600;
+  --cream: #f5f0e5;
+  --cream-dark: #eae3d3;
+  --white: #ffffff;
+  --muted: #666666;
+  --muted-light: #777777;
+  --signal-red: #d94135;
+  --signal-green: #1c7c4a;
+  --border: #111111;
+  --border-soft: #d5cdbc;
 
-  /* Brand Accent */
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --accent-border: #bfdbfe;
-
-  /* Semantic Status (quiet, borderless tints) */
-  --free: #047857;
-  --free-soft: #ecfdf5;
-  --free-border: transparent;
-  --warn: #b45309;
-  --warn-soft: #fffbeb;
-  --danger: #be123c;
-  --danger-soft: #fff1f2;
-
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
   color-scheme: light;
-}
-
-.dark {
-  /* Refined Dark Theme (Linear / Raycast inspired) */
-  --bg: #0b0d12;
-  --surface: #12161f;
-  --surface-hover: #171c28;
-  --surface-muted: #1a202e;
-  --header-bg: #0b0d12;
-  --ink: #f3f5f9;
-  --ink-secondary: #a1aab8;
-  --ink-tertiary: #6f7a8e;
-  --border: #212736;
-  --border-strong: #30394d;
-  --card-shadow: none;
-  --card-shadow-hover: none;
-
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.12);
-  --accent-border: rgba(59, 130, 246, 0.30);
-
-  --free: #34d399;
-  --free-soft: rgba(52, 211, 153, 0.10);
-  --free-border: rgba(52, 211, 153, 0.24);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.10);
-  --danger: #fb7185;
-  --danger-soft: rgba(251, 113, 133, 0.10);
-  color-scheme: dark;
 }
 
 *,
@@ -74,7 +27,7 @@
 
 html {
   font-family: var(--font-body);
-  background-color: var(--bg);
+  background-color: var(--cream);
   color: var(--ink);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
@@ -84,27 +37,25 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--bg);
+  background-color: var(--cream);
   color: var(--ink);
   font-size: 14px;
   line-height: 1.5;
   overflow-x: clip;
 }
 
-h1, h2, h3, h4 {
+h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  letter-spacing: -0.025em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Consistent container alignment */
-.page-container {
+.station-container {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1360px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
@@ -112,24 +63,148 @@ h1, h2, h3, h4 {
 }
 
 @media (min-width: 640px) {
-  .page-container {
+  .station-container {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
 }
 
 @media (min-width: 1024px) {
-  .page-container {
+  .station-container {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
 
-/* Visible accessible keyboard focus ring */
+/* Perforated railway ticket divider with circular edge cutouts */
+.ticket-perf {
+  position: relative;
+  border-top: 2px dashed #c8c0af;
+}
+
+.ticket-perf::before,
+.ticket-perf::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: var(--cream);
+  border: 2px solid var(--ink);
+}
+
+.ticket-perf::before {
+  left: -10px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.ticket-perf::after {
+  right: -10px;
+  clip-path: inset(0 50% 0 0);
+}
+
+/* Minimal railway barcode strip */
+.barcode-strip {
+  height: 20px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #111111 0px,
+    #111111 2px,
+    transparent 2px,
+    transparent 4px,
+    #111111 4px,
+    #111111 5px,
+    transparent 5px,
+    transparent 8px,
+    #111111 8px,
+    #111111 11px,
+    transparent 11px,
+    transparent 13px,
+    #111111 13px,
+    #111111 14px,
+    transparent 14px,
+    transparent 17px
+  );
+  opacity: 0.85;
+}
+
+.barcode-strip-light {
+  height: 18px;
+  width: 78px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffd600 0px,
+    #ffd600 2px,
+    transparent 2px,
+    transparent 4px,
+    #ffd600 4px,
+    #ffd600 5px,
+    transparent 5px,
+    transparent 9px,
+    #ffd600 9px,
+    #ffd600 11px,
+    transparent 11px,
+    transparent 14px
+  );
+}
+
+.board-row {
+  border-bottom: 1px solid #2b2b2b;
+  transition: background-color 120ms ease;
+}
+
+.board-row:hover {
+  background-color: #1c1c1c;
+}
+
+.rail-btn-primary {
+  background-color: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  transition: transform 100ms ease, background-color 120ms ease;
+}
+
+.rail-btn-primary:hover {
+  background-color: var(--yellow-hover);
+}
+
+.rail-btn-primary:active {
+  transform: translate(1px, 1px);
+}
+
+.rail-btn-dark {
+  background-color: var(--ink);
+  color: var(--yellow);
+  border: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  transition: background-color 120ms ease;
+}
+
+.rail-btn-dark:hover {
+  background-color: #252525;
+}
+
+.rail-btn-ghost {
+  background-color: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  transition: background-color 120ms ease;
+}
+
+.rail-btn-ghost:hover {
+  background-color: var(--cream-dark);
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--yellow);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 .skip-link {
@@ -137,12 +212,11 @@ h1, h2, h3, h4 {
   top: -100px;
   left: 16px;
   z-index: 100;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
   padding: 8px 14px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 8px;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -150,69 +224,40 @@ h1, h2, h3, h4 {
   top: 12px;
 }
 
-/* Prevent blank flash when clicking Load More */
-.card-cv {
-  contain: layout style;
+.route-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-/* Minimal purposeful transitions only */
-.ui-transition {
-  transition: background-color 150ms var(--ease), border-color 150ms var(--ease),
-    color 150ms var(--ease), opacity 150ms var(--ease);
+.route-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--ink);
+  flex-shrink: 0;
 }
 
-.ui-press:active {
-  transform: scale(0.98);
+.route-track {
+  height: 2px;
+  flex: 1;
+  background-color: var(--ink);
 }
 
-/* Subtle drawer / overlay entrance */
-@keyframes overlayIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes drawerIn {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-overlay-in {
-  animation: overlayIn 160ms var(--ease) both;
-}
-
-.animate-drawer-in {
-  animation: drawerIn 200ms var(--ease) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-overlay-in,
-  .animate-drawer-in {
-    animation-name: overlayIn;
-    animation-duration: 120ms;
-  }
-  .ui-press:active {
-    transform: none;
-  }
-  * {
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Quiet scrollbars */
 .thin-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 9999px;
+  background: #b9b19f;
 }
 .thin-scroll::-webkit-scrollbar-track {
   background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

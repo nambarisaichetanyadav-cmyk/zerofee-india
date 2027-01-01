@@ -1,924 +1,1030 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { TrainFront, AlertCircle, RefreshCw } from 'lucide-react';
+import { adaptOpportunityToDestination, adaptSubmissionToDestination } from './lib/destinations';
 import {
-  Bookmark,
-  LayoutGrid,
-  List,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
-import { CalendarView } from './components/CalendarView';
-import { CitiesView } from './components/CitiesView';
-import { FilterSidebar, type FilterValues } from './components/FilterSidebar';
-import { FlagshipView } from './components/FlagshipView';
-import { Header } from './components/Header';
-import { OpportunityCard } from './components/OpportunityCard';
-import { OpportunityDrawer } from './components/OpportunityDrawer';
-import { SubmitModal } from './components/SubmitModal';
-import { SyncLogView } from './components/SyncLogView';
-import flagshipData from './data/flagship-portals.json';
-import { formatPrizePoolInr } from './lib/calendar';
-import {
-  CATEGORY_META,
-  formatSyncTimestamp,
-  isClosingSoon,
-} from './lib/format';
-import {
-  loadAppliedIds,
-  loadReportedIds,
-  loadSavedIds,
-  loadTheme,
-  saveAppliedIds,
-  saveReportedIds,
-  saveSavedIds,
-  saveTheme,
-} from './lib/storage';
+  canMessageUser,
+  loadLocalState,
+  newId,
+  saveLocalState,
+  type HackStationState,
+} from './lib/hackstationStore';
+import { matchBuilders } from './lib/matching';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
+import type { Opportunity } from './types';
 import type {
-  ActiveView,
-  FlagshipPortal,
-  Opportunity,
-  OpportunityCategory,
-  SortOption,
-  SourcePlatform,
-  SyncMeta,
-} from './types';
+  Crew,
+  Destination,
+  EventSubmission,
+  NotificationItem,
+  StationView,
+  TravelPass,
+} from './types/hackstation';
+import { Navbar } from './components/hackstation/Navbar';
+import { StationHome } from './components/hackstation/StationHome';
+import { HackathonsView } from './components/hackstation/HackathonsView';
+import { EventsView } from './components/hackstation/EventsView';
+import { CrewView } from './components/hackstation/CrewView';
+import { CommunityView } from './components/hackstation/CommunityView';
+import { MyTicketsView } from './components/hackstation/MyTicketsView';
+import { InboxView } from './components/hackstation/InboxView';
+import { ProfileEditorView, PublicProfileModal } from './components/hackstation/ProfileViews';
+import { DestinationDetailModal } from './components/hackstation/DestinationDetailModal';
+import {
+  AuthModal,
+  NotificationsDrawer,
+  SubmitEventModal,
+} from './components/hackstation/Modals';
 
-const INITIAL_FILTERS: FilterValues = {
-  mode: 'all',
-  sources: [],
-  locationFilter: '',
-  closingSoonOnly: false,
-  rewardOnly: false,
-};
-
-const CATEGORY_TABS: { id: OpportunityCategory | 'all'; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'hackathon', label: 'Hackathons' },
-  { id: 'internship', label: 'Internships' },
-  { id: 'quiz', label: 'Quizzes' },
-  { id: 'competition', label: 'Competitions' },
-  { id: 'fellowship', label: 'Fellowships' },
-];
-
-const THEME_CHIPS: { label: string; query: string }[] = [
-  { label: 'AI / ML', query: 'ai' },
-  { label: 'Web Dev', query: 'web' },
-  { label: 'Data Science', query: 'data' },
-  { label: 'DSA & Coding', query: 'coding' },
-  { label: 'Cybersecurity', query: 'cyber' },
-  { label: 'FinTech', query: 'fintech' },
-  { label: 'Design / UI', query: 'design' },
-  { label: 'Web3', query: 'web3' },
-  { label: 'Marketing', query: 'marketing' },
-];
-
-const PAGE_SIZE = 24;
-
-function readInitialUrlState() {
-  try {
-    const p = new URLSearchParams(window.location.search);
-    const v = p.get('view') as ActiveView | null;
-    const validViews: ActiveView[] = ['discover', 'cities', 'calendar', 'flagship', 'sync', 'saved'];
-    const cat = p.get('cat') as OpportunityCategory | 'all' | null;
-    const validCats = ['all', 'hackathon', 'internship', 'quiz', 'competition', 'fellowship'];
-    const mode = p.get('mode') as FilterValues['mode'] | null;
-    const validModes = ['all', 'online', 'offline', 'hybrid'];
-    return {
-      view: v && validViews.includes(v) ? v : 'discover',
-      cat: cat && validCats.includes(cat) ? cat : 'all',
-      mode: mode && validModes.includes(mode) ? mode : 'all',
-      city: p.get('city') || '',
-      q: p.get('q') || '',
-    };
-  } catch {
-    return { view: 'discover' as ActiveView, cat: 'all' as OpportunityCategory | 'all', mode: 'all' as FilterValues['mode'], city: '', q: '' };
-  }
+interface Toast {
+  id: string;
+  message: string;
+  tone?: 'default' | 'error' | 'success';
 }
 
-export default function App() {
-  const initialUrl = useMemo(() => readInitialUrlState(), []);
-  const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
-  const [meta, setMeta] = useState<SyncMeta | null>(null);
-  const [loading, setLoading] = useState(true);
+function makeDefaultPass(id: string, email: string, name: string): TravelPass {
+  return {
+    id,
+    email,
+    name,
+    avatarUrl: '',
+    college: '',
+    location: '',
+    bio: '',
+    skills: [],
+    experienceLevel: 'Intermediate',
+    interests: [],
+    projects: [],
+    achievements: [],
+    githubUrl: '',
+    linkedinUrl: '',
+    portfolioUrl: '',
+    preferredTech: [],
+    availableHours: 10,
+    preferredThemes: [],
+    lookingStatus: 'looking_for_team',
+    participatedHackathons: [],
+    role: 'builder',
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export function App() {
+  const [store, setStore] = useState<HackStationState>(() => loadLocalState());
+  const [rawOpps, setRawOpps] = useState<Opportunity[]>([]);
+  const [loadingOpps, setLoadingOpps] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [reloading, setReloading] = useState(false);
+  const [syncedAt, setSyncedAt] = useState<string | null>(null);
 
-  const [activeView, setActiveView] = useState<ActiveView>(initialUrl.view);
-  const [category, setCategory] = useState<OpportunityCategory | 'all'>(initialUrl.cat);
-  const [query, setQuery] = useState(initialUrl.q);
-  const [sortBy, setSortBy] = useState<SortOption>('closing_soon');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [filters, setFilters] = useState<FilterValues>({
-    ...INITIAL_FILTERS,
-    mode: initialUrl.mode,
-    locationFilter: initialUrl.city,
-  });
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [activeView, setActiveView] = useState<StationView>('station');
+  const [initialHackathonTag, setInitialHackathonTag] = useState('');
+  const [preselectedHackathonId, setPreselectedHackathonId] = useState<string | null>(null);
+  const [initialRecipientId, setInitialRecipientId] = useState<string | null>(null);
+
+  const [detailDest, setDetailDest] = useState<Destination | null>(null);
+  const [publicProfile, setPublicProfile] = useState<TravelPass | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const [selectedOpp, setSelectedOpp] = useState<Opportunity | null>(null);
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => loadSavedIds());
-  const [appliedIds, setAppliedIds] = useState<Set<string>>(() => loadAppliedIds());
-  const [reportedIds, setReportedIds] = useState<Set<string>>(() => loadReportedIds());
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => loadTheme());
-  const [toast, setToast] = useState<string | null>(null);
-
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const toastTimerRef = useRef<number | null>(null);
-  const flagships = flagshipData as FlagshipPortal[];
-
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2400);
+  const toast = useCallback((message: string, tone: Toast['tone'] = 'default') => {
+    const id = newId('toast');
+    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3600);
   }, []);
 
+  // Persist local state whenever it changes
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    saveTheme(theme);
-  }, [theme]);
+    saveLocalState(store);
+  }, [store]);
 
-  // Shareable URL deep-link sync (no page reload!)
-  useEffect(() => {
+  // Fetch live verified opportunities from 8-source sync engine
+  const fetchOpportunities = useCallback(async () => {
+    setLoadingOpps(true);
+    setLoadError(null);
     try {
-      const p = new URLSearchParams();
-      if (activeView !== 'discover') p.set('view', activeView);
-      if (category !== 'all') p.set('cat', category);
-      if (filters.mode !== 'all') p.set('mode', filters.mode);
-      if (filters.locationFilter) p.set('city', filters.locationFilter);
-      if (query.trim()) p.set('q', query.trim());
-      const qs = p.toString();
-      const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-      window.history.replaceState(null, '', target);
-    } catch {
-      // Ignore in restricted history contexts
-    }
-  }, [activeView, category, filters.mode, filters.locationFilter, query]);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    };
-  }, []);
-
-  const pruneAndVerify = useCallback((list: Opportunity[]): { clean: Opportunity[]; prunedNow: number } => {
-    const nowMs = Date.now();
-    let prunedNow = 0;
-    const clean = list.filter((o) => {
-      if (o.entryFee !== 0) return false;
-      if (o.deadlineIso) {
-        const t = new Date(o.deadlineIso).getTime();
-        if (!Number.isNaN(t) && t < nowMs - 2 * 3600 * 1000) {
-          prunedNow++;
-          return false;
-        }
+      let res = await fetch('/api/opportunities');
+      if (!res.ok) {
+        res = await fetch('/data/opportunities.json');
       }
-      return true;
-    });
-    return { clean, prunedNow };
-  }, []);
-
-  const fetchSnapshot = useCallback(
-    async (isReload = false) => {
-      if (isReload) setReloading(true);
-      else setLoading(true);
-      setLoadError(null);
-      try {
-        const bust = isReload ? `?t=${Date.now()}` : '';
-        let oppsJson: Opportunity[] | null = null;
-        let metaJson: SyncMeta | null = null;
-
-        try {
-          const liveRes = await fetch(`/api/opportunities${bust}`, {
-            signal: AbortSignal.timeout(8000),
-          });
-          if (liveRes.ok && (liveRes.headers.get('content-type') || '').includes('application/json')) {
-            const payload = (await liveRes.json()) as {
-              opportunities?: Opportunity[];
-              meta?: SyncMeta;
-            };
-            if (Array.isArray(payload.opportunities) && payload.opportunities.length > 0 && payload.meta) {
-              oppsJson = payload.opportunities;
-              metaJson = payload.meta;
-            }
-          }
-        } catch {
-          // Static fallback
-        }
-
-        if (!oppsJson || !metaJson) {
-          const [oppsRes, metaRes] = await Promise.all([
-            fetch(`/data/opportunities.json${bust}`),
-            fetch(`/data/sync-meta.json${bust}`),
-          ]);
-          if (!oppsRes.ok || !metaRes.ok) {
-            throw new Error('Could not load the latest synced opportunity snapshot.');
-          }
-          [oppsJson, metaJson] = (await Promise.all([
-            oppsRes.json(),
-            metaRes.json(),
-          ])) as [Opportunity[], SyncMeta];
-        }
-
-        const { clean, prunedNow } = pruneAndVerify(oppsJson);
-        setOpportunities(clean);
-        setMeta({
-          ...metaJson,
-          totalFreeOpportunities: clean.length,
-          prunedExpiredCount: (metaJson.prunedExpiredCount || 0) + prunedNow,
-        });
-        if (isReload) {
-          showToast(`Synced ${clean.length} active ₹0 listings (${prunedNow} closed hidden).`);
-        }
-      } catch (err) {
-        setLoadError(
-          err instanceof Error ? err.message : 'Unable to load opportunities right now.'
-        );
-      } finally {
-        setLoading(false);
-        setReloading(false);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
       }
-    },
-    [pruneAndVerify, showToast]
-  );
-
-  useEffect(() => {
-    void fetchSnapshot(false);
-  }, [fetchSnapshot]);
-
-  // "/" shortcut focuses search
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const typing =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable);
-      if (e.key === '/' && !typing && activeView === 'discover' && !selectedOpp && !submitOpen) {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [activeView, selectedOpp, submitOpen]);
-
-  const toggleSave = useCallback(
-    (id: string) => {
-      setSavedIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(id)) {
-          next.delete(id);
-          showToast('Removed from saved');
-        } else {
-          next.add(id);
-          showToast('Saved for later');
-        }
-        saveSavedIds(next);
-        return next;
-      });
-    },
-    [showToast]
-  );
-
-  const toggleApplied = useCallback(
-    (id: string) => {
-      setAppliedIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(id)) {
-          next.delete(id);
-          showToast('Unmarked as applied');
-        } else {
-          next.add(id);
-          showToast('Marked as applied');
-        }
-        saveAppliedIds(next);
-        return next;
-      });
-    },
-    [showToast]
-  );
-
-  const reportPaid = useCallback(
-    (id: string) => {
-      setReportedIds((prev) => {
-        const next = new Set(prev);
-        next.add(id);
-        saveReportedIds(next);
-        return next;
-      });
-      showToast('Flagged locally for review');
-    },
-    [showToast]
-  );
-
-  const availableLocations = useMemo(() => {
-    const locs = new Set<string>();
-    for (const o of opportunities) {
-      if (o.mode === 'online') continue;
-      if (o.city && o.city.length > 1) locs.add(o.city);
-      else if (o.state && o.state.length > 1) locs.add(o.state);
-    }
-    return [...locs].sort((a, b) => a.localeCompare(b));
-  }, [opportunities]);
-
-  const availableSources = useMemo(() => {
-    const map = new Map<SourcePlatform, number>();
-    for (const o of opportunities) {
-      map.set(o.source, (map.get(o.source) || 0) + 1);
-    }
-    return [...map.entries()]
-      .map(([source, count]) => ({ source, count }))
-      .sort((a, b) => b.count - a.count);
-  }, [opportunities]);
-
-  const categoryCounts = useMemo(() => {
-    const counts: Record<OpportunityCategory | 'all', number> = {
-      all: opportunities.length,
-      hackathon: 0,
-      internship: 0,
-      quiz: 0,
-      competition: 0,
-      fellowship: 0,
-    };
-    for (const o of opportunities) {
-      counts[o.category] = (counts[o.category] || 0) + 1;
-    }
-    return counts;
-  }, [opportunities]);
-
-  // Real calculated open prize pool (excluding unrealistic outliers > ₹5 Cr)
-  const totalOpenPrizePool = useMemo(() => {
-    return opportunities.reduce((sum, o) => {
-      if (o.rewardKind === 'prize' && o.rewardValueNumeric > 0 && o.rewardValueNumeric < 50000000) {
-        return sum + o.rewardValueNumeric;
-      }
-      return sum;
-    }, 0);
-  }, [opportunities]);
-
-  const activeFilterCount =
-    (filters.mode !== 'all' ? 1 : 0) +
-    filters.sources.length +
-    (filters.locationFilter ? 1 : 0) +
-    (filters.closingSoonOnly ? 1 : 0) +
-    (filters.rewardOnly ? 1 : 0);
-
-  const filteredOpps = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = opportunities.filter((o) => {
-      if (activeView === 'saved' && !savedIds.has(o.id)) return false;
-      if (activeView === 'discover' && category !== 'all' && o.category !== category) return false;
-      if (activeView === 'discover') {
-        if (filters.mode !== 'all' && o.mode !== filters.mode) return false;
-        if (filters.sources.length > 0 && !filters.sources.includes(o.source)) return false;
-        if (filters.locationFilter) {
-          const target = filters.locationFilter.toLowerCase();
-          const altTarget = target === 'bangalore' ? 'bengaluru' : target === 'bengaluru' ? 'bangalore' : target;
-          const matchCity = o.city?.toLowerCase() === target || o.city?.toLowerCase() === altTarget;
-          const matchState = o.state?.toLowerCase() === target;
-          const matchLoc = o.location.toLowerCase().includes(target) || o.location.toLowerCase().includes(altTarget);
-          if (!matchCity && !matchState && !matchLoc) return false;
-        }
-        if (filters.closingSoonOnly && !isClosingSoon(o)) return false;
-        if (filters.rewardOnly && !(o.rewardValueNumeric > 0)) return false;
-      }
-      if (!q) return true;
-      return (
-        o.title.toLowerCase().includes(q) ||
-        o.organizer.toLowerCase().includes(q) ||
-        o.location.toLowerCase().includes(q) ||
-        o.source.toLowerCase().includes(q) ||
-        o.description.toLowerCase().includes(q) ||
-        o.tags.some((t) => t.toLowerCase().includes(q)) ||
-        o.eligibility.some((e) => e.toLowerCase().includes(q))
+      const data = await res.json();
+      const list: Opportunity[] = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.opportunities)
+          ? data.opportunities
+          : [];
+      setRawOpps(list);
+      setSyncedAt(data?.meta?.lastSyncedIso || list[0]?.syncedAtIso || null);
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : 'Unable to reach station timetable.'
       );
-    });
-
-    const sorted = [...list];
-    sorted.sort((a, b) => {
-      if (sortBy === 'popular') return (b.participantsCount || 0) - (a.participantsCount || 0);
-      if (sortBy === 'reward') return (b.rewardValueNumeric || 0) - (a.rewardValueNumeric || 0);
-      if (sortBy === 'newest') {
-        return new Date(b.syncedAtIso).getTime() - new Date(a.syncedAtIso).getTime();
-      }
-      const nowMs = Date.now();
-      const ta = a.deadlineIso ? new Date(a.deadlineIso).getTime() : Number.POSITIVE_INFINITY;
-      const tb = b.deadlineIso ? new Date(b.deadlineIso).getTime() : Number.POSITIVE_INFINITY;
-      const va = !Number.isNaN(ta) && ta >= nowMs - 2 * 3600 * 1000 ? ta : Number.POSITIVE_INFINITY;
-      const vb = !Number.isNaN(tb) && tb >= nowMs - 2 * 3600 * 1000 ? tb : Number.POSITIVE_INFINITY;
-      if (va !== vb) return va - vb;
-      return (b.participantsCount || 0) - (a.participantsCount || 0);
-    });
-
-    return sorted;
-  }, [opportunities, activeView, savedIds, category, filters, query, sortBy]);
+    } finally {
+      setLoadingOpps(false);
+    }
+  }, []);
 
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [activeView, category, filters, query, sortBy]);
+    fetchOpportunities();
+  }, [fetchOpportunities]);
 
-  const visibleOpps = filteredOpps.slice(0, visibleCount);
-  const lastSyncedShort = meta ? formatSyncTimestamp(meta.lastSyncedIso) : null;
+  // Optional live Supabase auth listener when env vars are configured
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active || !data.session?.user) return;
+      const u = data.session.user;
+      setStore((prev) => {
+        const exists = prev.profiles.some((p) => p.id === u.id);
+        return {
+          ...prev,
+          currentUserId: u.id,
+          profiles: exists
+            ? prev.profiles
+            : [
+                ...prev.profiles,
+                makeDefaultPass(
+                  u.id,
+                  u.email || '',
+                  (u.user_metadata?.name as string) || u.email?.split('@')[0] || 'Builder'
+                ),
+              ],
+        };
+      });
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) return;
+      const u = session.user;
+      setStore((prev) => {
+        const exists = prev.profiles.some((p) => p.id === u.id);
+        return {
+          ...prev,
+          currentUserId: u.id,
+          profiles: exists
+            ? prev.profiles
+            : [
+                ...prev.profiles,
+                makeDefaultPass(
+                  u.id,
+                  u.email || '',
+                  (u.user_metadata?.name as string) || u.email?.split('@')[0] || 'Builder'
+                ),
+              ],
+        };
+      });
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  const currentUser = useMemo(
+    () => store.profiles.find((p) => p.id === store.currentUserId) || null,
+    [store.profiles, store.currentUserId]
+  );
+
+  const destinations = useMemo<Destination[]>(() => {
+    const live = rawOpps.map((o, idx) => adaptOpportunityToDestination(o, idx));
+    const submitted = store.submissions.map((s, idx) =>
+      adaptSubmissionToDestination(s, idx)
+    );
+    return [...submitted, ...live];
+  }, [rawOpps, store.submissions]);
+
+  const hackathons = useMemo(
+    () => destinations.filter((d) => d.isHackathon),
+    [destinations]
+  );
+
+  const savedSet = useMemo(() => new Set(store.savedIds), [store.savedIds]);
+  const registeredSet = useMemo(() => new Set(store.registeredIds), [store.registeredIds]);
+
+  const matches = useMemo(
+    () => (currentUser ? matchBuilders(currentUser, store.profiles) : []),
+    [currentUser, store.profiles]
+  );
+
+  const myNotifications = useMemo(
+    () =>
+      store.notifications
+        .filter((n) => !currentUser || n.userId === currentUser.id)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    [store.notifications, currentUser]
+  );
+
+  const unreadNotifications = useMemo(
+    () => myNotifications.filter((n) => !n.read).length,
+    [myNotifications]
+  );
+
+  const unreadMessages = useMemo(
+    () =>
+      currentUser
+        ? store.messages.filter((m) => m.recipientId === currentUser.id && !m.read).length
+        : 0,
+    [store.messages, currentUser]
+  );
+
+  const pushNotif = useCallback(
+    (
+      prev: HackStationState,
+      item: Omit<NotificationItem, 'id' | 'read' | 'createdAt'>
+    ): NotificationItem[] => [
+      {
+        ...item,
+        id: newId('notif'),
+        read: false,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev.notifications,
+    ],
+    []
+  );
+
+  // Navigation handler
+  const navigate = useCallback((view: StationView) => {
+    setActiveView(view);
+    if (view !== 'hackathons') setInitialHackathonTag('');
+    if (view !== 'crew') setPreselectedHackathonId(null);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  // Auth handler (Supabase when configured, local interactive session otherwise)
+  async function handleAuth(
+    mode: 'signin' | 'signup',
+    email: string,
+    password: string,
+    name: string
+  ): Promise<string | null> {
+    if (isSupabaseConfigured && supabase) {
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { name } },
+        });
+        if (error) return error.message;
+        const uid = data.user?.id || newId('usr');
+        const pass = makeDefaultPass(uid, email, name);
+        setStore((prev) => ({
+          ...prev,
+          currentUserId: uid,
+          profiles: prev.profiles.some((p) => p.id === uid)
+            ? prev.profiles
+            : [...prev.profiles, pass],
+        }));
+        toast('Travel Pass issued via Supabase.', 'success');
+        setActiveView('profile');
+        return null;
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return error.message;
+      const uid = data.user.id;
+      setStore((prev) => ({
+        ...prev,
+        currentUserId: uid,
+        profiles: prev.profiles.some((p) => p.id === uid)
+          ? prev.profiles
+          : [...prev.profiles, makeDefaultPass(uid, email, email.split('@')[0])],
+      }));
+      toast('Welcome back to HackStation.', 'success');
+      return null;
+    }
+
+    // Local browser session fallback (clearly disclosed in AuthModal)
+    if (mode === 'signin') {
+      const existing = store.profiles.find(
+        (p) => p.email.toLowerCase() === email.toLowerCase()
+      );
+      if (!existing) {
+        return 'No local Travel Pass found for that email. Switch to Sign Up to create one.';
+      }
+      setStore((prev) => ({ ...prev, currentUserId: existing.id }));
+      toast(`Signed in as ${existing.name}.`, 'success');
+      return null;
+    }
+
+    const exists = store.profiles.find(
+      (p) => p.email.toLowerCase() === email.toLowerCase()
+    );
+    if (exists) {
+      setStore((prev) => ({ ...prev, currentUserId: exists.id }));
+      toast(`Welcome back, ${exists.name}.`, 'success');
+      return null;
+    }
+
+    const uid = newId('usr');
+    const pass = makeDefaultPass(uid, email, name);
+    setStore((prev) => ({
+      ...prev,
+      currentUserId: uid,
+      profiles: [...prev.profiles, pass],
+      notifications: pushNotif(prev, {
+        userId: uid,
+        kind: 'submission',
+        title: 'Travel Pass issued',
+        body: 'Add your skills and availability to unlock complementary-skill crew matching.',
+        linkView: 'profile',
+      }),
+    }));
+    toast('Travel Pass issued. Complete your skills to match!', 'success');
+    setActiveView('profile');
+    return null;
+  }
+
+  async function handleSignOut() {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
+    setStore((prev) => ({ ...prev, currentUserId: null }));
+    setActiveView('station');
+    toast('Signed out.');
+  }
+
+  function handleSaveProfile(updated: TravelPass) {
+    setStore((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) => (p.id === updated.id ? updated : p)),
+    }));
+    toast('Travel Pass saved.', 'success');
+  }
+
+  function handleToggleSave(id: string) {
+    setStore((prev) => {
+      const has = prev.savedIds.includes(id);
+      toast(has ? 'Removed from saved tickets.' : 'Ticket saved to My Tickets.');
+      return {
+        ...prev,
+        savedIds: has ? prev.savedIds.filter((x) => x !== id) : [...prev.savedIds, id],
+      };
+    });
+  }
+
+  function handleToggleRegistered(id: string) {
+    setStore((prev) => {
+      const has = prev.registeredIds.includes(id);
+      toast(
+        has ? 'Unmarked registration.' : 'Ticket marked as Registered!',
+        has ? 'default' : 'success'
+      );
+      return {
+        ...prev,
+        registeredIds: has
+          ? prev.registeredIds.filter((x) => x !== id)
+          : [...prev.registeredIds, id],
+      };
+    });
+  }
+
+  function handleCreateCrew(data: Omit<Crew, 'id' | 'ownerId' | 'memberIds' | 'createdAt'>) {
+    if (!currentUser) {
+      setAuthOpen(true);
+      return;
+    }
+    const crew: Crew = {
+      ...data,
+      id: newId('crew'),
+      ownerId: currentUser.id,
+      memberIds: [currentUser.id],
+      createdAt: new Date().toISOString(),
+    };
+    setStore((prev) => ({
+      ...prev,
+      crews: [crew, ...prev.crews],
+      notifications: pushNotif(prev, {
+        userId: currentUser.id,
+        kind: 'accepted',
+        title: `Crew "${crew.name}" commissioned`,
+        body: `${crew.maxSize - 1} open seats ready for boarding.`,
+        linkView: 'crew',
+      }),
+    }));
+    toast(`Crew "${crew.name}" launched!`, 'success');
+  }
+
+  function handleRequestJoin(crewId: string, message: string) {
+    if (!currentUser) {
+      setAuthOpen(true);
+      return;
+    }
+    const crew = store.crews.find((c) => c.id === crewId);
+    if (!crew) return;
+    setStore((prev) => ({
+      ...prev,
+      requests: [
+        {
+          id: newId('req'),
+          crewId,
+          kind: 'request',
+          senderId: currentUser.id,
+          receiverId: crew.ownerId,
+          message,
+          status: 'pending',
+          createdAt: new Date().toISOString(),
+        },
+        ...prev.requests,
+      ],
+      notifications: pushNotif(prev, {
+        userId: crew.ownerId,
+        kind: 'request',
+        title: `Join request for ${crew.name}`,
+        body: `${currentUser.name} requested to board your crew.`,
+        linkView: 'crew',
+      }),
+    }));
+    toast('Join request sent.', 'success');
+  }
+
+  function handleInviteUser(crewId: string, userId: string, message: string) {
+    if (!currentUser) {
+      setAuthOpen(true);
+      return;
+    }
+    const crew = store.crews.find((c) => c.id === crewId);
+    if (!crew) return;
+    setStore((prev) => ({
+      ...prev,
+      requests: [
+        {
+          id: newId('inv'),
+          crewId,
+          kind: 'invite',
+          senderId: currentUser.id,
+          receiverId: userId,
+          message,
+          status: 'pending',
+          createdAt: new Date().toISOString(),
+        },
+        ...prev.requests,
+      ],
+      notifications: pushNotif(prev, {
+        userId,
+        kind: 'invite',
+        title: `Crew invitation: ${crew.name}`,
+        body: `${currentUser.name} invited you to join ${crew.name}.`,
+        linkView: 'crew',
+      }),
+    }));
+    toast('Invitation sent.', 'success');
+  }
+
+  function handleRespondRequest(
+    requestId: string,
+    status: 'accepted' | 'declined' | 'withdrawn'
+  ) {
+    setStore((prev) => {
+      const target = prev.requests.find((r) => r.id === requestId);
+      if (!target) return prev;
+      let nextCrews = prev.crews;
+      if (status === 'accepted') {
+        const joinerId = target.kind === 'request' ? target.senderId : target.receiverId;
+        nextCrews = prev.crews.map((c) => {
+          if (c.id !== target.crewId) return c;
+          if (c.memberIds.includes(joinerId) || c.memberIds.length >= c.maxSize) return c;
+          return { ...c, memberIds: [...c.memberIds, joinerId] };
+        });
+      }
+      return {
+        ...prev,
+        crews: nextCrews,
+        requests: prev.requests.map((r) =>
+          r.id === requestId ? { ...r, status } : r
+        ),
+        notifications: pushNotif(prev, {
+          userId: target.senderId,
+          kind: status === 'accepted' ? 'accepted' : 'declined',
+          title: `Crew ${target.kind} ${status}`,
+          body: status === 'accepted' ? 'Welcome aboard!' : 'Status updated.',
+          linkView: 'crew',
+        }),
+      };
+    });
+    toast(`Request ${status}.`);
+  }
+
+  function handleLeaveCrew(crewId: string) {
+    if (!currentUser) return;
+    setStore((prev) => ({
+      ...prev,
+      crews: prev.crews.map((c) =>
+        c.id === crewId
+          ? { ...c, memberIds: c.memberIds.filter((id) => id !== currentUser.id) }
+          : c
+      ),
+    }));
+    toast('You left the crew.');
+  }
+
+  function handleRemoveMember(crewId: string, memberId: string) {
+    if (!currentUser) return;
+    setStore((prev) => ({
+      ...prev,
+      crews: prev.crews.map((c) =>
+        c.id === crewId && c.ownerId === currentUser.id
+          ? { ...c, memberIds: c.memberIds.filter((id) => id !== memberId) }
+          : c
+      ),
+    }));
+    toast('Member removed.');
+  }
+
+  function handleConnect(userId: string) {
+    if (!currentUser) {
+      setAuthOpen(true);
+      return;
+    }
+    if (userId === currentUser.id) return;
+    const exists = store.connections.some(
+      (c) =>
+        (c.requesterId === currentUser.id && c.receiverId === userId) ||
+        (c.receiverId === currentUser.id && c.requesterId === userId)
+    );
+    if (exists) {
+      toast('Connection request already exists.');
+      return;
+    }
+    setStore((prev) => ({
+      ...prev,
+      connections: [
+        {
+          id: newId('conn'),
+          requesterId: currentUser.id,
+          receiverId: userId,
+          status: 'pending',
+          createdAt: new Date().toISOString(),
+        },
+        ...prev.connections,
+      ],
+      notifications: pushNotif(prev, {
+        userId,
+        kind: 'connection',
+        title: 'New connection request',
+        body: `${currentUser.name} wants to connect.`,
+        linkView: 'community',
+      }),
+    }));
+    toast('Connection request sent.', 'success');
+  }
+
+  function handleRespondConnection(connectionId: string, status: 'accepted' | 'declined') {
+    setStore((prev) => ({
+      ...prev,
+      connections: prev.connections.map((c) =>
+        c.id === connectionId ? { ...c, status } : c
+      ),
+    }));
+    toast(`Connection ${status}.`);
+  }
+
+  function handleSendDM(recipientId: string, body: string) {
+    if (!currentUser) return;
+    if (!canMessageUser(currentUser.id, recipientId, store.connections, store.crews)) {
+      toast('Connect or share a crew to message this builder.', 'error');
+      return;
+    }
+    setStore((prev) => ({
+      ...prev,
+      messages: [
+        ...prev.messages,
+        {
+          id: newId('msg'),
+          senderId: currentUser.id,
+          recipientId,
+          crewId: null,
+          body,
+          read: false,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+      notifications: pushNotif(prev, {
+        userId: recipientId,
+        kind: 'message',
+        title: `Message from ${currentUser.name}`,
+        body: body.slice(0, 80),
+        linkView: 'inbox',
+      }),
+    }));
+  }
+
+  function handleSendCrewMessage(crewId: string, body: string) {
+    if (!currentUser) return;
+    setStore((prev) => ({
+      ...prev,
+      messages: [
+        ...prev.messages,
+        {
+          id: newId('cmsg'),
+          senderId: currentUser.id,
+          recipientId: null,
+          crewId,
+          body,
+          read: true,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    }));
+  }
+
+  function handleSubmitEvent(
+    sub: Omit<EventSubmission, 'id' | 'submittedBy' | 'status' | 'createdAt'>
+  ) {
+    const submittedBy = currentUser?.id || 'guest';
+    const created: EventSubmission = {
+      ...sub,
+      id: newId('sub'),
+      submittedBy,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+    setStore((prev) => ({
+      ...prev,
+      submissions: [created, ...prev.submissions],
+      notifications: currentUser
+        ? pushNotif(prev, {
+            userId: currentUser.id,
+            kind: 'submission',
+            title: `Event submitted: ${created.title}`,
+            body: 'Status: pending review. Visible in your station timetable.',
+            linkView: 'tickets',
+          })
+        : prev.notifications,
+    }));
+    toast(`"${created.title}" submitted for boarding.`, 'success');
+  }
+
+  function handleMarkAllRead() {
+    setStore((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+    }));
+  }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]">
+    <div className="flex min-h-screen flex-col bg-[#F5F0E5] text-[#111111]">
       <a href="#main-content" className="skip-link">
-        Skip to main content
+        Skip to content
       </a>
 
-      <Header
+      <Navbar
         activeView={activeView}
-        onChangeView={(v) => {
-          setActiveView(v);
-          window.scrollTo({ top: 0 });
-        }}
-        savedCount={savedIds.size}
-        totalFreeCount={opportunities.length}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onNavigate={navigate}
+        currentUser={currentUser}
+        unreadNotifications={unreadNotifications}
+        unreadMessages={unreadMessages}
+        onOpenNotifications={() => setNotifOpen(true)}
+        onOpenAuth={() => setAuthOpen(true)}
         onOpenSubmit={() => setSubmitOpen(true)}
       />
 
       <main id="main-content" className="flex-1">
-        {loading ? (
-          <div className="page-container py-10" aria-busy="true">
-            <div className="h-8 w-80 rounded-md bg-[var(--surface-muted)]" />
-            <div className="mt-3 h-4 w-96 max-w-full rounded bg-[var(--surface-muted)]" />
-            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-52 rounded-xl border border-[var(--border)] bg-[var(--surface)]"
-                />
-              ))}
+        {loadingOpps && rawOpps.length === 0 ? (
+          <div className="station-container py-24 text-center">
+            <div className="mx-auto inline-flex items-center gap-3 border-2 border-[#111111] bg-white px-6 py-4">
+              <RefreshCw className="h-5 w-5 animate-spin text-[#111111]" aria-hidden="true" />
+              <span className="font-display text-[15px] font-bold uppercase tracking-wider">
+                Loading live station departures…
+              </span>
             </div>
           </div>
-        ) : loadError ? (
-          <div className="page-container py-24 text-center">
-            <h1 className="text-[20px] font-semibold text-[var(--ink)]">
-              Could not load opportunities
-            </h1>
-            <p className="mt-2 text-[14px] text-[var(--ink-secondary)]">{loadError}</p>
-            <button
-              type="button"
-              onClick={() => void fetchSnapshot(true)}
-              className="ui-transition ui-press mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Try again
-            </button>
-          </div>
-        ) : activeView === 'cities' ? (
-          <CitiesView
-            opportunities={opportunities}
-            onSelectCity={(city) => {
-              setFilters({ ...INITIAL_FILTERS, locationFilter: city });
-              setCategory('all');
-              setActiveView('discover');
-              window.scrollTo({ top: 0 });
-            }}
-            onSelectOnline={() => {
-              setFilters({ ...INITIAL_FILTERS, mode: 'online' });
-              setCategory('all');
-              setActiveView('discover');
-              window.scrollTo({ top: 0 });
-            }}
-          />
-        ) : activeView === 'calendar' ? (
-          <CalendarView opportunities={opportunities} onOpenDetail={setSelectedOpp} />
-        ) : activeView === 'flagship' ? (
-          <FlagshipView portals={flagships} />
-        ) : activeView === 'sync' && meta ? (
-          <SyncLogView
-            meta={meta}
-            onReloadSnapshot={() => void fetchSnapshot(true)}
-            reloading={reloading}
-          />
-        ) : activeView === 'saved' ? (
-          <section className="page-container py-10">
-            <div className="border-b border-[var(--border)] pb-6">
-              <h1 className="text-[28px] font-bold tracking-tight text-[var(--ink)] sm:text-[32px]">
-                Saved
+        ) : loadError && rawOpps.length === 0 ? (
+          <div className="station-container py-20 text-center">
+            <div className="mx-auto max-w-md border-2 border-[#111111] bg-white p-8">
+              <AlertCircle className="mx-auto h-7 w-7 text-[#D94135]" aria-hidden="true" />
+              <h1 className="mt-3 font-display text-[20px] font-bold uppercase">
+                Timetable Offline
               </h1>
-              <p className="mt-1.5 text-[14px] text-[var(--ink-secondary)]">
-                Bookmarked locally in your browser to track deadlines and applications.
+              <p className="mt-1 text-[13px] text-[#555555]">
+                Could not load live hackathons ({loadError}).
               </p>
+              <button
+                type="button"
+                onClick={fetchOpportunities}
+                className="rail-btn-primary mt-5 px-5 py-2.5 text-[12px] uppercase cursor-pointer"
+              >
+                Retry Connection
+              </button>
             </div>
-
-            {filteredOpps.length === 0 ? (
-              <div className="mt-8 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-12 text-center">
-                <Bookmark className="mx-auto h-6 w-6 text-[var(--ink-tertiary)]" aria-hidden="true" />
-                <h2 className="mt-3 text-[15px] font-semibold text-[var(--ink)]">
-                  No saved opportunities yet
-                </h2>
-                <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
-                  Bookmark any listing to keep it here for later.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveView('discover')}
-                  className="ui-transition ui-press mt-5 inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
-                >
-                  Browse opportunities
-                </button>
-              </div>
-            ) : (
-              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {filteredOpps.map((opp) => (
-                  <OpportunityCard
-                    key={opp.id}
-                    opportunity={opp}
-                    viewMode="grid"
-                    saved={savedIds.has(opp.id)}
-                    applied={appliedIds.has(opp.id)}
-                    onToggleSave={toggleSave}
-                    onOpenDetail={setSelectedOpp}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
+          </div>
         ) : (
-          <section className="page-container pt-8 pb-16 sm:pt-10">
-            {/* Compact, calm editorial header */}
-            <div className="border-b border-[var(--border)] pb-6">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div className="max-w-2xl">
-                  <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight text-[var(--ink)] sm:text-[36px]">
-                    Free hackathons, internships, quizzes &amp; competitions in India.
-                  </h1>
-                  <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--ink-secondary)]">
-                    Online and in-person opportunities gathered daily from Unstop, Devfolio, Devpost, Internshala, HackerEarth, CodeChef, Codeforces, LeetCode, and official portals — strictly ₹0 entry fee, closed registrations removed automatically.
-                  </p>
-                </div>
-
-                {meta && lastSyncedShort && (
-                  <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[var(--ink-tertiary)] lg:justify-end">
-                    <span className="tabular-nums">
-                      <span className="font-semibold text-[var(--ink)]">
-                        {meta.totalFreeOpportunities}
-                      </span>{' '}
-                      open free
-                    </span>
-                    {totalOpenPrizePool > 0 && (
-                      <>
-                        <span className="hidden sm:inline" aria-hidden="true">·</span>
-                        <span className="tabular-nums">
-                          <span className="font-semibold text-[var(--ink)]">
-                            {formatPrizePoolInr(totalOpenPrizePool)}+
-                          </span>{' '}
-                          stated prizes
-                        </span>
-                      </>
-                    )}
-                    <span className="hidden sm:inline" aria-hidden="true">·</span>
-                    <span className="tabular-nums">
-                      <span className="font-semibold text-[var(--ink)]">
-                        {meta.totalPaidFilteredOut}
-                      </span>{' '}
-                      paid blocked
-                    </span>
-                    <span className="hidden sm:inline" aria-hidden="true">·</span>
-                    <span className="w-full sm:w-auto">Synced {lastSyncedShort}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Category pills + Search */}
-              <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                <div
-                  className="flex flex-wrap items-center gap-1.5"
-                  role="tablist"
-                  aria-label="Opportunity categories"
-                >
-                  {CATEGORY_TABS.map((tab) => {
-                    const active = category === tab.id;
-                    const count = categoryCounts[tab.id];
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setCategory(tab.id)}
-                        className={`ui-transition ui-press inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] cursor-pointer ${
-                          active
-                            ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
-                            : 'bg-[var(--surface-muted)] font-medium text-[var(--ink-secondary)] hover:bg-[var(--border)] hover:text-[var(--ink)]'
-                        }`}
-                      >
-                        <span>{tab.label}</span>
-                        <span
-                          className={`tabular-nums text-[12px] ${
-                            active ? 'opacity-75' : 'text-[var(--ink-tertiary)]'
-                          }`}
-                        >
-                          {count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex w-full items-center gap-2 lg:w-auto">
-                  <div className="relative flex-1 lg:w-[280px]">
-                    <Search
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
-                      aria-hidden="true"
-                    />
-                    <input
-                      ref={searchInputRef}
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search role, city, topic… (/)"
-                      aria-label="Search opportunities"
-                      className="ui-transition h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-9 pr-8 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-tertiary)] hover:border-[var(--border-strong)] focus:border-[var(--accent)]"
-                    />
-                    {query && (
-                      <button
-                        type="button"
-                        onClick={() => setQuery('')}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--ink-tertiary)] hover:text-[var(--ink)] cursor-pointer"
-                        aria-label="Clear search"
-                      >
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setMobileFiltersOpen(true)}
-                    className="ui-transition ui-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-medium text-[var(--ink)] lg:hidden cursor-pointer"
-                    aria-label="Open filters"
-                  >
-                    <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Filters</span>
-                    {activeFilterCount > 0 && (
-                      <span className="tabular-nums text-[12px] font-semibold text-[var(--accent)]">
-                        {activeFilterCount}
-                      </span>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Popular theme chips — subtle quick filter row */}
-              <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5 thin-scroll">
-                <span className="mr-1 shrink-0 text-[12px] text-[var(--ink-tertiary)]">
-                  Topics:
-                </span>
-                {THEME_CHIPS.map((chip) => {
-                  const active = query.trim().toLowerCase() === chip.query;
-                  return (
-                    <button
-                      key={chip.label}
-                      type="button"
-                      onClick={() => setQuery(active ? '' : chip.query)}
-                      className={`ui-transition shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
-                        active
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                          : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      {chip.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Sidebar + Directory Feed */}
-            <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
-              <FilterSidebar
-                filters={filters}
-                onChange={setFilters}
-                onReset={() => setFilters(INITIAL_FILTERS)}
-                availableLocations={availableLocations}
-                availableSources={availableSources}
-                paidFilteredOut={meta?.totalPaidFilteredOut ?? 0}
-                activeCount={activeFilterCount}
+          <>
+            {activeView === 'station' && (
+              <StationHome
+                destinations={destinations}
+                profiles={store.profiles}
+                matches={matches}
+                savedIds={savedSet}
+                registeredIds={registeredSet}
+                onToggleSave={handleToggleSave}
+                onOpenDetail={setDetailDest}
+                onNavigate={navigate}
+                onOpenProfile={setPublicProfile}
+                onOpenAuth={() => setAuthOpen(true)}
+                onSelectCategory={(tag) => {
+                  setInitialHackathonTag(tag);
+                  setActiveView('hackathons');
+                  window.scrollTo({ top: 0 });
+                }}
               />
+            )}
 
-              {mobileFiltersOpen && (
-                <FilterSidebar
-                  filters={filters}
-                  onChange={setFilters}
-                  onReset={() => setFilters(INITIAL_FILTERS)}
-                  availableLocations={availableLocations}
-                  availableSources={availableSources}
-                  paidFilteredOut={meta?.totalPaidFilteredOut ?? 0}
-                  activeCount={activeFilterCount}
-                  mobileOpen
-                  onCloseMobile={() => setMobileFiltersOpen(false)}
+            {activeView === 'hackathons' && (
+              <HackathonsView
+                destinations={destinations}
+                savedIds={savedSet}
+                registeredIds={registeredSet}
+                initialTag={initialHackathonTag}
+                onToggleSave={handleToggleSave}
+                onOpenDetail={setDetailDest}
+              />
+            )}
+
+            {activeView === 'events' && (
+              <EventsView
+                destinations={destinations}
+                savedIds={savedSet}
+                registeredIds={registeredSet}
+                onToggleSave={handleToggleSave}
+                onOpenDetail={setDetailDest}
+              />
+            )}
+
+            {activeView === 'crew' && (
+              <CrewView
+                currentUser={currentUser}
+                profiles={store.profiles}
+                crews={store.crews}
+                requests={store.requests}
+                matches={matches}
+                hackathons={hackathons}
+                preselectedHackathonId={preselectedHackathonId}
+                onOpenAuth={() => setAuthOpen(true)}
+                onOpenProfile={setPublicProfile}
+                onCreateCrew={handleCreateCrew}
+                onRequestJoin={handleRequestJoin}
+                onInviteUser={handleInviteUser}
+                onRespondRequest={handleRespondRequest}
+                onLeaveCrew={handleLeaveCrew}
+                onRemoveMember={handleRemoveMember}
+              />
+            )}
+
+            {activeView === 'community' && (
+              <CommunityView
+                currentUser={currentUser}
+                profiles={store.profiles}
+                crews={store.crews}
+                connections={store.connections}
+                messages={store.messages}
+                onOpenProfile={setPublicProfile}
+                onConnect={handleConnect}
+                onRespondConnection={handleRespondConnection}
+                onSendCrewMessage={handleSendCrewMessage}
+                onOpenAuth={() => setAuthOpen(true)}
+              />
+            )}
+
+            {activeView === 'tickets' && (
+              <MyTicketsView
+                currentUser={currentUser}
+                destinations={destinations}
+                savedIds={savedSet}
+                registeredIds={registeredSet}
+                crews={store.crews}
+                requests={store.requests}
+                connections={store.connections}
+                messages={store.messages}
+                submissions={store.submissions}
+                onToggleSave={handleToggleSave}
+                onOpenDetail={setDetailDest}
+                onNavigate={navigate}
+                onOpenAuth={() => setAuthOpen(true)}
+              />
+            )}
+
+            {activeView === 'inbox' && (
+              <InboxView
+                currentUser={currentUser}
+                profiles={store.profiles}
+                connections={store.connections}
+                crews={store.crews}
+                messages={store.messages}
+                initialRecipientId={initialRecipientId}
+                onSendDM={handleSendDM}
+                onOpenAuth={() => setAuthOpen(true)}
+              />
+            )}
+
+            {activeView === 'profile' &&
+              (currentUser ? (
+                <ProfileEditorView
+                  profile={currentUser}
+                  onSave={handleSaveProfile}
+                  onSignOut={handleSignOut}
                 />
-              )}
-
-              <div className="min-w-0 flex-1">
-                {/* Result Toolbar */}
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <p
-                    className="text-[13px] text-[var(--ink-secondary)]"
-                    aria-live="polite"
-                    aria-atomic="true"
-                  >
-                    <span className="tabular-nums font-semibold text-[var(--ink)]">
-                      {filteredOpps.length}
-                    </span>{' '}
-                    free {category === 'all' ? 'opportunities' : CATEGORY_META[category].plural.toLowerCase()}
-                    {filters.locationFilter && (
-                      <span> in <strong className="text-[var(--ink)]">{filters.locationFilter === 'Bangalore' ? 'Bengaluru' : filters.locationFilter}</strong></span>
-                    )}
-                  </p>
-
-                  <div className="flex items-center gap-2">
-                    <label htmlFor="sort-select" className="sr-only">
-                      Sort opportunities
-                    </label>
-                    <select
-                      id="sort-select"
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as SortOption)}
-                      className="ui-transition h-8 rounded-lg bg-[var(--surface-muted)] px-2.5 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--border)] cursor-pointer"
-                    >
-                      <option value="closing_soon">Closing soon</option>
-                      <option value="popular">Most popular</option>
-                      <option value="reward">Highest reward</option>
-                      <option value="newest">Recently synced</option>
-                    </select>
-
-                    <div
-                      className="inline-flex h-8 items-center rounded-lg bg-[var(--surface-muted)] p-0.5"
-                      role="group"
-                      aria-label="View layout"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setViewMode('grid')}
-                        className={`ui-transition flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
-                          viewMode === 'grid'
-                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[var(--card-shadow)]'
-                            : 'text-[var(--ink-tertiary)] hover:text-[var(--ink)]'
-                        }`}
-                        aria-label="Grid view"
-                        aria-pressed={viewMode === 'grid'}
-                      >
-                        <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setViewMode('list')}
-                        className={`ui-transition flex h-7 w-7 items-center justify-center rounded-md cursor-pointer ${
-                          viewMode === 'list'
-                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[var(--card-shadow)]'
-                            : 'text-[var(--ink-tertiary)] hover:text-[var(--ink)]'
-                        }`}
-                        aria-label="List view"
-                        aria-pressed={viewMode === 'list'}
-                      >
-                        <List className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {filteredOpps.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-12 text-center">
-                    <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                      No matching free opportunities
-                    </h2>
-                    <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
-                      Clear a filter or try a broader search term.
+              ) : (
+                <div className="station-container py-16 text-center">
+                  <div className="mx-auto max-w-md border-2 border-[#111111] bg-white p-8">
+                    <h1 className="font-display text-[22px] font-bold uppercase">
+                      No Active Travel Pass
+                    </h1>
+                    <p className="mt-2 text-[13px] text-[#555555]">
+                      Sign in or issue a Travel Pass to edit your builder profile.
                     </p>
                     <button
                       type="button"
-                      onClick={() => {
-                        setQuery('');
-                        setCategory('all');
-                        setFilters(INITIAL_FILTERS);
-                      }}
-                      className="ui-transition ui-press mt-4 inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
+                      onClick={() => setAuthOpen(true)}
+                      className="rail-btn-primary mt-5 px-5 py-2.5 text-[12px] uppercase cursor-pointer"
                     >
-                      Reset filters
+                      Sign In / Join
                     </button>
                   </div>
-                ) : (
-                  <>
-                    <div
-                      className={
-                        viewMode === 'grid'
-                          ? 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'
-                          : 'flex flex-col gap-2.5'
-                      }
-                    >
-                      {visibleOpps.map((opp) => (
-                        <OpportunityCard
-                          key={opp.id}
-                          opportunity={opp}
-                          viewMode={viewMode}
-                          saved={savedIds.has(opp.id)}
-                          applied={appliedIds.has(opp.id)}
-                          onToggleSave={toggleSave}
-                          onOpenDetail={setSelectedOpp}
-                        />
-                      ))}
-                    </div>
-
-                    {visibleCount < filteredOpps.length && (
-                      <div className="mt-8 flex justify-center">
-                        <button
-                          type="button"
-                          onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                          className="ui-transition ui-press inline-flex h-9 items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 text-[13px] font-medium text-[var(--ink)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] cursor-pointer"
-                        >
-                          Load more ({filteredOpps.length - visibleCount} remaining)
-                        </button>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
+                </div>
+              ))}
+          </>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[var(--border)] bg-[var(--bg)]">
-        <div className="page-container flex flex-col gap-3 py-6 text-[12px] text-[var(--ink-tertiary)] sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            <strong className="font-semibold text-[var(--ink-secondary)]">ZeroFee India</strong> — Verified ₹0-entry opportunities from Unstop, Devfolio, Devpost, Internshala, HackerEarth, CodeChef, Codeforces, LeetCode &amp; official portals.
-          </p>
-          <div className="flex shrink-0 flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView('cities');
-                window.scrollTo({ top: 0 });
-              }}
-              className="ui-transition font-medium hover:text-[var(--ink)] cursor-pointer"
-            >
-              Cities
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView('calendar');
-                window.scrollTo({ top: 0 });
-              }}
-              className="ui-transition font-medium hover:text-[var(--ink)] cursor-pointer"
-            >
-              Calendar
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubmitOpen(true)}
-              className="ui-transition font-medium hover:text-[var(--ink)] cursor-pointer"
-            >
-              Submit event
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView('sync');
-                window.scrollTo({ top: 0 });
-              }}
-              className="ui-transition font-medium hover:text-[var(--ink)] cursor-pointer"
-            >
-              Daily Sync
-            </button>
+      {/* Vintage Railway Footer */}
+      <footer className="mt-auto border-t-4 border-[#FFD600] bg-[#111111] text-[#F5F0E5]">
+        <div className="station-container py-10">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center bg-[#FFD600] text-[#111111]">
+                  <TrainFront className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="font-display text-[18px] font-bold tracking-tight text-white">
+                  HACKSTATION
+                </span>
+              </div>
+              <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-[#b8b8b8]">
+                Central terminal for real hackathons, tech events, and skill-based crew matching. Zero fake listings, auto-synced daily from verified portals.
+              </p>
+              <div className="mt-4 flex items-center gap-3">
+                <div className="barcode-strip-light" aria-hidden="true" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFD600]">
+                  {isSupabaseConfigured ? 'CLOUD DB CONNECTED' : 'LOCAL SESSION MODE'}
+                </span>
+              </div>
+            </div>
+
+            <div className="md:col-span-3">
+              <p className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#FFD600]">
+                Platforms
+              </p>
+              <ul className="mt-3 space-y-2 text-[13px]">
+                {(
+                  [
+                    ['station', 'Station Home'],
+                    ['hackathons', 'Hackathons'],
+                    ['events', 'Events'],
+                    ['crew', 'Find Your Crew'],
+                  ] as [StationView, string][]
+                ).map(([id, label]) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => navigate(id)}
+                      className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                    >
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:col-span-4">
+              <p className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#FFD600]">
+                Passenger Desk
+              </p>
+              <ul className="mt-3 space-y-2 text-[13px]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('community')}
+                    className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                  >
+                    Community Directory
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate('tickets')}
+                    className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                  >
+                    My Tickets Dashboard
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitOpen(true)}
+                    className="text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                  >
+                    Submit an Event
+                  </button>
+                </li>
+                {syncedAt && (
+                  <li className="pt-2 text-[11px] text-[#888888] tabular-nums">
+                    Last timetable sync: {new Date(syncedAt).toLocaleString('en-IN')}
+                  </li>
+                )}
+              </ul>
+            </div>
           </div>
         </div>
       </footer>
 
-      <OpportunityDrawer
-        opportunity={selectedOpp}
-        onClose={() => setSelectedOpp(null)}
-        saved={selectedOpp ? savedIds.has(selectedOpp.id) : false}
-        applied={selectedOpp ? appliedIds.has(selectedOpp.id) : false}
-        reported={selectedOpp ? reportedIds.has(selectedOpp.id) : false}
-        onToggleSave={toggleSave}
-        onToggleApplied={toggleApplied}
-        onReportPaid={reportPaid}
+      {/* Modals & Drawers */}
+      <DestinationDetailModal
+        destination={detailDest}
+        saved={detailDest ? savedSet.has(detailDest.id) : false}
+        registered={detailDest ? registeredSet.has(detailDest.id) : false}
+        onClose={() => setDetailDest(null)}
+        onToggleSave={handleToggleSave}
+        onToggleRegistered={handleToggleRegistered}
+        onFindCrew={(d) => {
+          setPreselectedHackathonId(d.id);
+          setActiveView('crew');
+          window.scrollTo({ top: 0 });
+        }}
       />
 
-      <SubmitModal open={submitOpen} onClose={() => setSubmitOpen(false)} />
+      <PublicProfileModal
+        profile={publicProfile}
+        canMsg={
+          publicProfile
+            ? canMessageUser(
+                currentUser?.id || null,
+                publicProfile.id,
+                store.connections,
+                store.crews
+              )
+            : false
+        }
+        isSelf={Boolean(publicProfile && currentUser && publicProfile.id === currentUser.id)}
+        onClose={() => setPublicProfile(null)}
+        onConnect={handleConnect}
+        onMessage={(uid) => {
+          setInitialRecipientId(uid);
+          setActiveView('inbox');
+          window.scrollTo({ top: 0 });
+        }}
+      />
 
-      {toast && (
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSubmitAuth={handleAuth}
+      />
+
+      <SubmitEventModal
+        open={submitOpen}
+        onClose={() => setSubmitOpen(false)}
+        onSubmitEvent={handleSubmitEvent}
+      />
+
+      <NotificationsDrawer
+        open={notifOpen}
+        notifications={myNotifications}
+        onClose={() => setNotifOpen(false)}
+        onMarkAllRead={handleMarkAllRead}
+        onNavigate={navigate}
+      />
+
+      {/* Station Toast Bar */}
+      {toasts.length > 0 && (
         <div
-          role="status"
+          className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"
           aria-live="polite"
-          className="animate-overlay-in fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-[13px] font-medium text-[var(--ink)] shadow-lg"
         >
-          {toast}
+          {toasts.map((t) => (
+            <div
+              key={t.id}
+              className={`border-2 border-[#111111] px-4 py-2.5 font-display text-[12px] font-bold uppercase tracking-wide ${
+                t.tone === 'error'
+                  ? 'bg-[#D94135] text-white'
+                  : t.tone === 'success'
+                    ? 'bg-[#FFD600] text-[#111111]'
+                    : 'bg-[#111111] text-white'
+              }`}
+            >
+              {t.message}
+            </div>
+          ))}
         </div>
       )}
     </div>
   );
 }
+
+export default App;

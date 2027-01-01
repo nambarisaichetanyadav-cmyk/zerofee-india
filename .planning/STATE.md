@@ -1,14 +1,17 @@
 # Project State
 
-- **Active Phase:** Deployed & Live on Vercel Production
-- **Stage:** verified
+- **Active Phase:** HackStation v1 Production Build & Deploy
+- **Stage:** deploying
 - **Production URL:** https://zerofee-india.vercel.app
-- **GitHub Repo:** https://github.com/nambarisaichetanyadav-cmyk/zerofee-india
-- **Next Action:** Optional — add `GEMINI_API_KEY` (or `OPENAI_API_KEY`) in Vercel Project Environment Variables to upgrade the backend audit layer from deterministic rules to live LLM fee auditing.
+- **Supabase Status:** Schema ready at `supabase/schema.sql`; cloud project creation hit free-tier 2-project limit on org `bzhosjqyhcnrukdwaioc`. Dual-mode persistence active via `src/lib/hackstationStore.ts` + conditional `src/lib/supabase.ts` client.
+- **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
-- 2026-12-31 — Expanded live ingestion from 4 to **8 trusted free platforms**: Unstop, Devfolio, Devpost, Internshala, **HackerEarth**, **CodeChef**, **Codeforces**, and **LeetCode** (**283 active verified ₹0 listings**, **28 paid blocked**, **3 expired auto-pruned** locally; live `/api/opportunities` confirmed `200 OK` on Vercel with `283` listings).
-- 2026-12-31 — Expanded official flagship portals from 20 to **24** (added MLH, Codeforces, CodeChef, LeetCode).
-- 2026-12-31 — Built shared engine (`lib/sync-engine.mjs`), Vercel Serverless API (`api/opportunities.js`, `api/sync.js`), Vercel daily cron (`vercel.json` -> `0 0 * * *`), and client-side real-time expiry pruning on every visit.
-- 2026-12-31 — Polished **Light Mode** (`#f8f9fb`, crisp card shadows, calibrated contrast) and verified sticky `Filters` rail (`y=84px` while scrolling) with **0 console errors**.
-- 2026-12-31 — Created GitHub repo and deployed directly to Vercel production (`dpl_BRqy4KPtpxATkqN66h4UFijGoW9J`, state `READY`).
+- 2027-01-01 — Replaced ZeroFee UI with **HackStation**, a vintage railway-themed Hackathon Discovery & Team Collaboration Platform (`#111111`, `#FFD600`, `#F5F0E5`, `#FFFFFF`, `#777777`, `#D94135`, `Space Grotesk` + `Inter`):
+  - Full global navigation (`Station`, `Hackathons`, `Events`, `Find Your Crew`, `Community`, `My Tickets`, `Inbox`, `Notifications`, `Profile`, `Submit Event`).
+  - `StationHome`: hero `"YOUR NEXT BIG IDEA DEPARTS HERE."`, universal search, status board, departure board table, popular routes, featured/closing soon/upcoming events, honest recommended teammates empty state, recently added.
+  - `HackathonsView` & `EventsView`: full filters (mode, location, status, deadline, tech, beginner, prize, format, fee), 5 sorts, pagination, event type strip.
+  - `DestinationDetailModal`: overview, schedule, rules & eligibility, FAQs, Google Calendar, `.ics`, WhatsApp share, bookmark, mark registered, jump to Find Crew.
+  - `CrewView`, `CommunityView`, `InboxView`, `ProfileViews`, `MyTicketsView`, `Modals`: complementary-skill matching algorithm (`src/lib/matching.ts`), crew creation/join/invite/accept/decline/withdraw/leave/remove, connection requests, permission-gated DMs, crew discussions, event submissions, notifications.
+  - Kept real 8-source sync engine (`lib/sync-engine.mjs`, `/api/opportunities`, `/api/sync`) intact; zero fake events or fake participant profiles seeded.
+  - Verified clean `npm.cmd run build` (`tsc --noEmit && vite build` exited 0).

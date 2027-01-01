@@ -1,0 +1,171 @@
+import type { Opportunity } from '../types';
+import type { Destination, DestinationKind, EventSubmission } from '../types/hackstation';
+
+const PLATFORM_MAP: Record<string, string> = {
+  Unstop: 'PLT 01',
+  Devfolio: 'PLT 02',
+  Devpost: 'PLT 03',
+  HackerEarth: 'PLT 04',
+  Codeforces: 'PLT 05',
+  CodeChef: 'PLT 06',
+  LeetCode: 'PLT 07',
+  Internshala: 'PLT 08',
+  Submission: 'PLT 09',
+};
+
+function mapKind(opp: Opportunity): DestinationKind {
+  if (opp.category === 'hackathon') return 'hackathon';
+  if (opp.category === 'quiz') return 'quiz';
+  if (opp.category === 'internship') return 'internship';
+  if (opp.category === 'competition') return 'competition';
+  return 'startup';
+}
+
+function isBeginner(opp: Opportunity): boolean {
+  const hay = `${opp.title} ${opp.description} ${opp.tags.join(' ')} ${opp.eligibility.join(' ')}`.toLowerCase();
+  return /beginner|student|fresher|all|open to|first.?time|undergraduate|college/.test(hay);
+}
+
+export function formatDepartureTime(deadlineIso: string | null, fallback: string): string {
+  if (!deadlineIso) return fallback;
+  const target = new Date(deadlineIso);
+  if (Number.isNaN(target.getTime())) return fallback;
+  const now = new Date();
+  const ist: Intl.DateTimeFormatOptions = {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  };
+  const todayKey = new Intl.DateTimeFormat('en-CA', ist).format(now);
+  const targetKey = new Intl.DateTimeFormat('en-CA', ist).format(target);
+  const datePart = target.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    timeZone: 'Asia/Kolkata',
+  }).toUpperCase();
+
+  if (target.getTime() < now.getTime()) return `DEPARTED`;
+  if (todayKey === targetKey) return `TODAY · ${datePart}`;
+  const diffDays = Math.ceil(
+    (new Date(`${targetKey}T00:00:00+05:30`).getTime() -
+      new Date(`${todayKey}T00:00:00+05:30`).getTime()) /
+      86400000
+  );
+  if (diffDays === 1) return `TMRW · ${datePart}`;
+  if (diffDays <= 14) return `IN ${diffDays}D · ${datePart}`;
+  return datePart;
+}
+
+export function isClosingWithinDays(d: Destination, days: number): boolean {
+  if (!d.deadlineIso) return false;
+  const diff = new Date(d.deadlineIso).getTime() - Date.now();
+  return diff >= 0 && diff <= days * 86400000;
+}
+
+export function adaptOpportunityToDestination(opp: Opportunity, index: number): Destination {
+  const kind = mapKind(opp);
+  const nowMs = Date.now();
+  const endMs = opp.deadlineIso ? new Date(opp.deadlineIso).getTime() : NaN;
+  const isOpen = Number.isNaN(endMs) ? true : endMs >= nowMs - 2 * 3600 * 1000;
+  const teamLabel = opp.teamSizeLabel || (kind === 'hackathon' ? '1–4 members' : 'Individual');
+  const isIndividualAllowed =
+    /individual|solo|1\s*[–-]/i.test(teamLabel) || kind !== 'hackathon';
+
+  const cleanPrize =
+    opp.rewardLabel &&
+    !/see\s+(official\s+)?(details|page|listing|contest)/i.test(opp.rewardLabel) &&
+    !/^\$\s*0\b/i.test(opp.rewardLabel)
+      ? opp.rewardLabel
+      : null;
+
+  return {
+    id: opp.id,
+    code: `HS-${String(index + 1).padStart(3, '0')}`,
+    platform: PLATFORM_MAP[opp.source] || 'PLT 10',
+    title: opp.title,
+    organizer: opp.organizer,
+    kind,
+    isHackathon: kind === 'hackathon',
+    mode: opp.mode,
+    location: opp.location,
+    city: opp.city,
+    source: opp.source,
+    url: opp.url,
+    bannerUrl: opp.logoUrl,
+    isFree: opp.entryFee === 0,
+    feeLabel: opp.entryFee === 0 ? 'FREE · ₹0' : 'CHECK FEE',
+    prizeLabel: cleanPrize,
+    prizeNumeric: opp.rewardValueNumeric || 0,
+    startsAtIso: opp.startsAtIso,
+    deadlineIso: opp.deadlineIso,
+    deadlineLabel: formatDepartureTime(opp.deadlineIso, opp.deadlineLabel),
+    isOpen,
+    eligibility: opp.eligibility.length > 0 ? opp.eligibility : ['Students & Builders'],
+    teamSizeLabel: teamLabel,
+    isIndividualAllowed,
+    isBeginnerFriendly: isBeginner(opp),
+    tags: opp.tags.length > 0 ? opp.tags : [kind],
+    participantsCount: opp.participantsCount || 0,
+    description: opp.description,
+    schedule: [
+      { stage: 'Registration Opens', detail: opp.startsAtIso ? formatDepartureTime(opp.startsAtIso, 'Live now') : 'Currently open' },
+      { stage: 'Departure / Deadline', detail: formatDepartureTime(opp.deadlineIso, opp.deadlineLabel) },
+      { stage: 'Format & Venue', detail: `${opp.mode.toUpperCase()} — ${opp.location}` },
+    ],
+    rules: [
+      `Entry fee verified as ${opp.entryFee === 0 ? '₹0 (Free)' : 'Check official portal'} from ${opp.source}.`,
+      `Eligibility: ${opp.eligibility.join(', ') || 'See official registration page'}.`,
+      `Team format: ${teamLabel}. Always confirm complete rules on the organizer's official link before submitting.`,
+    ],
+    faqs: [
+      { q: 'Is registration really free?', a: opp.feeVerifiedNote },
+      { q: 'Where do I officially submit my registration?', a: `Click "Board / Register" to open the official ${opp.source} page directly.` },
+      { q: 'Can I find a crew here first?', a: 'Yes — open Find Your Crew to match with builders who bring complementary skills.' },
+    ],
+    syncedAtIso: opp.syncedAtIso,
+  };
+}
+
+export function adaptSubmissionToDestination(sub: EventSubmission, index: number): Destination {
+  return {
+    id: `sub-${sub.id}`,
+    code: `ST-${String(index + 1).padStart(2, '0')}`,
+    platform: 'PLT 09',
+    title: sub.title,
+    organizer: sub.organizer,
+    kind: sub.kind,
+    isHackathon: sub.kind === 'hackathon',
+    mode: sub.mode,
+    location: sub.location || (sub.mode === 'online' ? 'Online' : 'India'),
+    city: sub.mode === 'online' ? null : sub.location,
+    source: 'Community Submission',
+    url: sub.registrationUrl,
+    bannerUrl: sub.bannerUrl || null,
+    isFree: /free|0/i.test(sub.entryFee || 'free'),
+    feeLabel: /free|0/i.test(sub.entryFee || 'free') ? 'FREE · ₹0' : sub.entryFee,
+    prizeLabel: sub.prizePool || null,
+    prizeNumeric: Number((sub.prizePool || '').replace(/[^\d]/g, '')) || 0,
+    startsAtIso: sub.eventStart || null,
+    deadlineIso: sub.deadline || null,
+    deadlineLabel: formatDepartureTime(sub.deadline || null, sub.deadline || 'Open'),
+    isOpen: true,
+    eligibility: [sub.eligibility || 'Open to Students'],
+    teamSizeLabel: sub.teamSize || '1–4 members',
+    isIndividualAllowed: true,
+    isBeginnerFriendly: true,
+    tags: sub.technologies.length > 0 ? sub.technologies : [sub.kind],
+    participantsCount: 0,
+    description: sub.description,
+    schedule: [
+      { stage: 'Event Start', detail: sub.eventStart || 'TBA' },
+      { stage: 'Event End', detail: sub.eventEnd || 'TBA' },
+      { stage: 'Departure / Deadline', detail: sub.deadline || 'TBA' },
+    ],
+    rules: sub.rules ? sub.rules.split('\n').filter(Boolean) : ['Follow organizer guidelines on the official link.'],
+    faqs: [
+      { q: 'Who submitted this event?', a: `Submitted by organizer via HackStation (${sub.status}).` },
+    ],
+    syncedAtIso: sub.createdAt,
+  };
+}

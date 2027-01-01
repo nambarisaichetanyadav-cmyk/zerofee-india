@@ -1,0 +1,137 @@
+import { useMemo, useState } from 'react';
+import { Search, CalendarPlus } from 'lucide-react';
+import type { Destination, DestinationKind } from '../../types/hackstation';
+import { TicketCard } from './TicketCard';
+
+interface EventsViewProps {
+  destinations: Destination[];
+  savedIds: Set<string>;
+  registeredIds: Set<string>;
+  onToggleSave: (id: string) => void;
+  onOpenDetail: (d: Destination) => void;
+}
+
+const EVENT_KINDS: { id: 'all' | DestinationKind; label: string }[] = [
+  { id: 'all', label: 'All Departures' },
+  { id: 'competition', label: 'Coding Competitions' },
+  { id: 'quiz', label: 'Quizzes' },
+  { id: 'internship', label: 'Internships' },
+  { id: 'workshop', label: 'Workshops' },
+  { id: 'conference', label: 'Conferences' },
+  { id: 'meetup', label: 'Meetups' },
+  { id: 'webinar', label: 'Webinars' },
+  { id: 'talk', label: 'Tech Talks' },
+  { id: 'startup', label: 'Startup Events' },
+];
+
+export function EventsView({
+  destinations,
+  savedIds,
+  registeredIds,
+  onToggleSave,
+  onOpenDetail,
+}: EventsViewProps) {
+  const [kind, setKind] = useState<'all' | DestinationKind>('all');
+  const [mode, setMode] = useState<'all' | 'online' | 'offline' | 'hybrid'>('all');
+  const [query, setQuery] = useState('');
+
+  const events = useMemo(
+    () => destinations.filter((d) => !d.isHackathon),
+    [destinations]
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return events.filter((d) => {
+      if (kind !== 'all' && d.kind !== kind) return false;
+      if (mode !== 'all' && d.mode !== mode) return false;
+      if (!q) return true;
+      return `${d.title} ${d.organizer} ${d.kind} ${d.location} ${d.tags.join(' ')}`.toLowerCase().includes(q);
+    });
+  }, [events, kind, mode, query]);
+
+  return (
+    <div className="station-container py-10">
+      <div className="border-b-2 border-[#111111] pb-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#777777]">
+          Tech Departures &amp; Schedules
+        </p>
+        <div className="mt-1 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <h1 className="font-display text-[32px] font-bold uppercase tracking-tight text-[#111111] sm:text-[40px]">
+            Events
+          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666666]" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search workshops, contests…"
+                aria-label="Search events"
+                className="h-10 w-full border-2 border-[#111111] bg-white pl-9 pr-3 text-[13px]"
+              />
+            </div>
+            <select
+              aria-label="Filter event mode"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as 'all' | 'online' | 'offline' | 'hybrid')}
+              className="h-10 border-2 border-[#111111] bg-white px-3 font-display text-[12px] font-bold uppercase"
+            >
+              <option value="all">All modes</option>
+              <option value="online">Online</option>
+              <option value="offline">Offline</option>
+              <option value="hybrid">Hybrid</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Category strip */}
+      <div className="mt-5 flex flex-wrap gap-1.5">
+        {EVENT_KINDS.map((k) => {
+          const active = kind === k.id;
+          return (
+            <button
+              key={k.id}
+              type="button"
+              onClick={() => setKind(k.id)}
+              className={`border-2 px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
+                active
+                  ? 'border-[#111111] bg-[#111111] text-[#FFD600]'
+                  : 'border-[#111111] bg-white text-[#111111] hover:bg-[#FFD600]'
+              }`}
+            >
+              {k.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#555555]">
+        <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+        Open any ticket to export directly to Google Calendar or download an <code>.ics</code> pass.
+      </p>
+
+      {filtered.length === 0 ? (
+        <div className="mt-6 border-2 border-[#111111] bg-white p-12 text-center">
+          <p className="font-display text-[16px] font-bold uppercase">No events departing on this track yet</p>
+          <p className="mt-1 text-[13px] text-[#666666]">Try another category or submit an event using the top-right button.</p>
+        </div>
+      ) : (
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((d) => (
+            <TicketCard
+              key={d.id}
+              destination={d}
+              saved={savedIds.has(d.id)}
+              registered={registeredIds.has(d.id)}
+              onToggleSave={onToggleSave}
+              onOpenDetail={onOpenDetail}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

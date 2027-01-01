@@ -8,6 +8,7 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-01 — Added adorable night-express mascot **Choo** (`ChooMascot.tsx`), twinkling starry sky + crescent moon on the Grand Central terminal banner, gentle steam puffs & waving animation, bookmark `hs-stamp-pop` punch animation, friendly Choo empty states (`StationHome`, `HackathonsView`, `MyTicketsView`), and cozy footer sign-off (strictly Black `#0A0A0A`, Yellow `#FFD400`, and White `#FFFFFF`, zero lag).
 - 2027-01-01 — Applied **OpenMontage** `visual-style` + `motion-graphics` upgrades (zero lag, exact Black/Yellow/White railway identity preserved):
   - Created `visual-style.md` portable art-direction spec.
   - Added GPU-composited **Live Departures Ticker Ribbon** (`DepartureTicker.tsx`) below the navbar (click any item to open its ticket, pauses on hover, reduced-motion safe).

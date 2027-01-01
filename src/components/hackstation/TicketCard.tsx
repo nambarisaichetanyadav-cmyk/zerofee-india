@@ -123,7 +123,7 @@ export const TicketCard = memo(function TicketCard({
               }}
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded border cursor-pointer ${
                 saved
-                  ? 'border-[#FFD400] bg-[#FFD400]/15 text-[#FFD400]'
+                  ? 'hs-stamp-pop border-[#FFD400] bg-[#FFD400]/15 text-[#FFD400]'
                   : 'border-[#333333] bg-[#1a1a1a] text-[#d4d4d4] hover:border-[#FFD400] hover:text-[#FFD400]'
               }`}
               aria-label={saved ? `Remove ${d.title} from saved` : `Save ${d.title}`}

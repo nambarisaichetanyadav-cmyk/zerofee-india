@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, MapPin, Search, SlidersHorizontal, X } from 'lu
 import { isClosingWithinDays } from '../../lib/destinations';
 import type { Destination } from '../../types/hackstation';
 import { TicketCard } from './TicketCard';
+import { ChooMascot } from './ChooMascot';
 
 interface HackathonsViewProps {
   destinations: Destination[];
@@ -237,7 +238,9 @@ export function HackathonsView({
 
           {filtered.length === 0 ? (
             <div className="rounded-xl border border-[#2a2a2a] bg-[#141414] p-12 text-center">
-              <p className="font-display text-[22px] font-bold uppercase text-white">No matching hackathons</p>
+              <ChooMascot size={72} mood="sleepy" className="mx-auto mb-3" />
+              <p className="font-display text-[22px] font-bold uppercase text-white">No trains on this track yet</p>
+              <p className="mt-1 text-[13px] text-[#a3a3a3]">Try loosening a filter — Choo is keeping watch for new ₹0 departures.</p>
               <button type="button" onClick={resetAll} className="rail-btn-primary mt-4 h-10 px-5 text-[12px] uppercase cursor-pointer">Reset filters</button>
             </div>
           ) : (

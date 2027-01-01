@@ -9,6 +9,7 @@ import type {
   TravelPass,
 } from '../../types/hackstation';
 import { TicketCard } from './TicketCard';
+import { ChooMascot } from './ChooMascot';
 
 interface MyTicketsViewProps {
   currentUser: TravelPass | null;
@@ -119,8 +120,11 @@ export function MyTicketsView({
           Saved Destinations ({savedDests.length})
         </h2>
         {savedDests.length === 0 ? (
-          <div className="mt-4 border-2 border-[#2f2f2f] bg-[#141414] p-6 flex items-center justify-between gap-4 text-white">
-            <p className="text-[13px] text-[#a3a3a3]">Bookmark hackathons or events to keep your tickets ready.</p>
+          <div className="mt-4 rounded-xl border border-[#2a2a2a] bg-[#141414] p-6 flex flex-wrap items-center justify-between gap-4 text-white">
+            <div className="flex items-center gap-3.5">
+              <ChooMascot size={56} mood="ticket" className="hs-bob" />
+              <p className="text-[13px] text-[#a3a3a3]">Bookmark hackathons or events and Choo will keep your tickets punched and ready.</p>
+            </div>
             <button type="button" onClick={() => onNavigate('hackathons')} className="rail-btn-primary px-4 py-2 text-[12px] uppercase cursor-pointer">
               Explore
             </button>

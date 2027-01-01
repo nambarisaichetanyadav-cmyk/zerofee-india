@@ -22,6 +22,7 @@ import type {
 import { Navbar } from './components/hackstation/Navbar';
 import { DepartureTicker } from './components/hackstation/DepartureTicker';
 import { CommandPalette } from './components/hackstation/CommandPalette';
+import { ChooMascot } from './components/hackstation/ChooMascot';
 import { StationHome } from './components/hackstation/StationHome';
 import { HackathonsView } from './components/hackstation/HackathonsView';
 import { EventsView } from './components/hackstation/EventsView';
@@ -1088,6 +1089,17 @@ export function App() {
                   )}
                 </ul>
               </div>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#202020] pt-5">
+              <div className="flex items-center gap-3">
+                <ChooMascot size={42} mood="happy" />
+                <p className="text-[12px] text-[#a3a3a3]">
+                  Made for dreamers &amp; late-night builders — <span className="font-semibold text-[#FFD400]">every train departs free (₹0)</span>.
+                </p>
+              </div>
+              <p className="font-mono-num text-[11px] text-[#737373]">
+                ALL ABOARD · HACKSTATION CENTRAL
+              </p>
             </div>
           </div>
         </footer>

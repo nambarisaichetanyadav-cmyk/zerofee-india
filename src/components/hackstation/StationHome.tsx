@@ -14,6 +14,7 @@ import type { SyncMeta } from '../../types';
 import type { Destination, MatchResult, StationView, TravelPass } from '../../types/hackstation';
 import { DepartureBoard } from './DepartureBoard';
 import { TicketCard } from './TicketCard';
+import { ChooMascot } from './ChooMascot';
 
 function useCountUp(target: number, duration = 650): number {
   const [val, setVal] = useState(target);
@@ -208,10 +209,34 @@ export function StationHome({
 
   return (
     <div className="bg-[#0a0a0a] pb-16 text-white">
-      {/* Vintage Railway Terminal & Express Locomotive Banner */}
+      {/* Vintage Railway Terminal & Express Locomotive Banner — Cozy Starry Night */}
       <div className="w-full overflow-hidden bg-[#0a0a0a]" aria-hidden="true">
         <svg viewBox="0 0 1440 108" className="block h-[74px] w-full sm:h-[96px]" preserveAspectRatio="xMidYMax slice">
           <rect width="1440" height="108" fill="#0a0a0a" />
+          {/* Twinkling tiny golden & white night stars */}
+          <g fill="#FFD400">
+            <circle cx="96" cy="18" r="1.5" className="hs-star" />
+            <circle cx="238" cy="24" r="1.2" className="hs-star-delay" />
+            <circle cx="404" cy="16" r="1.6" className="hs-star" />
+            <circle cx="510" cy="28" r="1.1" className="hs-star-delay" />
+            <circle cx="912" cy="22" r="1.4" className="hs-star" />
+            <circle cx="1018" cy="14" r="1.6" className="hs-star-delay" />
+            <circle cx="1186" cy="26" r="1.2" className="hs-star" />
+            <circle cx="1312" cy="16" r="1.5" className="hs-star-delay" />
+          </g>
+          <g fill="#FFFFFF" opacity="0.65">
+            <circle cx="164" cy="14" r="1" className="hs-star-delay" />
+            <circle cx="316" cy="30" r="1" className="hs-star" />
+            <circle cx="468" cy="12" r="1.2" className="hs-star-delay" />
+            <circle cx="858" cy="18" r="1" className="hs-star" />
+            <circle cx="972" cy="30" r="1.1" className="hs-star-delay" />
+            <circle cx="1264" cy="22" r="1" className="hs-star" />
+          </g>
+          {/* Cozy glowing crescent moon */}
+          <g transform="translate(1248,18)">
+            <circle cx="12" cy="12" r="10" fill="#FFD400" opacity="0.92" />
+            <circle cx="16" cy="9" r="8.5" fill="#0a0a0a" />
+          </g>
           <g fill="#161616">
             <rect x="20" y="54" width="52" height="54" />
             <rect x="86" y="40" width="44" height="68" />
@@ -388,8 +413,11 @@ export function StationHome({
               </div>
             </div>
 
-            {/* Station Status Board */}
-            <div className="lg:col-span-4">
+            {/* Station Status Board with Choo mascot peeking warmly */}
+            <div className="relative lg:col-span-4">
+              <div className="pointer-events-none absolute -top-11 right-4 z-10 hidden sm:block">
+                <ChooMascot size={62} mood="wave" className="hs-bob" label="Choo waving hello" />
+              </div>
               <div className="overflow-hidden rounded-xl border border-[#2f2f2f] bg-[#141414]">
                 <div className="flex items-center justify-between border-b border-[#2a2a2a] bg-[#1a1a1a] px-4 py-3">
                   <span className="font-display text-[15px] font-bold uppercase tracking-widest text-[#FFD400]">Station Status</span>
@@ -722,14 +750,17 @@ export function StationHome({
         </div>
         {matches.length === 0 ? (
           <div className="rounded-xl border border-[#2a2a2a] bg-[#141414] p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
-            <div>
-              <p className="inline-flex items-center gap-1.5 font-ui text-[15px] font-bold text-white">
-                <Sparkles className="h-4 w-4 text-[#FFD400]" aria-hidden="true" />
-                Zero fake profiles on this station
-              </p>
-              <p className="mt-1 max-w-xl text-[13px] text-[#a3a3a3]">
-                Every Travel Pass belongs to a real builder. Issue yours to unlock complementary-skill teammate matching and start boarding crews.
-              </p>
+            <div className="flex items-center gap-4">
+              <ChooMascot size={64} mood="ticket" className="hs-bob hidden sm:block" />
+              <div>
+                <p className="inline-flex items-center gap-1.5 font-ui text-[15px] font-bold text-white">
+                  <Sparkles className="h-4 w-4 text-[#FFD400]" aria-hidden="true" />
+                  Zero fake profiles on this station
+                </p>
+                <p className="mt-1 max-w-xl text-[13px] text-[#a3a3a3]">
+                  Every Travel Pass belongs to a real builder. Issue yours and Choo will help you match with complementary teammates.
+                </p>
+              </div>
             </div>
             <button type="button" onClick={onOpenAuth} className="rail-btn-primary mt-4 h-10 shrink-0 px-5 text-[12px] uppercase tracking-wider sm:mt-0 cursor-pointer">
               Issue Travel Pass

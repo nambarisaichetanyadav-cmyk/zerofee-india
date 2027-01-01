@@ -45,37 +45,37 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md border-2 border-[#111111] bg-[#F5F0E5]">
-        <div className="flex items-center justify-between border-b-2 border-[#FFD600] bg-[#111111] px-5 py-4 text-white">
-          <h2 className="font-display text-[18px] font-bold uppercase text-[#FFD600]">
+      <div className="w-full max-w-md border-2 border-[#2f2f2f] bg-[#0a0a0a] text-white">
+        <div className="flex items-center justify-between border-b-2 border-[#FFD400] bg-[#1c1c1c] px-5 py-4 text-white">
+          <h2 className="font-display text-[18px] font-bold uppercase text-[#FFD400]">
             {mode === 'signup' ? 'Issue Your Travel Pass' : 'Board HackStation'}
           </h2>
-          <button type="button" onClick={onClose} className="text-white hover:text-[#FFD600] cursor-pointer" aria-label="Close auth modal">
+          <button type="button" onClick={onClose} className="text-white hover:text-[#FFD400] cursor-pointer" aria-label="Close auth modal">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-[13px]">
           {!isSupabaseConfigured && (
-            <p className="border-2 border-[#111111] bg-[#FFD600] px-3 py-2 text-[11px] font-semibold text-[#111111]">
+            <p className="border-2 border-[#2f2f2f] bg-[#FFD400] px-3 py-2 text-[11px] font-semibold text-[#0a0a0a]">
               Local session mode active — add Supabase env vars to sync across users &amp; devices.
             </p>
           )}
           {mode === 'signup' && (
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Full Name</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full border-2 border-[#111111] bg-white px-3" />
+              <input value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-3 text-white" />
             </div>
           )}
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase">Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 w-full border-2 border-[#111111] bg-white px-3" />
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-3 text-white" />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase">Password</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 w-full border-2 border-[#111111] bg-white px-3" />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-3 text-white" />
           </div>
-          {error && <p className="text-[12px] font-bold text-[#D94135]">{error}</p>}
+          {error && <p className="text-[12px] font-bold text-[#FFD400]">{error}</p>}
           <button type="submit" disabled={busy} className="rail-btn-primary h-11 w-full text-[13px] uppercase cursor-pointer">
             {busy ? 'Processing…' : mode === 'signup' ? 'Create Travel Pass' : 'Sign In'}
           </button>
@@ -170,12 +170,12 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true">
-      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col border-2 border-[#111111] bg-[#F5F0E5]">
-        <div className="flex items-center justify-between border-b-2 border-[#FFD600] bg-[#111111] px-5 py-4 text-white">
-          <h2 className="font-display text-[18px] font-bold uppercase text-[#FFD600]">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col border-2 border-[#2f2f2f] bg-[#0a0a0a] text-white">
+        <div className="flex items-center justify-between border-b-2 border-[#FFD400] bg-[#1c1c1c] px-5 py-4 text-white">
+          <h2 className="font-display text-[18px] font-bold uppercase text-[#FFD400]">
             Submit Hackathon / Event
           </h2>
-          <button type="button" onClick={onClose} className="text-white hover:text-[#FFD600] cursor-pointer" aria-label="Close submit modal">
+          <button type="button" onClick={onClose} className="text-white hover:text-[#FFD400] cursor-pointer" aria-label="Close submit modal">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
@@ -184,15 +184,15 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Title *</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input value={title} onChange={(e) => setTitle(e.target.value)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Organizer *</label>
-              <input value={organizer} onChange={(e) => setOrganizer(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input value={organizer} onChange={(e) => setOrganizer(e.target.value)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Type</label>
-              <select value={kind} onChange={(e) => setKind(e.target.value as DestinationKind)} className="h-9 w-full border-2 border-[#111111] bg-white px-2">
+              <select value={kind} onChange={(e) => setKind(e.target.value as DestinationKind)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2 text-white">
                 <option value="hackathon">Hackathon</option>
                 <option value="workshop">Workshop</option>
                 <option value="conference">Conference</option>
@@ -205,7 +205,7 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Mode</label>
-              <select value={mode} onChange={(e) => setMode(e.target.value as ParticipationMode)} className="h-9 w-full border-2 border-[#111111] bg-white px-2">
+              <select value={mode} onChange={(e) => setMode(e.target.value as ParticipationMode)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2 text-white">
                 <option value="online">Online</option>
                 <option value="offline">Offline</option>
                 <option value="hybrid">Hybrid</option>
@@ -213,69 +213,69 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Location</label>
-              <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Bengaluru / Online" className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Bengaluru / Online" className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Registration URL *</label>
-              <input type="url" value={registrationUrl} onChange={(e) => setRegistrationUrl(e.target.value)} placeholder="https://..." className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input type="url" value={registrationUrl} onChange={(e) => setRegistrationUrl(e.target.value)} placeholder="https://..." className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Event Start</label>
-              <input type="date" value={eventStart} onChange={(e) => setEventStart(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input type="date" value={eventStart} onChange={(e) => setEventStart(e.target.value)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Event End</label>
-              <input type="date" value={eventEnd} onChange={(e) => setEventEnd(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input type="date" value={eventEnd} onChange={(e) => setEventEnd(e.target.value)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Registration Deadline</label>
-              <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Prize Pool</label>
-              <input value={prizePool} onChange={(e) => setPrizePool(e.target.value)} placeholder="₹1,00,000" className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input value={prizePool} onChange={(e) => setPrizePool(e.target.value)} placeholder="₹1,00,000" className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Entry Fee (Locked)</label>
-              <input value="₹0 · Free Entry Only" readOnly className="h-9 w-full border-2 border-[#111111] bg-[#eae3d3] px-2.5 font-semibold text-[#1c7c4a]" />
+              <input value="₹0 · Free Entry Only" readOnly className="h-9 w-full border-2 border-[#2f2f2f] bg-[#1a1a1a] px-2.5 font-semibold text-[#FFD400]" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Team Size</label>
-              <input value={teamSize} onChange={(e) => setTeamSize(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input value={teamSize} onChange={(e) => setTeamSize(e.target.value)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Eligibility</label>
-              <input value={eligibility} onChange={(e) => setEligibility(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input value={eligibility} onChange={(e) => setEligibility(e.target.value)} className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Banner URL (optional)</label>
-              <input value={bannerUrl} onChange={(e) => setBannerUrl(e.target.value)} placeholder="https://..." className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <input value={bannerUrl} onChange={(e) => setBannerUrl(e.target.value)} placeholder="https://..." className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
             </div>
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase">Technologies (comma-separated)</label>
-            <input value={technologies} onChange={(e) => setTechnologies(e.target.value)} placeholder="React, AI/ML, Solidity" className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+            <input value={technologies} onChange={(e) => setTechnologies(e.target.value)} placeholder="React, AI/ML, Solidity" className="h-9 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2.5 text-white" />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase">Description *</label>
-            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border-2 border-[#111111] bg-white p-2.5" />
+            <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border-2 border-[#2f2f2f] bg-[#141414] p-2.5 text-white" />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase">Rules (one per line)</label>
-            <textarea rows={2} value={rules} onChange={(e) => setRules(e.target.value)} className="w-full border-2 border-[#111111] bg-white p-2.5" />
+            <textarea rows={2} value={rules} onChange={(e) => setRules(e.target.value)} className="w-full border-2 border-[#2f2f2f] bg-[#141414] p-2.5 text-white" />
           </div>
-          <label className="flex cursor-pointer items-start gap-2 border-2 border-[#111111] bg-white p-2.5 text-[12px] font-semibold">
+          <label className="flex cursor-pointer items-start gap-2 border-2 border-[#2f2f2f] bg-[#141414] p-2.5 text-[12px] font-semibold">
             <input
               type="checkbox"
               checked={freeConfirmed}
               onChange={(e) => setFreeConfirmed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#111111]"
+              className="mt-0.5 h-4 w-4 accent-[#FFD400]"
             />
             <span>
               I confirm this opportunity has a <strong>₹0 entry fee</strong> (completely free to apply/participate) and will be auto-deleted once its deadline passes.
             </span>
           </label>
-          {error && <p className="text-[12px] font-bold text-[#D94135]">{error}</p>}
+          {error && <p className="text-[12px] font-bold text-[#FFD400]">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="rail-btn-ghost px-4 py-2 text-[12px] uppercase cursor-pointer">Cancel</button>
             <button type="submit" className="rail-btn-primary px-5 py-2 text-[12px] uppercase cursor-pointer">Submit for Boarding</button>
@@ -306,13 +306,13 @@ export function NotificationsDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-black/60" onClick={onClose} aria-hidden="true" />
-      <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-l-2 border-[#111111] bg-[#F5F0E5]">
-        <div className="flex items-center justify-between border-b-2 border-[#FFD600] bg-[#111111] px-4 py-3.5 text-white">
-          <span className="inline-flex items-center gap-2 font-display text-[14px] font-bold uppercase text-[#FFD600]">
+      <aside className="relative z-10 flex h-full w-full max-w-sm flex-col border-l-2 border-[#2f2f2f] bg-[#0a0a0a]">
+        <div className="flex items-center justify-between border-b-2 border-[#FFD400] bg-[#1c1c1c] px-4 py-3.5 text-white">
+          <span className="inline-flex items-center gap-2 font-display text-[14px] font-bold uppercase text-[#FFD400]">
             <Bell className="h-4 w-4" aria-hidden="true" /> Announcements
           </span>
           <div className="flex items-center gap-3">
-            <button type="button" onClick={onMarkAllRead} className="text-[11px] font-semibold text-[#FFD600] underline cursor-pointer">
+            <button type="button" onClick={onMarkAllRead} className="text-[11px] font-semibold text-[#FFD400] underline cursor-pointer">
               Mark all read
             </button>
             <button type="button" onClick={onClose} aria-label="Close notifications" className="cursor-pointer">
@@ -322,7 +322,7 @@ export function NotificationsDrawer({
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-2 thin-scroll">
           {notifications.length === 0 ? (
-            <p className="p-4 text-[13px] text-[#666666]">No station announcements yet.</p>
+            <p className="p-4 text-[13px] text-[#a3a3a3]">No station announcements yet.</p>
           ) : (
             notifications.map((n) => (
               <button
@@ -332,10 +332,10 @@ export function NotificationsDrawer({
                   onNavigate(n.linkView);
                   onClose();
                 }}
-                className={`block w-full border-2 border-[#111111] p-3 text-left cursor-pointer ${n.read ? 'bg-white' : 'bg-[#FFD600]'}`}
+                className={`block w-full border-2 border-[#2f2f2f] p-3 text-left cursor-pointer ${n.read ? 'bg-[#141414]' : 'bg-[#FFD400] text-[#0a0a0a]'}`}
               >
                 <p className="font-display text-[13px] font-bold">{n.title}</p>
-                {n.body && <p className="mt-0.5 text-[12px] text-[#333333]">{n.body}</p>}
+                {n.body && <p className="mt-0.5 text-[12px] text-[#d4d4d4]">{n.body}</p>}
               </button>
             ))
           )}

@@ -16,7 +16,7 @@ export function DepartureBoard({
   onViewAll,
 }: DepartureBoardProps) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#181818] text-white shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#141414] text-white">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#FFD400] px-5 py-4">
         <div className="flex items-center gap-3">
           <span className="h-2.5 w-2.5 rounded-full bg-[#FFD400]" aria-hidden="true" />

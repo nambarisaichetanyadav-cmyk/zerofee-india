@@ -40,13 +40,13 @@ export function Navbar({
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-[#181818] text-white">
+    <header className="sticky top-0 z-40 bg-[#0a0a0a] text-white">
       <div className="station-container flex h-16 items-center justify-between gap-3">
         {/* Signature yellow-outlined station logo plaque */}
         <button
           type="button"
           onClick={() => go('station')}
-          className="inline-flex shrink-0 items-center rounded-md border-2 border-[#FFD400] bg-[#181818] px-3 py-1.5 text-left transition-colors hover:bg-[#232323] cursor-pointer"
+          className="inline-flex shrink-0 items-center rounded-md border-2 border-[#FFD400] bg-[#0a0a0a] px-3 py-1.5 text-left transition-colors hover:bg-[#1a1a1a] cursor-pointer"
           aria-label="HackStation home"
         >
           <span className="font-display text-[21px] font-extrabold uppercase leading-none tracking-wide text-white">
@@ -71,8 +71,8 @@ export function Navbar({
                 onClick={() => go(item.id)}
                 className={`font-display rounded-md px-3 py-1.5 text-[15px] font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#2a2820] text-[#FFD400]'
-                    : 'text-[#e5e2d9] hover:bg-[#262626] hover:text-white'
+                    ? 'bg-[#FFD400] text-[#0a0a0a]'
+                    : 'text-[#d4d4d4] hover:bg-[#1c1c1c] hover:text-white'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >

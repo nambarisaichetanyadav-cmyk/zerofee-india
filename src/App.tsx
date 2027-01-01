@@ -750,7 +750,7 @@ export function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F0E5] text-[#111111]">
+    <div className="flex min-h-screen flex-col bg-[#0a0a0a] text-white">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -769,21 +769,21 @@ export function App() {
       <main id="main-content" className="relative z-0 flex-1">
         {loadingOpps && rawOpps.length === 0 ? (
           <div className="station-container py-24 text-center">
-            <div className="mx-auto inline-flex items-center gap-3 border-2 border-[#111111] bg-white px-6 py-4">
-              <RefreshCw className="h-5 w-5 animate-spin text-[#111111]" aria-hidden="true" />
-              <span className="font-display text-[15px] font-bold uppercase tracking-wider">
+            <div className="mx-auto inline-flex items-center gap-3 rounded-xl border border-[#2a2a2a] bg-[#141414] px-6 py-4 text-white">
+              <RefreshCw className="h-5 w-5 animate-spin text-[#FFD400]" aria-hidden="true" />
+              <span className="font-display text-[17px] font-bold uppercase tracking-wider">
                 Loading live station departures…
               </span>
             </div>
           </div>
         ) : loadError && rawOpps.length === 0 ? (
           <div className="station-container py-20 text-center">
-            <div className="mx-auto max-w-md border-2 border-[#111111] bg-white p-8">
-              <AlertCircle className="mx-auto h-7 w-7 text-[#D94135]" aria-hidden="true" />
-              <h1 className="mt-3 font-display text-[20px] font-bold uppercase">
+            <div className="mx-auto max-w-md rounded-xl border border-[#2a2a2a] bg-[#141414] p-8 text-white">
+              <AlertCircle className="mx-auto h-7 w-7 text-[#FFD400]" aria-hidden="true" />
+              <h1 className="mt-3 font-display text-[24px] font-bold uppercase">
                 Timetable Offline
               </h1>
-              <p className="mt-1 text-[13px] text-[#555555]">
+              <p className="mt-1 text-[13px] text-[#a3a3a3]">
                 Could not load live hackathons ({loadError}).
               </p>
               <button
@@ -914,11 +914,11 @@ export function App() {
                 />
               ) : (
                 <div className="station-container py-16 text-center">
-                  <div className="mx-auto max-w-md border-2 border-[#111111] bg-white p-8">
-                    <h1 className="font-display text-[22px] font-bold uppercase">
+                  <div className="mx-auto max-w-md rounded-xl border border-[#2a2a2a] bg-[#141414] p-8 text-white">
+                    <h1 className="font-display text-[24px] font-bold uppercase">
                       No Active Travel Pass
                     </h1>
-                    <p className="mt-2 text-[13px] text-[#555555]">
+                    <p className="mt-2 text-[13px] text-[#a3a3a3]">
                       Sign in or issue a Travel Pass to edit your builder profile.
                     </p>
                     <button
@@ -938,7 +938,7 @@ export function App() {
       {/* Twin Railway Track Divider + Rich Multi-Column Footer */}
       <div className="mt-auto pt-8">
         <div className="rail-track-divider" aria-hidden="true" />
-        <footer className="bg-[#181818] text-[#F5F0E5]">
+        <footer className="bg-[#0a0a0a] text-white">
           <div className="station-container py-12">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
               <div className="md:col-span-4">

@@ -62,12 +62,12 @@ export function MyTicketsView({
 
   return (
     <div className="station-container py-10 space-y-10">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#111111] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#2f2f2f] pb-5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#777777]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a8a8a]">
             Personal Railway Travel Dashboard
           </p>
-          <h1 className="font-display text-[32px] font-bold uppercase text-[#111111] sm:text-[40px]">
+          <h1 className="font-display text-[32px] font-bold uppercase text-white sm:text-[40px]">
             My Tickets
           </h1>
         </div>
@@ -79,7 +79,7 @@ export function MyTicketsView({
       </div>
 
       {/* KPI Ticket Stub */}
-      <div className="grid grid-cols-2 border-2 border-[#111111] bg-white sm:grid-cols-3 lg:grid-cols-6 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-[#111111]">
+      <div className="grid grid-cols-2 border-2 border-[#2f2f2f] bg-[#141414] sm:grid-cols-3 lg:grid-cols-6 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-[#262626] text-white">
         {[
           { label: 'Registered', value: registeredDests.length },
           { label: 'Saved', value: savedDests.length },
@@ -89,7 +89,7 @@ export function MyTicketsView({
           { label: 'Connections', value: acceptedConnections.length },
         ].map((s) => (
           <div key={s.label} className="p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#777777]">{s.label}</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a8a8a]">{s.label}</p>
             <p className="mt-1 font-display text-[28px] font-bold leading-none tabular-nums">{s.value}</p>
           </div>
         ))}
@@ -97,11 +97,11 @@ export function MyTicketsView({
 
       {/* Registered */}
       <section>
-        <h2 className="font-display text-[20px] font-bold uppercase border-b-2 border-[#111111] pb-2">
+        <h2 className="font-display text-[20px] font-bold uppercase border-b-2 border-[#2f2f2f] pb-2">
           Registered Hackathons &amp; Events ({registeredDests.length})
         </h2>
         {registeredDests.length === 0 ? (
-          <div className="mt-4 border-2 border-[#111111] bg-white p-6 text-[13px] text-[#666666]">
+          <div className="mt-4 border-2 border-[#2f2f2f] bg-[#141414] p-6 text-[13px] text-[#a3a3a3]">
             No booked tickets yet. Open any hackathon and click <strong>Mark Registered</strong> after applying.
           </div>
         ) : (
@@ -115,12 +115,12 @@ export function MyTicketsView({
 
       {/* Saved */}
       <section>
-        <h2 className="font-display text-[20px] font-bold uppercase border-b-2 border-[#111111] pb-2">
+        <h2 className="font-display text-[20px] font-bold uppercase border-b-2 border-[#2f2f2f] pb-2">
           Saved Destinations ({savedDests.length})
         </h2>
         {savedDests.length === 0 ? (
-          <div className="mt-4 border-2 border-[#111111] bg-white p-6 flex items-center justify-between gap-4">
-            <p className="text-[13px] text-[#666666]">Bookmark hackathons or events to keep your tickets ready.</p>
+          <div className="mt-4 border-2 border-[#2f2f2f] bg-[#141414] p-6 flex items-center justify-between gap-4 text-white">
+            <p className="text-[13px] text-[#a3a3a3]">Bookmark hackathons or events to keep your tickets ready.</p>
             <button type="button" onClick={() => onNavigate('hackathons')} className="rail-btn-primary px-4 py-2 text-[12px] uppercase cursor-pointer">
               Explore
             </button>
@@ -136,14 +136,14 @@ export function MyTicketsView({
 
       {/* Active Crews & Messages & Submissions */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="border-2 border-[#111111] bg-white p-4">
-          <h3 className="font-display text-[14px] font-bold uppercase border-b-2 border-[#111111] pb-2">
+        <div className="border-2 border-[#2f2f2f] bg-[#141414] p-4 text-white">
+          <h3 className="font-display text-[14px] font-bold uppercase border-b-2 border-[#2f2f2f] pb-2">
             Active Crews ({myCrews.length})
           </h3>
           {myCrews.length === 0 ? (
-            <p className="mt-3 text-[12px] text-[#666666]">No active crews yet.</p>
+            <p className="mt-3 text-[12px] text-[#a3a3a3]">No active crews yet.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-[#e5decb] text-[13px]">
+            <ul className="mt-2 divide-y divide-[#242424] text-[13px]">
               {myCrews.map((c) => (
                 <li key={c.id} className="flex items-center justify-between py-2">
                   <span className="font-bold">{c.name}</span>
@@ -154,14 +154,14 @@ export function MyTicketsView({
           )}
         </div>
 
-        <div className="border-2 border-[#111111] bg-white p-4">
-          <h3 className="font-display text-[14px] font-bold uppercase border-b-2 border-[#111111] pb-2">
+        <div className="border-2 border-[#2f2f2f] bg-[#141414] p-4 text-white">
+          <h3 className="font-display text-[14px] font-bold uppercase border-b-2 border-[#2f2f2f] pb-2">
             Recent Messages ({recentMessages.length})
           </h3>
           {recentMessages.length === 0 ? (
-            <p className="mt-3 text-[12px] text-[#666666]">Inbox is quiet.</p>
+            <p className="mt-3 text-[12px] text-[#a3a3a3]">Inbox is quiet.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-[#e5decb] text-[12px]">
+            <ul className="mt-2 divide-y divide-[#242424] text-[12px]">
               {recentMessages.map((m) => (
                 <li key={m.id} className="truncate py-2">{m.body}</li>
               ))}
@@ -169,18 +169,18 @@ export function MyTicketsView({
           )}
         </div>
 
-        <div className="border-2 border-[#111111] bg-white p-4">
-          <h3 className="font-display text-[14px] font-bold uppercase border-b-2 border-[#111111] pb-2">
+        <div className="border-2 border-[#2f2f2f] bg-[#141414] p-4 text-white">
+          <h3 className="font-display text-[14px] font-bold uppercase border-b-2 border-[#2f2f2f] pb-2">
             My Event Submissions ({mySubmissions.length})
           </h3>
           {mySubmissions.length === 0 ? (
-            <p className="mt-3 text-[12px] text-[#666666]">No organizer submissions yet.</p>
+            <p className="mt-3 text-[12px] text-[#a3a3a3]">No organizer submissions yet.</p>
           ) : (
-            <ul className="mt-2 divide-y divide-[#e5decb] text-[12px]">
+            <ul className="mt-2 divide-y divide-[#242424] text-[12px]">
               {mySubmissions.map((s) => (
                 <li key={s.id} className="flex items-center justify-between py-2">
                   <span className="truncate font-semibold">{s.title}</span>
-                  <span className="bg-[#FFD600] px-1.5 py-0.5 text-[10px] font-bold uppercase">{s.status}</span>
+                  <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold uppercase">{s.status}</span>
                 </li>
               ))}
             </ul>

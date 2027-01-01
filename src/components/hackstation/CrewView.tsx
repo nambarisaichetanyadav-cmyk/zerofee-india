@@ -158,12 +158,12 @@ export function CrewView({
 
   return (
     <div className="station-container py-10">
-      <div className="border-b-2 border-[#111111] pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#777777]">
+      <div className="border-b-2 border-[#2f2f2f] pb-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a8a8a]">
           Skill-Based Boarding &amp; Team Matching
         </p>
         <div className="mt-1 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h1 className="font-display text-[32px] font-bold uppercase tracking-tight text-[#111111] sm:text-[40px]">
+          <h1 className="font-display text-[32px] font-bold uppercase tracking-tight text-white sm:text-[40px]">
             Find Your Crew
           </h1>
           <button
@@ -192,8 +192,8 @@ export function CrewView({
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`border-2 border-[#111111] px-3.5 py-2 font-display text-[12px] font-bold uppercase tracking-wide cursor-pointer ${
-              tab === t.id ? 'bg-[#111111] text-[#FFD600]' : 'bg-white text-[#111111] hover:bg-[#FFD600]'
+            className={`border-2 border-[#2f2f2f] px-3.5 py-2 font-display text-[12px] font-bold uppercase tracking-wide cursor-pointer ${
+              tab === t.id ? 'bg-[#1c1c1c] text-[#FFD400]' : 'bg-[#141414] text-white hover:bg-[#FFD400] text-[#0a0a0a]'
             }`}
           >
             {t.label}
@@ -202,12 +202,12 @@ export function CrewView({
       </div>
 
       {!currentUser && tab !== 'crews' && tab !== 'builders' && (
-        <div className="mt-6 border-2 border-[#111111] bg-[#FFD600] p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 border-2 border-[#2f2f2f] bg-[#FFD400] p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-white">
           <div>
-            <p className="font-display text-[15px] font-bold uppercase text-[#111111]">
+            <p className="font-display text-[15px] font-bold uppercase text-white">
               Issue your Travel Pass to unlock Crew Matching
             </p>
-            <p className="text-[13px] text-[#111111]">
+            <p className="text-[13px] text-white">
               Sign in or create your profile with skills, interests, and availability so our algorithm finds complementary teammates.
             </p>
           </div>
@@ -219,15 +219,15 @@ export function CrewView({
 
       {/* Search & Filters for match/crews/builders */}
       {(tab === 'crews' || tab === 'builders') && (
-        <div className="mt-6 grid grid-cols-1 gap-2 border-2 border-[#111111] bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-6 grid grid-cols-1 gap-2 border-2 border-[#2f2f2f] bg-[#141414] p-4 sm:grid-cols-2 lg:grid-cols-5 text-white">
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666666]" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a3a3a3]" aria-hidden="true" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search skills, tech, themes, crew…"
-              className="h-9 w-full border border-[#111111] pl-9 pr-3 text-[13px]"
+              className="h-9 w-full border border-[#2f2f2f] pl-9 pr-3 text-[13px]"
             />
           </div>
           {tab === 'builders' && (
@@ -235,7 +235,7 @@ export function CrewView({
               <select
                 value={expFilter}
                 onChange={(e) => setExpFilter(e.target.value as 'all' | ExperienceLevel)}
-                className="h-9 border border-[#111111] px-2 text-[12px]"
+                className="h-9 border border-[#2f2f2f] px-2 text-[12px]"
                 aria-label="Filter experience"
               >
                 <option value="all">All experience</option>
@@ -248,14 +248,14 @@ export function CrewView({
                 value={collegeFilter}
                 onChange={(e) => setCollegeFilter(e.target.value)}
                 placeholder="College…"
-                className="h-9 border border-[#111111] px-2.5 text-[12px]"
+                className="h-9 border border-[#2f2f2f] px-2.5 text-[12px]"
               />
               <div className="flex gap-2">
                 <input
                   value={locFilter}
                   onChange={(e) => setLocFilter(e.target.value)}
                   placeholder="City…"
-                  className="h-9 flex-1 border border-[#111111] px-2.5 text-[12px]"
+                  className="h-9 flex-1 border border-[#2f2f2f] px-2.5 text-[12px]"
                 />
                 <input
                   type="number"
@@ -264,7 +264,7 @@ export function CrewView({
                   value={minHours || ''}
                   onChange={(e) => setMinHours(Number(e.target.value) || 0)}
                   placeholder="Hrs+"
-                  className="h-9 w-16 border border-[#111111] px-2 text-[12px]"
+                  className="h-9 w-16 border border-[#2f2f2f] px-2 text-[12px]"
                 />
               </div>
             </>
@@ -276,36 +276,36 @@ export function CrewView({
       {tab === 'match' && (
         <div className="mt-6">
           {matches.length === 0 ? (
-            <div className="border-2 border-[#111111] bg-white p-10 text-center">
-              <Sparkles className="mx-auto h-6 w-6 text-[#111111]" aria-hidden="true" />
+            <div className="border-2 border-[#2f2f2f] bg-[#141414] p-10 text-center">
+              <Sparkles className="mx-auto h-6 w-6 text-white" aria-hidden="true" />
               <h2 className="mt-3 font-display text-[18px] font-bold uppercase">
                 No complementary builders registered yet
               </h2>
-              <p className="mx-auto mt-1 max-w-md text-[13px] text-[#555555]">
+              <p className="mx-auto mt-1 max-w-md text-[13px] text-[#a3a3a3]">
                 HackStation never shows fake participant profiles. Once real builders issue Travel Passes with their skills, complementary matches appear right here (rewarding missing skills, shared themes, and compatible hours).
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {matches.map((m) => (
-                <article key={m.pass.id} className="border-2 border-[#111111] bg-white p-5 flex flex-col">
+                <article key={m.pass.id} className="border-2 border-[#2f2f2f] bg-[#141414] p-5 flex flex-col text-white">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-display text-[17px] font-bold text-[#111111]">{m.pass.name}</h3>
-                      <p className="text-[12px] text-[#666666]">
+                      <h3 className="font-display text-[17px] font-bold text-white">{m.pass.name}</h3>
+                      <p className="text-[12px] text-[#a3a3a3]">
                         {m.pass.college || 'Independent'} {m.pass.location ? `· ${m.pass.location}` : ''}
                       </p>
                     </div>
-                    <span className="border-2 border-[#111111] bg-[#FFD600] px-2 py-1 font-display text-[13px] font-bold tabular-nums">
+                    <span className="border-2 border-[#2f2f2f] bg-[#FFD400] px-2 py-1 font-display text-[13px] font-bold tabular-nums">
                       {m.score}% MATCH
                     </span>
                   </div>
-                  <p className="mt-3 text-[12px] font-semibold text-[#1c7c4a]">
+                  <p className="mt-3 text-[12px] font-semibold text-[#FFD400]">
                     {m.reasons.join(' • ')}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1">
                     {m.pass.skills.slice(0, 5).map((s) => (
-                      <span key={s} className="border border-[#c8c0af] bg-[#F5F0E5] px-1.5 py-0.5 text-[10px] font-bold uppercase">
+                      <span key={s} className="border border-[#333333] bg-[#0a0a0a] px-1.5 py-0.5 text-[10px] font-bold uppercase">
                         {s}
                       </span>
                     ))}
@@ -338,9 +338,9 @@ export function CrewView({
       {tab === 'crews' && (
         <div className="mt-6">
           {filteredCrews.length === 0 ? (
-            <div className="border-2 border-[#111111] bg-white p-10 text-center">
+            <div className="border-2 border-[#2f2f2f] bg-[#141414] p-10 text-center">
               <p className="font-display text-[18px] font-bold uppercase">No crews boarding yet</p>
-              <p className="mt-1 text-[13px] text-[#555555]">
+              <p className="mt-1 text-[13px] text-[#a3a3a3]">
                 Start the first crew for a hackathon and define the seats you need.
               </p>
               <button type="button" onClick={() => (currentUser ? setTab('create') : onOpenAuth())} className="rail-btn-primary mt-4 px-5 py-2 text-[12px] uppercase cursor-pointer">
@@ -358,39 +358,39 @@ export function CrewView({
                   : undefined;
 
                 return (
-                  <article key={crew.id} className="flex flex-col border-2 border-[#111111] bg-white">
-                    <div className="flex items-center justify-between border-b-2 border-[#111111] bg-[#111111] px-4 py-2.5 text-white">
-                      <span className="font-display text-[13px] font-bold uppercase text-[#FFD600] truncate">
+                  <article key={crew.id} className="flex flex-col border-2 border-[#2f2f2f] bg-[#141414] text-white">
+                    <div className="flex items-center justify-between border-b-2 border-[#2f2f2f] bg-[#1c1c1c] px-4 py-2.5 text-white">
+                      <span className="font-display text-[13px] font-bold uppercase text-[#FFD400] truncate">
                         {crew.name}
                       </span>
-                      <span className="shrink-0 bg-[#FFD600] px-1.5 py-0.5 text-[10px] font-bold text-[#111111] tabular-nums">
+                      <span className="shrink-0 bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold text-[#0a0a0a] tabular-nums">
                         {crew.memberIds.length}/{crew.maxSize} SEATS
                       </span>
                     </div>
                     <div className="flex flex-1 flex-col p-4">
                       {crew.hackathonTitle && (
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#666666]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#a3a3a3]">
                           Target: {crew.hackathonTitle}
                         </p>
                       )}
-                      <p className="mt-1.5 text-[13px] text-[#333333]">{crew.description || 'Building together for the next departure.'}</p>
+                      <p className="mt-1.5 text-[13px] text-[#d4d4d4]">{crew.description || 'Building together for the next departure.'}</p>
 
                       {/* Capacity bar */}
                       <div className="mt-4">
-                        <div className="h-2 w-full border border-[#111111] bg-[#F5F0E5]">
+                        <div className="h-2 w-full border border-[#2f2f2f] bg-[#0a0a0a]">
                           <div
-                            className="h-full bg-[#111111]"
+                            className="h-full bg-[#1c1c1c]"
                             style={{ width: `${Math.min(100, (crew.memberIds.length / crew.maxSize) * 100)}%` }}
                           />
                         </div>
-                        <p className="mt-1 text-[11px] text-[#666666] tabular-nums">
+                        <p className="mt-1 text-[11px] text-[#a3a3a3] tabular-nums">
                           {Math.max(0, crew.maxSize - crew.memberIds.length)} open positions · {crew.visibility === 'public' ? 'Open Boarding' : 'Invite Only'}
                         </p>
                       </div>
 
                       <div className="mt-3 flex flex-wrap gap-1">
                         {crew.requiredSkills.map((s) => (
-                          <span key={s} className="border border-[#111111] bg-[#F5F0E5] px-1.5 py-0.5 text-[10px] font-bold uppercase">
+                          <span key={s} className="border border-[#2f2f2f] bg-[#0a0a0a] px-1.5 py-0.5 text-[10px] font-bold uppercase">
                             Needs: {s}
                           </span>
                         ))}
@@ -398,7 +398,7 @@ export function CrewView({
 
                       {/* Members list for captain management */}
                       <div className="mt-4 border-t border-[#e5decb] pt-2.5 text-[12px]">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#777777]">Boarded Crew</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a8a8a]">Boarded Crew</p>
                         <ul className="mt-1 space-y-1">
                           {crew.memberIds.map((mid) => {
                             const mp = profiles.find((p) => p.id === mid);
@@ -411,7 +411,7 @@ export function CrewView({
                                   <button
                                     type="button"
                                     onClick={() => onRemoveMember(crew.id, mid)}
-                                    className="text-[#D94135] hover:underline cursor-pointer"
+                                    className="text-[#FFD400] hover:underline cursor-pointer"
                                     aria-label="Remove member"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -429,7 +429,7 @@ export function CrewView({
                             <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Leave Crew
                           </button>
                         ) : isOwner ? (
-                          <span className="flex-1 border-2 border-[#111111] bg-[#eae3d3] py-2 text-center font-display text-[11px] font-bold uppercase">
+                          <span className="flex-1 border-2 border-[#2f2f2f] bg-[#1a1a1a] py-2 text-center font-display text-[11px] font-bold uppercase">
                             Your Crew (Captain)
                           </span>
                         ) : pendingReq ? (
@@ -460,20 +460,20 @@ export function CrewView({
       {tab === 'builders' && (
         <div className="mt-6">
           {filteredBuilders.length === 0 ? (
-            <div className="border-2 border-[#111111] bg-white p-10 text-center">
+            <div className="border-2 border-[#2f2f2f] bg-[#141414] p-10 text-center">
               <p className="font-display text-[16px] font-bold uppercase">No builders match</p>
-              <p className="mt-1 text-[13px] text-[#666666]">Real Travel Passes appear here as participants join HackStation.</p>
+              <p className="mt-1 text-[13px] text-[#a3a3a3]">Real Travel Passes appear here as participants join HackStation.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredBuilders.map((p) => (
-                <article key={p.id} className="border-2 border-[#111111] bg-white p-4">
+                <article key={p.id} className="border-2 border-[#2f2f2f] bg-[#141414] p-4 text-white">
                   <h3 className="font-display text-[16px] font-bold">{p.name}</h3>
-                  <p className="text-[12px] text-[#666666]">{p.college || p.location || p.experienceLevel}</p>
-                  <p className="mt-2 line-clamp-2 text-[12px] text-[#333333]">{p.bio}</p>
+                  <p className="text-[12px] text-[#a3a3a3]">{p.college || p.location || p.experienceLevel}</p>
+                  <p className="mt-2 line-clamp-2 text-[12px] text-[#d4d4d4]">{p.bio}</p>
                   <div className="mt-3 flex flex-wrap gap-1">
                     {p.skills.slice(0, 4).map((s) => (
-                      <span key={s} className="border border-[#c8c0af] bg-[#F5F0E5] px-1.5 py-0.5 text-[10px] font-bold uppercase">{s}</span>
+                      <span key={s} className="border border-[#333333] bg-[#0a0a0a] px-1.5 py-0.5 text-[10px] font-bold uppercase">{s}</span>
                     ))}
                   </div>
                   <div className="mt-4 flex gap-2">
@@ -502,28 +502,28 @@ export function CrewView({
 
       {/* TAB: CREATE CREW */}
       {tab === 'create' && (
-        <form onSubmit={handleCreateSubmit} className="mt-6 max-w-2xl border-2 border-[#111111] bg-white p-6 space-y-4">
-          <h2 className="font-display text-[20px] font-bold uppercase border-b-2 border-[#111111] pb-2">
+        <form onSubmit={handleCreateSubmit} className="mt-6 max-w-2xl border-2 border-[#2f2f2f] bg-[#141414] p-6 space-y-4 text-white">
+          <h2 className="font-display text-[20px] font-bold uppercase border-b-2 border-[#2f2f2f] pb-2">
             Commission a New Crew
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="cr-name" className="mb-1 block text-[11px] font-bold uppercase">Crew name *</label>
-              <input id="cr-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Night Express AI" className="h-10 w-full border-2 border-[#111111] px-3 text-[13px]" />
+              <input id="cr-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Night Express AI" className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
             </div>
             <div>
               <label htmlFor="cr-size" className="mb-1 block text-[11px] font-bold uppercase">Team size (2–10)</label>
-              <input id="cr-size" type="number" min={2} max={10} value={maxSize} onChange={(e) => setMaxSize(Number(e.target.value))} className="h-10 w-full border-2 border-[#111111] px-3 text-[13px]" />
+              <input id="cr-size" type="number" min={2} max={10} value={maxSize} onChange={(e) => setMaxSize(Number(e.target.value))} className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
             </div>
           </div>
           <div>
             <label htmlFor="cr-desc" className="mb-1 block text-[11px] font-bold uppercase">Description</label>
-            <textarea id="cr-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What are you building and who do you need?" className="w-full border-2 border-[#111111] p-3 text-[13px]" />
+            <textarea id="cr-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What are you building and who do you need?" className="w-full border-2 border-[#2f2f2f] p-3 text-[13px]" />
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="cr-hack" className="mb-1 block text-[11px] font-bold uppercase">Target Hackathon</label>
-              <select id="cr-hack" value={hackathonId} onChange={(e) => setHackathonId(e.target.value)} className="h-10 w-full border-2 border-[#111111] bg-white px-2 text-[13px]">
+              <select id="cr-hack" value={hackathonId} onChange={(e) => setHackathonId(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2 text-[13px]">
                 <option value="">Open / Any hackathon</option>
                 {hackathons.slice(0, 40).map((h) => (
                   <option key={h.id} value={h.id}>{h.title}</option>
@@ -532,7 +532,7 @@ export function CrewView({
             </div>
             <div>
               <label htmlFor="cr-vis" className="mb-1 block text-[11px] font-bold uppercase">Visibility</label>
-              <select id="cr-vis" value={visibility} onChange={(e) => setVisibility(e.target.value as 'public' | 'invite_only')} className="h-10 w-full border-2 border-[#111111] bg-white px-2 text-[13px]">
+              <select id="cr-vis" value={visibility} onChange={(e) => setVisibility(e.target.value as 'public' | 'invite_only')} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-2 text-[13px]">
                 <option value="public">Public (accepting join requests)</option>
                 <option value="invite_only">Invite only</option>
               </select>
@@ -541,14 +541,14 @@ export function CrewView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="cr-skills" className="mb-1 block text-[11px] font-bold uppercase">Required skills (comma-separated)</label>
-              <input id="cr-skills" value={requiredSkills} onChange={(e) => setRequiredSkills(e.target.value)} placeholder="Backend, UI/UX, ML" className="h-10 w-full border-2 border-[#111111] px-3 text-[13px]" />
+              <input id="cr-skills" value={requiredSkills} onChange={(e) => setRequiredSkills(e.target.value)} placeholder="Backend, UI/UX, ML" className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
             </div>
             <div>
               <label htmlFor="cr-logo" className="mb-1 block text-[11px] font-bold uppercase">Crew logo URL (optional)</label>
-              <input id="cr-logo" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://..." className="h-10 w-full border-2 border-[#111111] px-3 text-[13px]" />
+              <input id="cr-logo" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://..." className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
             </div>
           </div>
-          {formError && <p className="text-[12px] font-bold text-[#D94135]">{formError}</p>}
+          {formError && <p className="text-[12px] font-bold text-[#FFD400]">{formError}</p>}
           <button type="submit" className="rail-btn-primary h-11 px-6 text-[13px] uppercase tracking-wider cursor-pointer">
             Launch Crew
           </button>
@@ -559,7 +559,7 @@ export function CrewView({
       {tab === 'requests' && (
         <div className="mt-6 space-y-3">
           {myRequests.length === 0 ? (
-            <div className="border-2 border-[#111111] bg-white p-10 text-center text-[13px] text-[#666666]">
+            <div className="border-2 border-[#2f2f2f] bg-[#141414] p-10 text-center text-[13px] text-[#a3a3a3]">
               No pending crew requests or invitations right now.
             </div>
           ) : (
@@ -571,24 +571,24 @@ export function CrewView({
                 : false;
 
               return (
-                <div key={req.id} className="flex flex-col gap-3 border-2 border-[#111111] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div key={req.id} className="flex flex-col gap-3 border-2 border-[#2f2f2f] bg-[#141414] p-4 sm:flex-row sm:items-center sm:justify-between text-white">
                   <div>
-                    <span className="bg-[#FFD600] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#111111]">
+                    <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0a0a0a]">
                       {req.kind} · {req.status}
                     </span>
-                    <p className="mt-1 font-display text-[15px] font-bold text-[#111111]">
+                    <p className="mt-1 font-display text-[15px] font-bold text-white">
                       {crew?.name || 'Crew'} — {sender?.name || 'Builder'}
                     </p>
-                    {req.message && <p className="text-[12px] text-[#555555]">{req.message}</p>}
+                    {req.message && <p className="text-[12px] text-[#a3a3a3]">{req.message}</p>}
                   </div>
                   {req.status === 'pending' && (
                     <div className="flex gap-2">
                       {isIncoming ? (
                         <>
-                          <button type="button" onClick={() => onRespondRequest(req.id, 'accepted')} className="inline-flex h-9 items-center gap-1 border-2 border-[#111111] bg-[#1c7c4a] px-3 text-[11px] font-bold uppercase text-white cursor-pointer">
+                          <button type="button" onClick={() => onRespondRequest(req.id, 'accepted')} className="inline-flex h-9 items-center gap-1 border-2 border-[#2f2f2f] bg-[#FFD400] text-[#0a0a0a] px-3 text-[11px] font-bold uppercase text-[#0a0a0a] cursor-pointer">
                             <Check className="h-3.5 w-3.5" aria-hidden="true" /> Accept
                           </button>
-                          <button type="button" onClick={() => onRespondRequest(req.id, 'declined')} className="inline-flex h-9 items-center gap-1 border-2 border-[#111111] bg-[#D94135] px-3 text-[11px] font-bold uppercase text-white cursor-pointer">
+                          <button type="button" onClick={() => onRespondRequest(req.id, 'declined')} className="inline-flex h-9 items-center gap-1 border-2 border-[#2f2f2f] bg-[#2a2a2a] px-3 text-[11px] font-bold uppercase text-white cursor-pointer">
                             <X className="h-3.5 w-3.5" aria-hidden="true" /> Decline
                           </button>
                         </>
@@ -609,12 +609,12 @@ export function CrewView({
       {/* Quick Invite Modal */}
       {inviteTarget && myCrews.length > 0 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm border-2 border-[#111111] bg-white p-5">
+          <div className="w-full max-w-sm border-2 border-[#2f2f2f] bg-[#141414] p-5 text-white">
             <h3 className="font-display text-[16px] font-bold uppercase">Invite to Crew</h3>
             <select
               value={selectedCrewForInvite}
               onChange={(e) => setSelectedCrewForInvite(e.target.value)}
-              className="mt-3 h-10 w-full border-2 border-[#111111] px-2 text-[13px]"
+              className="mt-3 h-10 w-full border-2 border-[#2f2f2f] px-2 text-[13px]"
             >
               {myCrews.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.memberIds.length}/{c.maxSize})</option>)}
             </select>

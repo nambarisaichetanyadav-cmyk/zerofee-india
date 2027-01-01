@@ -1,4 +1,4 @@
-import { ChevronDown, ShieldCheck, X } from 'lucide-react';
+import { ShieldCheck, X } from 'lucide-react';
 import type { OpportunityMode, SourcePlatform } from '../types';
 
 export interface FilterValues {
@@ -126,25 +126,19 @@ export function FilterSidebar({
         >
           Location
         </label>
-        <div className="relative">
-          <select
-            id="location-filter"
-            value={filters.locationFilter}
-            onChange={(e) => onChange({ ...filters, locationFilter: e.target.value })}
-            className="clean-select ui-transition h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] pl-3 pr-8 text-[13px] text-[var(--ink)] hover:border-[var(--border-strong)]"
-          >
-            <option value="">All India</option>
-            {availableLocations.map((loc) => (
-              <option key={loc} value={loc}>
-                {loc}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-tertiary)]"
-            aria-hidden="true"
-          />
-        </div>
+        <select
+          id="location-filter"
+          value={filters.locationFilter}
+          onChange={(e) => onChange({ ...filters, locationFilter: e.target.value })}
+          className="ui-transition h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--ink)] hover:border-[var(--border-strong)]"
+        >
+          <option value="">All India</option>
+          {availableLocations.map((loc) => (
+            <option key={loc} value={loc}>
+              {loc}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Preferences */}

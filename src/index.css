@@ -155,17 +155,6 @@ h1, h2, h3, h4 {
   contain: layout style;
 }
 
-/* Guarantee single custom chevron on selects (no native browser arrow) */
-select.clean-select {
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  appearance: none !important;
-  background-image: none !important;
-}
-select.clean-select::-ms-expand {
-  display: none;
-}
-
 /* Minimal purposeful transitions only */
 .ui-transition {
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease),

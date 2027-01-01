@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
-  ChevronDown,
   LayoutGrid,
   List,
   RefreshCw,
@@ -615,23 +614,17 @@ export default function App() {
                     <label htmlFor="sort-select" className="sr-only">
                       Sort opportunities
                     </label>
-                    <div className="relative">
-                      <select
-                        id="sort-select"
-                        value={sortBy}
-                        onChange={(e) => setSortBy(e.target.value as SortOption)}
-                        className="clean-select ui-transition h-8 rounded-lg bg-[var(--surface-muted)] pl-3 pr-7 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--border)] cursor-pointer"
-                      >
-                        <option value="closing_soon">Closing soon</option>
-                        <option value="popular">Most popular</option>
-                        <option value="reward">Highest reward</option>
-                        <option value="newest">Recently synced</option>
-                      </select>
-                      <ChevronDown
-                        className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-tertiary)]"
-                        aria-hidden="true"
-                      />
-                    </div>
+                    <select
+                      id="sort-select"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as SortOption)}
+                      className="ui-transition h-8 rounded-lg bg-[var(--surface-muted)] px-2.5 text-[12px] font-medium text-[var(--ink)] hover:bg-[var(--border)] cursor-pointer"
+                    >
+                      <option value="closing_soon">Closing soon</option>
+                      <option value="popular">Most popular</option>
+                      <option value="reward">Highest reward</option>
+                      <option value="newest">Recently synced</option>
+                    </select>
 
                     <div
                       className="inline-flex h-8 items-center rounded-lg bg-[var(--surface-muted)] p-0.5"

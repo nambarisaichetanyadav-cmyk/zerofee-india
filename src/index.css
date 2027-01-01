@@ -116,7 +116,119 @@ body {
   opacity: 0.9;
 }
 
-/* Dark matte horizontal railway ticket — zero repaint/scroll lag */
+/* Authentic Vintage Tri-Panel Horizontal Railway Ticket (Black, Yellow & White) */
+.vintage-ticket {
+  position: relative;
+  background-color: #161616;
+  border: 1px solid #303030;
+  color: #ffffff;
+  contain: layout style;
+  transition: border-color 140ms ease;
+}
+
+.vintage-ticket:hover {
+  border-color: #ffd400;
+}
+
+/* Signature left/right semicircular punch cutouts matching #0a0a0a canvas */
+.vintage-ticket::before,
+.vintage-ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 9999px;
+  background-color: #0a0a0a;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.vintage-ticket::before {
+  left: -12px;
+  box-shadow: inset -1px 0 0 #303030;
+}
+
+.vintage-ticket::after {
+  right: -12px;
+  box-shadow: inset 1px 0 0 #303030;
+}
+
+/* Perforated scalloped tooth strip along left & right outer edges */
+.vintage-teeth-l,
+.vintage-teeth-r {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  z-index: 2;
+  pointer-events: none;
+  background-size: 6px 12px;
+  background-repeat: repeat-y;
+}
+
+.vintage-teeth-l {
+  left: -1px;
+  background-image: radial-gradient(circle at 0 6px, #0a0a0a 3.5px, transparent 3.7px);
+}
+
+.vintage-teeth-r {
+  right: -1px;
+  background-image: radial-gradient(circle at 6px 6px, #0a0a0a 3.5px, transparent 3.7px);
+}
+
+/* V-shaped tear notches separating main ticket & vertical control stub */
+.vintage-stub-wrap {
+  position: relative;
+  border-top: 1.5px dashed #3d3d3d;
+}
+
+@media (min-width: 640px) {
+  .vintage-stub-wrap {
+    border-top: 0;
+    border-left: 1.5px dashed #3d3d3d;
+  }
+
+  .vintage-stub-wrap::before,
+  .vintage-stub-wrap::after {
+    content: "";
+    position: absolute;
+    left: -9px;
+    width: 16px;
+    height: 16px;
+    background-color: #0a0a0a;
+    transform: rotate(45deg);
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .vintage-stub-wrap::before {
+    top: -10px;
+    border-right: 1px solid #303030;
+    border-bottom: 1px solid #303030;
+  }
+
+  .vintage-stub-wrap::after {
+    bottom: -10px;
+    border-top: 1px solid #303030;
+    border-left: 1px solid #303030;
+  }
+}
+
+/* Vertical rotated control band text (horizontal on mobile, vertical on sm+) */
+.vintage-vertical-text {
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .vintage-vertical-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+}
+
+/* Legacy alias kept for featured hero & other views */
 .ticket-card {
   position: relative;
   background: var(--surface);

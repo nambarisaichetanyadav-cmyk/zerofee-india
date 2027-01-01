@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Bookmark, Globe, MapPin, Users } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import type { Destination } from '../../types/hackstation';
 
 interface TicketCardProps {
@@ -21,79 +21,107 @@ export const TicketCard = memo(function TicketCard({
   const [logoFailed, setLogoFailed] = useState(false);
   const showCover = Boolean(d.bannerUrl && !bannerFailed);
   const showLogoInCover = Boolean(!showCover && d.logoUrl && !logoFailed);
+  const pltNum = d.platform.replace('PLT ', '').padStart(2, '0');
+  const fullSerial = `Nº. ${d.serial}-0${pltNum}`;
 
   return (
     <article
-      className="ticket-card flex min-w-0 cursor-pointer flex-col overflow-hidden sm:flex-row sm:items-stretch"
+      className="vintage-ticket flex min-w-0 cursor-pointer flex-col overflow-hidden sm:flex-row sm:items-stretch"
       onClick={() => onOpenDetail(d)}
     >
-      {/* Left cover strip */}
-      <div className="relative h-[144px] w-full shrink-0 overflow-hidden bg-[#101010] sm:h-auto sm:w-[216px] md:w-[236px]">
-        {showCover ? (
-          <img
-            src={d.bannerUrl!}
-            alt={`${d.title} cover`}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-            onError={() => setBannerFailed(true)}
-          />
-        ) : showLogoInCover ? (
-          <div className="flex h-full w-full items-center justify-center bg-[#181818] p-4">
+      {/* Side perforated ticket teeth */}
+      <span className="vintage-teeth-l" aria-hidden="true" />
+      <span className="vintage-teeth-r" aria-hidden="true" />
+
+      {/* PANEL 1: Left Cover Artwork / Vintage Locomotive Fallback */}
+      <div className="relative h-[168px] w-full shrink-0 overflow-hidden bg-[#101010] p-3 sm:h-auto sm:w-[270px] md:w-[300px]">
+        <div className="relative h-full w-full overflow-hidden border border-[#2f2f2f] bg-[#141414]">
+          {showCover ? (
             <img
-              src={d.logoUrl!}
-              alt={d.organizer}
+              src={d.bannerUrl!}
+              alt={`${d.title} cover`}
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              className="h-20 w-20 rounded-xl border border-[#2f2f2f] bg-white object-contain p-2"
-              onError={() => setLogoFailed(true)}
+              className="h-full w-full object-cover"
+              onError={() => setBannerFailed(true)}
             />
-          </div>
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[#0f0f0f] px-4">
-            <div className="w-full rounded-md border-2 border-[#FFD400] bg-[#141414] px-3 py-2 text-center">
-              <p className="line-clamp-2 font-display text-[17px] font-extrabold uppercase leading-tight tracking-wide text-[#FFD400]">
-                {d.title}
-              </p>
+          ) : showLogoInCover ? (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#121212] p-4">
+              <img
+                src={d.logoUrl!}
+                alt={d.organizer}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="h-20 w-20 rounded-lg border border-[#2f2f2f] bg-white object-contain p-2"
+                onError={() => setLogoFailed(true)}
+              />
+              <span className="line-clamp-1 font-display text-[13px] font-bold uppercase tracking-widest text-[#FFD400]">
+                {d.source}
+              </span>
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-between bg-[#121212] px-4 py-3 text-center">
+              <div>
+                <p className="font-mono-num text-[9px] uppercase tracking-[0.26em] text-[#a3a3a3]">
+                  ── RAILWAY ──
+                </p>
+                <p className="mt-0.5 font-display text-[22px] font-extrabold uppercase tracking-[0.08em] text-[#FFD400] leading-none">
+                  HACKSTATION
+                </p>
+                <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-[#d4d4d4]">
+                  {d.kind}
+                </p>
+              </div>
+              {/* Vintage locomotive silhouette emblem */}
+              <svg viewBox="0 0 180 56" className="h-12 w-36 text-[#FFD400]" fill="currentColor" aria-hidden="true">
+                <rect x="20" y="16" width="38" height="24" rx="2" />
+                <rect x="26" y="21" width="12" height="9" fill="#121212" />
+                <rect x="42" y="21" width="10" height="9" fill="#121212" />
+                <rect x="58" y="20" width="76" height="20" />
+                <rect x="116" y="6" width="12" height="16" />
+                <polygon points="113,6 131,6 128,10 116,10" />
+                <rect x="86" y="13" width="16" height="8" rx="4" />
+                <polygon points="134,26 154,40 134,40" />
+                <circle cx="38" cy="45" r="8" fill="#121212" stroke="currentColor" strokeWidth="2.5" />
+                <circle cx="62" cy="45" r="8" fill="#121212" stroke="currentColor" strokeWidth="2.5" />
+                <circle cx="86" cy="45" r="8" fill="#121212" stroke="currentColor" strokeWidth="2.5" />
+                <circle cx="110" cy="46" r="6" fill="#121212" stroke="currentColor" strokeWidth="2" />
+                <circle cx="126" cy="46" r="6" fill="#121212" stroke="currentColor" strokeWidth="2" />
+                <line x1="12" y1="53" x2="168" y2="53" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </div>
+          )}
 
-        <span
-          className={`absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider ${
-            d.isUrgent
-              ? 'bg-[#FFD400] text-[#0a0a0a]'
-              : 'border border-[#333333] bg-[#0a0a0a]/90 text-white'
-          }`}
-        >
+          {/* Top-left subtle stamp badge */}
           <span
-            className={`h-1.5 w-1.5 rounded-full ${d.isUrgent ? 'bg-[#0a0a0a]' : 'bg-[#FFD400]'}`}
-            aria-hidden="true"
-          />
-          {registered ? 'Registered' : d.isUrgent ? 'Closing Soon' : 'Open'}
-        </span>
+            className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded px-2 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider ${
+              d.isUrgent
+                ? 'bg-[#FFD400] text-[#0a0a0a]'
+                : 'border border-[#333333] bg-[#0a0a0a]/90 text-white'
+            }`}
+          >
+            {registered ? 'Registered' : d.isUrgent ? 'Final Call' : 'Open'}
+          </span>
+        </div>
       </div>
 
-      {/* Middle ticket body */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between px-4 py-3.5 sm:px-5">
+      {/* PANEL 2: Middle Classic Vintage Ticket Ledger */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between border-t border-dashed border-[#3d3d3d] px-4 py-3.5 sm:border-t-0 sm:border-l-[1.5px] sm:px-5">
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5 font-mono-num text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8a8a8a]">
-              <span className="truncate text-[#FFD400]">{d.platform}</span>
-              <span className="text-[#404040]">·</span>
-              <span className="truncate">{d.kind} · {d.mode}</span>
-              <span className="hidden text-[#404040] md:inline">·</span>
-              <span className="hidden text-[#737373] md:inline">NO. {d.serial}</span>
-            </div>
+          {/* Destination header + bookmark */}
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="line-clamp-2 min-w-0 font-display text-[20px] font-extrabold uppercase leading-tight tracking-wide text-white">
+              {d.title}
+            </h3>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onToggleSave(d.id);
               }}
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border cursor-pointer ${
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded border cursor-pointer ${
                 saved
                   ? 'border-[#FFD400] bg-[#FFD400]/15 text-[#FFD400]'
                   : 'border-[#333333] bg-[#1a1a1a] text-[#d4d4d4] hover:border-[#FFD400] hover:text-[#FFD400]'
@@ -105,81 +133,77 @@ export const TicketCard = memo(function TicketCard({
             </button>
           </div>
 
-          <h3 className="mt-1.5 line-clamp-2 min-w-0 break-words font-ui text-[17px] font-bold leading-snug text-white">
-            {d.title}
-          </h3>
+          {/* Signature inverted Nº. serial strip */}
+          <div className="mt-1.5 inline-block bg-[#242424] px-2.5 py-0.5 font-mono-num text-[11px] font-semibold tracking-[0.12em] text-[#FFD400]">
+            {fullSerial}
+          </div>
 
-          <div className="mt-1.5 flex min-w-0 items-center gap-2">
-            {d.logoUrl && !logoFailed ? (
-              <img
-                src={d.logoUrl}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="h-4 w-4 shrink-0 rounded-full border border-[#333333] bg-white object-contain"
-                onError={() => setLogoFailed(true)}
-              />
-            ) : (
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#FFD400] text-[8px] font-bold uppercase text-[#0a0a0a]">
-                {d.source.slice(0, 2)}
-              </span>
-            )}
-            <span className="truncate text-[12px] font-medium text-[#a3a3a3]">{d.organizer}</span>
+          {/* Zone / Platform BIG stamp + Mode / Organizer */}
+          <div className="mt-2.5 flex items-end gap-5">
+            <div>
+              <p className="text-[9px] font-semibold uppercase tracking-wider text-[#8a8a8a]">
+                Platform
+              </p>
+              <p className="font-display text-[32px] font-extrabold leading-none text-white tabular-nums">
+                P{pltNum}
+              </p>
+            </div>
+            <div className="min-w-0 pb-0.5">
+              <p className="text-[9px] font-semibold uppercase tracking-wider text-[#8a8a8a]">
+                {d.mode} · {d.mode === 'online' ? 'Remote' : d.city || d.location}
+              </p>
+              <p className="truncate font-ui text-[14px] font-semibold text-[#FFD400]">
+                {d.organizer}
+              </p>
+            </div>
+          </div>
+
+          {/* Classic 2×2 Ruled Vintage Ledger Grid (Seat | Date / Wagon | Time) */}
+          <div className="mt-2.5 grid grid-cols-2 border border-[#3a3a3a] font-mono-num text-[11px]">
+            <div className="flex items-center justify-between gap-2 border-b border-r border-[#3a3a3a] px-2.5 py-1">
+              <span className="text-[9px] uppercase text-[#8a8a8a]">Team</span>
+              <span className="truncate font-semibold text-white">{d.teamSizeLabel.replace(' members', '')}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-b border-[#3a3a3a] px-2.5 py-1">
+              <span className="text-[9px] uppercase text-[#8a8a8a]">Closes</span>
+              <span className="truncate font-bold text-[#FFD400]">{d.closeDate}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2 border-r border-[#3a3a3a] px-2.5 py-1">
+              <span className="text-[9px] uppercase text-[#8a8a8a]">{d.kind === 'internship' ? 'Stipend' : 'Prize'}</span>
+              <span className="truncate font-semibold text-white">{d.prizeShort}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2 px-2.5 py-1">
+              <span className="text-[9px] uppercase text-[#8a8a8a]">Portal</span>
+              <span className="truncate font-semibold text-[#d4d4d4]">{d.source}</span>
+            </div>
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#a3a3a3]">
-            <span className="inline-flex min-w-0 items-center gap-1.5">
-              {d.mode === 'online' ? (
-                <Globe className="h-3.5 w-3.5 shrink-0 text-[#FFD400]" aria-hidden="true" />
-              ) : (
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FFD400]" aria-hidden="true" />
-              )}
-              <span className="truncate">{d.mode === 'online' ? 'Online' : `${d.city || d.location}`}</span>
+        {/* Bottom Fare line */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#a3a3a3]">
+              Entry Fare:
             </span>
-            <span className="inline-flex items-center gap-1.5 tabular-nums">
-              <Users className="h-3.5 w-3.5 shrink-0 text-[#FFD400]" aria-hidden="true" />
-              <span>{d.teamSizeLabel}</span>
+            <span className="font-mono-num text-[13px] font-bold text-[#FFD400]">
+              ₹0 FREE
             </span>
           </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {d.tags.slice(0, 2).map((tag) => (
-              <span
-                key={tag}
-                className="rounded border border-[#303030] bg-[#1c1c1c] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#e5e5e5]"
-              >
-                {tag.length > 16 ? `${tag.slice(0, 15)}…` : tag}
-              </span>
-            ))}
-            <span className="rounded border border-[#FFD400]/60 bg-[#FFD400]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#FFD400]">
-              FREE
-            </span>
-          </div>
+          <span className="text-[10px] font-bold italic uppercase tracking-wider text-[#d4d4d4]">
+            {d.kind} single ticket · {d.closeSub}
+          </span>
         </div>
       </div>
 
-      {/* Right vertical tear-off boarding stub */}
-      <div className="ticket-stub-edge flex shrink-0 items-center justify-between gap-4 bg-[#101010] px-4 py-3 sm:w-[152px] sm:flex-col sm:items-stretch sm:justify-between sm:px-4 sm:py-3.5">
-        <div className="flex items-start gap-5 sm:flex-col sm:gap-2">
-          <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#737373]">
-              {d.kind === 'internship' ? 'Stipend' : 'Prize Pool'}
-            </p>
-            <p className="mt-0.5 font-ui text-[15px] font-bold text-white tabular-nums">{d.prizeShort}</p>
-          </div>
-          <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#737373]">Closes</p>
-            <p className="mt-0.5 font-display text-[21px] font-extrabold leading-none text-[#FFD400] tabular-nums">
-              {d.closeDate}
-            </p>
-            <p className="mt-0.5 text-[10px] font-semibold text-[#a3a3a3]">{d.closeSub}</p>
-          </div>
-        </div>
-        <div className="w-20 shrink-0 sm:w-full">
-          <div className="ticket-barcode-tall" aria-hidden="true" />
+      {/* PANEL 3: Right Narrow Vertical Control Stub (Yellow Accent Band like reference!) */}
+      <div className="vintage-stub-wrap flex shrink-0 items-center justify-center bg-[#161616] px-4 py-2.5 sm:w-[96px] sm:flex-col sm:px-3 sm:py-3">
+        <div className="flex w-full items-center justify-between gap-2 bg-[#FFD400] px-3 py-1.5 text-[#0a0a0a] sm:h-full sm:flex-col sm:justify-center sm:gap-2 sm:px-1.5 sm:py-3">
+          <span className="vintage-vertical-text font-display text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#0a0a0a] sm:text-[13px]">
+            FREE · BOARD · PASS
+          </span>
+          <span className="vintage-vertical-text border border-[#0a0a0a] px-1.5 py-0.5 font-mono-num text-[9px] font-bold tracking-wider text-[#0a0a0a] sm:px-0.5 sm:py-1.5">
+            {d.serial}
+          </span>
         </div>
       </div>
     </article>

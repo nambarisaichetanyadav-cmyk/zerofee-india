@@ -154,7 +154,7 @@ export function StationHome({
                   <button
                     type="button"
                     onClick={() => onNavigate('hackathons')}
-                    className="rail-btn-dark px-5 font-display text-[12px] uppercase tracking-wider cursor-pointer whitespace-nowrap"
+                    className="rail-btn-dark shrink-0 px-6 font-display text-[12px] uppercase tracking-wider cursor-pointer"
                   >
                     Search
                   </button>
@@ -236,18 +236,18 @@ export function StationHome({
                 <button
                   type="button"
                   onClick={() => onNavigate('hackathons')}
-                  className="rail-btn-primary inline-flex h-12 items-center gap-2 px-6 text-[13px] uppercase tracking-wider cursor-pointer"
+                  className="rail-btn-primary h-12 shrink-0 gap-2 px-6 text-[13px] uppercase tracking-wider cursor-pointer"
                 >
-                  <Compass className="h-4 w-4" aria-hidden="true" />
+                  <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Explore Hackathons</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('crew')}
-                  className="rail-btn-ghost inline-flex h-12 items-center gap-2 px-6 text-[13px] uppercase tracking-wider cursor-pointer"
+                  className="rail-btn-ghost h-12 shrink-0 gap-2 px-6 text-[13px] uppercase tracking-wider cursor-pointer"
                 >
-                  <Users className="h-4 w-4" aria-hidden="true" />
+                  <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Find Your Crew</span>
                 </button>
               </div>

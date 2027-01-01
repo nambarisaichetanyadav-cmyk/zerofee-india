@@ -19,7 +19,7 @@ export function TicketCard({
   const isUrgent = /TODAY|TMRW|IN [12]D/i.test(d.deadlineLabel);
 
   return (
-    <article className="flex h-full flex-col border-2 border-[#111111] bg-white">
+    <article className="flex h-full min-w-0 flex-col border-2 border-[#111111] bg-white">
       {/* Top railway ticket header strip */}
       <div className="flex items-center justify-between gap-2 border-b-2 border-[#111111] bg-[#111111] px-3.5 py-2 text-white">
         <div className="flex items-center gap-2">
@@ -55,38 +55,38 @@ export function TicketCard({
         </div>
       </div>
 
-      {/* Optional subtle banner bar (clean crop) */}
-      {d.bannerUrl && (
-        <div className="h-24 w-full overflow-hidden border-b-2 border-[#111111] bg-[#eae3d3]">
-          <img
-            src={d.bannerUrl}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
-            onError={(e) => {
-              (e.currentTarget.parentElement as HTMLElement).style.display = 'none';
-            }}
-          />
-        </div>
-      )}
-
       {/* Main ticket body */}
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex min-w-0 flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#666666]">
-          <span>{d.kind}</span>
-          <span>{d.source}</span>
+          <span className="truncate">{d.kind}</span>
+          <span className="shrink-0">{d.source}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onOpenDetail(d)}
-          className="mt-1.5 line-clamp-2 text-left font-display text-[17px] font-bold leading-tight text-[#111111] hover:underline cursor-pointer"
-        >
-          {d.title}
-        </button>
-        <p className="mt-1 truncate text-[12px] text-[#666666]" title={d.organizer}>
-          {d.organizer}
-        </p>
+        <div className="mt-2.5 flex min-w-0 items-start gap-3">
+          {d.bannerUrl && (
+            <img
+              src={d.bannerUrl}
+              alt=""
+              loading="lazy"
+              className="h-12 w-12 shrink-0 border-2 border-[#111111] bg-[#F5F0E5] object-contain p-0.5"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => onOpenDetail(d)}
+              className="block w-full min-w-0 overflow-hidden break-words line-clamp-2 text-left font-display text-[16px] font-bold leading-snug text-[#111111] hover:underline cursor-pointer"
+            >
+              {d.title}
+            </button>
+            <p className="mt-1 truncate text-[12px] text-[#666666]" title={d.organizer}>
+              {d.organizer}
+            </p>
+          </div>
+        </div>
 
         {/* Horizontal Route Line */}
         <div className="my-4">

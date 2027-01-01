@@ -159,7 +159,12 @@ h1, h2, h3, h4, .font-display {
   background-color: #1c1c1c;
 }
 
+@layer components {
 .rail-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   background-color: var(--yellow);
   color: var(--ink);
   border: 2px solid var(--ink);
@@ -177,6 +182,10 @@ h1, h2, h3, h4, .font-display {
 }
 
 .rail-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   background-color: var(--ink);
   color: var(--yellow);
   border: 2px solid var(--ink);
@@ -190,6 +199,10 @@ h1, h2, h3, h4, .font-display {
 }
 
 .rail-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   background-color: var(--white);
   color: var(--ink);
   border: 2px solid var(--ink);
@@ -200,6 +213,7 @@ h1, h2, h3, h4, .font-display {
 
 .rail-btn-ghost:hover {
   background-color: var(--cream-dark);
+}
 }
 
 :focus-visible {

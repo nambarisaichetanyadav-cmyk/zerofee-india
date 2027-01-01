@@ -72,6 +72,7 @@ export function App() {
   const [store, setStore] = useState<HackStationState>(() => loadLocalState());
   const [rawOpps, setRawOpps] = useState<Opportunity[]>([]);
   const [syncMeta, setSyncMeta] = useState<SyncMeta | null>(null);
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
   const [loadingOpps, setLoadingOpps] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [syncedAt, setSyncedAt] = useState<string | null>(null);
@@ -152,6 +153,30 @@ export function App() {
     fetchOpportunities();
   }, [fetchOpportunities]);
 
+  // Auto-prune expired or non-free listings every 5 minutes while open (and immediately on mount)
+  useEffect(() => {
+    const pruneStore = () => {
+      const nowMs = Date.now();
+      setNowTick(nowMs);
+      setStore((prev) => {
+        const cleanedSubs = prev.submissions.filter((s) => {
+          const isFree = /^\s*(free|0|₹\s*0|rs\.?\s*0)\b/i.test((s.entryFee || 'free').trim());
+          if (!isFree) return false;
+          if (!s.deadline) return true;
+          const dMs = /^\d{4}-\d{2}-\d{2}$/.test(s.deadline.trim())
+            ? new Date(`${s.deadline.trim()}T23:59:59+05:30`).getTime()
+            : new Date(s.deadline).getTime();
+          return Number.isNaN(dMs) || dMs >= nowMs;
+        });
+        if (cleanedSubs.length === prev.submissions.length) return prev;
+        return { ...prev, submissions: cleanedSubs };
+      });
+    };
+    pruneStore();
+    const timer = window.setInterval(pruneStore, 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   // Optional live Supabase auth listener when env vars are configured
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -209,13 +234,23 @@ export function App() {
     [store.profiles, store.currentUserId]
   );
 
+  // Strict ZeroFee policy: ONLY verified ₹0 free & still-open (deadline not passed) listings enter the app
   const destinations = useMemo<Destination[]>(() => {
     const live = rawOpps.map((o, idx) => adaptOpportunityToDestination(o, idx));
     const submitted = store.submissions.map((s, idx) =>
       adaptSubmissionToDestination(s, idx)
     );
-    return [...submitted, ...live];
-  }, [rawOpps, store.submissions]);
+    return [...submitted, ...live].filter((d) => {
+      if (!d.isFree || !d.isOpen) return false;
+      if (d.deadlineIso) {
+        const endMs = /^\d{4}-\d{2}-\d{2}$/.test(d.deadlineIso.trim())
+          ? new Date(`${d.deadlineIso.trim()}T23:59:59+05:30`).getTime()
+          : new Date(d.deadlineIso).getTime();
+        if (!Number.isNaN(endMs) && endMs < nowTick) return false;
+      }
+      return true;
+    });
+  }, [rawOpps, store.submissions, nowTick]);
 
   const hackathons = useMemo(
     () => destinations.filter((d) => d.isHackathon),
@@ -654,9 +689,24 @@ export function App() {
   function handleSubmitEvent(
     sub: Omit<EventSubmission, 'id' | 'submittedBy' | 'status' | 'createdAt'>
   ) {
+    const isFree = /^\s*(free|0|₹\s*0|rs\.?\s*0)\b/i.test((sub.entryFee || 'free').trim());
+    if (!isFree) {
+      toast('Only ₹0 free events are allowed on HackStation.', 'error');
+      return;
+    }
+    if (sub.deadline) {
+      const dMs = /^\d{4}-\d{2}-\d{2}$/.test(sub.deadline.trim())
+        ? new Date(`${sub.deadline.trim()}T23:59:59+05:30`).getTime()
+        : new Date(sub.deadline).getTime();
+      if (!Number.isNaN(dMs) && dMs < Date.now()) {
+        toast('Cannot submit an event whose deadline has already passed.', 'error');
+        return;
+      }
+    }
     const submittedBy = currentUser?.id || 'guest';
     const created: EventSubmission = {
       ...sub,
+      entryFee: 'Free (₹0)',
       id: newId('sub'),
       submittedBy,
       status: 'pending',

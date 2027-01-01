@@ -111,7 +111,7 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
   const [eventEnd, setEventEnd] = useState('');
   const [deadline, setDeadline] = useState('');
   const [prizePool, setPrizePool] = useState('');
-  const [entryFee, setEntryFee] = useState('Free');
+  const [freeConfirmed, setFreeConfirmed] = useState(false);
   const [eligibility, setEligibility] = useState('Open to Students');
   const [teamSize, setTeamSize] = useState('1–4 members');
   const [technologies, setTechnologies] = useState('');
@@ -130,6 +130,17 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
       setError('Registration URL must start with https://');
       return;
     }
+    if (!freeConfirmed) {
+      setError('You must confirm this event has a ₹0 (completely free) entry fee.');
+      return;
+    }
+    if (deadline) {
+      const endMs = new Date(`${deadline}T23:59:59+05:30`).getTime();
+      if (!Number.isNaN(endMs) && endMs < Date.now()) {
+        setError('Deadline has already passed. Expired events are automatically removed.');
+        return;
+      }
+    }
     setError(null);
     onSubmitEvent({
       title: title.trim(),
@@ -144,7 +155,7 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
       eventEnd,
       deadline,
       prizePool: prizePool.trim(),
-      entryFee: entryFee.trim() || 'Free',
+      entryFee: 'Free (₹0)',
       eligibility: eligibility.trim() || 'Open to Students',
       teamSize: teamSize.trim() || '1–4 members',
       technologies: technologies.split(',').map((s) => s.trim()).filter(Boolean),
@@ -153,6 +164,7 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
     setTitle('');
     setDescription('');
     setRegistrationUrl('');
+    setFreeConfirmed(false);
     onClose();
   }
 
@@ -224,8 +236,8 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
               <input value={prizePool} onChange={(e) => setPrizePool(e.target.value)} placeholder="₹1,00,000" className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-bold uppercase">Entry Fee</label>
-              <input value={entryFee} onChange={(e) => setEntryFee(e.target.value)} className="h-9 w-full border-2 border-[#111111] bg-white px-2.5" />
+              <label className="mb-1 block text-[11px] font-bold uppercase">Entry Fee (Locked)</label>
+              <input value="₹0 · Free Entry Only" readOnly className="h-9 w-full border-2 border-[#111111] bg-[#eae3d3] px-2.5 font-semibold text-[#1c7c4a]" />
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-bold uppercase">Team Size</label>
@@ -252,6 +264,17 @@ export function SubmitEventModal({ open, onClose, onSubmitEvent }: SubmitEventMo
             <label className="mb-1 block text-[11px] font-bold uppercase">Rules (one per line)</label>
             <textarea rows={2} value={rules} onChange={(e) => setRules(e.target.value)} className="w-full border-2 border-[#111111] bg-white p-2.5" />
           </div>
+          <label className="flex cursor-pointer items-start gap-2 border-2 border-[#111111] bg-white p-2.5 text-[12px] font-semibold">
+            <input
+              type="checkbox"
+              checked={freeConfirmed}
+              onChange={(e) => setFreeConfirmed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[#111111]"
+            />
+            <span>
+              I confirm this opportunity has a <strong>₹0 entry fee</strong> (completely free to apply/participate) and will be auto-deleted once its deadline passes.
+            </span>
+          </label>
           {error && <p className="text-[12px] font-bold text-[#D94135]">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={onClose} className="rail-btn-ghost px-4 py-2 text-[12px] uppercase cursor-pointer">Cancel</button>

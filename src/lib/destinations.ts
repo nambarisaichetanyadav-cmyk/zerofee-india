@@ -131,10 +131,19 @@ export function adaptOpportunityToDestination(opp: Opportunity, index: number): 
 }
 
 export function adaptSubmissionToDestination(sub: EventSubmission, index: number): Destination {
+  const isFree = /^\s*(free|0|₹\s*0|rs\.?\s*0)\b/i.test((sub.entryFee || 'free').trim());
+  const deadlineMs = sub.deadline ? new Date(sub.deadline).getTime() : NaN;
+  // Treat date-only YYYY-MM-DD deadline as end-of-day IST
+  const endMs =
+    sub.deadline && /^\d{4}-\d{2}-\d{2}$/.test(sub.deadline.trim())
+      ? new Date(`${sub.deadline.trim()}T23:59:59+05:30`).getTime()
+      : deadlineMs;
+  const isOpen = Number.isNaN(endMs) ? true : endMs >= Date.now();
+
   return {
     id: `sub-${sub.id}`,
     code: `ST-${String(index + 1).padStart(2, '0')}`,
-    platform: 'PLT 09',
+    platform: 'PLT 12',
     title: sub.title,
     organizer: sub.organizer,
     kind: sub.kind,
@@ -145,14 +154,14 @@ export function adaptSubmissionToDestination(sub: EventSubmission, index: number
     source: 'Community Submission',
     url: sub.registrationUrl,
     bannerUrl: sub.bannerUrl || null,
-    isFree: /free|0/i.test(sub.entryFee || 'free'),
-    feeLabel: /free|0/i.test(sub.entryFee || 'free') ? 'FREE · ₹0' : sub.entryFee,
+    isFree,
+    feeLabel: isFree ? 'FREE · ₹0' : sub.entryFee,
     prizeLabel: sub.prizePool || null,
     prizeNumeric: Number((sub.prizePool || '').replace(/[^\d]/g, '')) || 0,
     startsAtIso: sub.eventStart || null,
     deadlineIso: sub.deadline || null,
     deadlineLabel: formatDepartureTime(sub.deadline || null, sub.deadline || 'Open'),
-    isOpen: true,
+    isOpen,
     eligibility: [sub.eligibility || 'Open to Students'],
     teamSizeLabel: sub.teamSize || '1–4 members',
     isIndividualAllowed: true,

@@ -28,7 +28,7 @@ export function EventsView({ destinations, savedIds, registeredIds, onToggleSave
   const [kind, setKind] = useState<'all' | DestinationKind>('all');
   const [mode, setMode] = useState<'all' | 'online' | 'offline' | 'hybrid'>('all');
   const [query, setQuery] = useState('');
-  const [visible, setVisible] = useState(24);
+  const [visible, setVisible] = useState(16);
 
   const events = useMemo(() => destinations.filter((d) => !d.isHackathon), [destinations]);
   const countsByKind = useMemo(() => {
@@ -95,14 +95,14 @@ export function EventsView({ destinations, savedIds, registeredIds, onToggleSave
         </div>
       ) : (
         <>
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 flex flex-col gap-3.5">
             {filtered.slice(0, visible).map((d) => (
               <TicketCard key={d.id} destination={d} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
             ))}
           </div>
           {visible < filtered.length && (
             <div className="mt-8 flex justify-center">
-              <button type="button" onClick={() => setVisible((v) => v + 24)} className="rail-btn-ghost h-10 px-6 text-[13px] uppercase tracking-wider cursor-pointer">
+              <button type="button" onClick={() => setVisible((v) => v + 16)} className="rail-btn-ghost h-10 px-6 text-[13px] uppercase tracking-wider cursor-pointer">
                 Load more ({filtered.length - visible} remaining)
               </button>
             </div>

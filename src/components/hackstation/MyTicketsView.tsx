@@ -105,7 +105,7 @@ export function MyTicketsView({
             No booked tickets yet. Open any hackathon and click <strong>Mark Registered</strong> after applying.
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 flex flex-col gap-3.5">
             {registeredDests.map((d) => (
               <TicketCard key={d.id} destination={d} saved={savedIds.has(d.id)} registered onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
             ))}
@@ -126,7 +126,7 @@ export function MyTicketsView({
             </button>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 flex flex-col gap-3.5">
             {savedDests.map((d) => (
               <TicketCard key={d.id} destination={d} saved registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
             ))}

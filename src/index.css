@@ -116,19 +116,17 @@ body {
   opacity: 0.9;
 }
 
-/* Dark matte railway ticket card — GPU-friendly, zero scroll lag */
+/* Dark matte horizontal railway ticket — zero repaint/scroll lag */
 .ticket-card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  content-visibility: auto;
-  contain-intrinsic-size: 0 365px;
-  transition: transform 140ms ease, border-color 140ms ease;
+  contain: layout style;
+  transition: border-color 120ms ease;
 }
 
 .ticket-card:hover {
-  transform: translateY(-2px);
   border-color: var(--yellow);
 }
 
@@ -182,35 +180,71 @@ body {
   bottom: -8px;
 }
 
-/* Crisp tall railway ticket barcode — white on dark stub */
+/* Responsive tear-off stub edge: horizontal on mobile, vertical on sm+ */
+.ticket-stub-edge {
+  position: relative;
+  border-top: 1.5px dashed #333333;
+}
+
+.ticket-stub-edge::before,
+.ticket-stub-edge::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: var(--ink);
+  top: -8px;
+}
+
+.ticket-stub-edge::before {
+  left: -8px;
+}
+
+.ticket-stub-edge::after {
+  right: -8px;
+}
+
+@media (min-width: 640px) {
+  .ticket-stub-edge {
+    border-top: 0;
+    border-left: 1.5px dashed #333333;
+  }
+
+  .ticket-stub-edge::before {
+    top: -8px;
+    left: -8px;
+    right: auto;
+  }
+
+  .ticket-stub-edge::after {
+    top: auto;
+    bottom: -8px;
+    left: -8px;
+    right: auto;
+  }
+}
+
+/* Crisp tall railway ticket barcode — lightweight flat bars */
 .ticket-barcode-tall {
-  width: 48px;
-  height: 44px;
-  flex-shrink: 0;
+  width: 100%;
+  height: 22px;
   background: repeating-linear-gradient(
     90deg,
     #ffffff 0px,
     #ffffff 2px,
     transparent 2px,
-    transparent 3.5px,
-    #ffffff 3.5px,
-    #ffffff 4.5px,
-    transparent 4.5px,
-    transparent 6.5px,
-    #ffd400 6.5px,
-    #ffd400 9px,
+    transparent 4px,
+    #ffd400 4px,
+    #ffd400 6px,
+    transparent 6px,
     transparent 9px,
-    transparent 10.5px,
-    #ffffff 10.5px,
-    #ffffff 11.5px,
-    transparent 11.5px,
-    transparent 14px,
-    #ffffff 14px,
-    #ffffff 15.5px,
-    transparent 15.5px,
-    transparent 17.5px
+    #ffffff 9px,
+    #ffffff 10px,
+    transparent 10px,
+    transparent 13px
   );
-  opacity: 0.9;
+  opacity: 0.88;
 }
 
 .barcode-strip {

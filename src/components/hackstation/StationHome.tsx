@@ -556,7 +556,7 @@ export function StationHome({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col gap-3.5">
           {discoverItems.map((d) => (
             <TicketCard key={d.id} destination={d} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
           ))}
@@ -637,7 +637,7 @@ export function StationHome({
             View all {events.length} →
           </button>
         </div>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col gap-3.5">
           {events.slice(0, 3).map((d) => (
             <TicketCard key={d.id} destination={d} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
           ))}

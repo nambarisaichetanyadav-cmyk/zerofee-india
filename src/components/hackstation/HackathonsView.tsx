@@ -47,7 +47,7 @@ export function HackathonsView({
   const [moreOpen, setMoreOpen] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>('recommended');
   const [showFilters, setShowFilters] = useState(false);
-  const [visible, setVisible] = useState(24);
+  const [visible, setVisible] = useState(16);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setQuery(initialTag); }, [initialTag]);
@@ -242,7 +242,7 @@ export function HackathonsView({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="flex flex-col gap-3.5">
                 {filtered.slice(0, visible).map((d) => (
                   <TicketCard key={d.id} destination={d} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
                 ))}
@@ -253,7 +253,7 @@ export function HackathonsView({
                   <div className="h-1.5 w-48 overflow-hidden rounded-full bg-[#262626]">
                     <div className="h-full rounded-full bg-[#FFD400]" style={{ width: `${progressPct}%` }} />
                   </div>
-                  <button type="button" onClick={() => setVisible((v) => v + 24)} className="rail-btn-ghost h-10 px-6 text-[13px] font-bold uppercase tracking-wider cursor-pointer">Show 24 More</button>
+                  <button type="button" onClick={() => setVisible((v) => v + 16)} className="rail-btn-ghost h-10 px-6 text-[13px] font-bold uppercase tracking-wider cursor-pointer">Show 16 More</button>
                 </div>
               )}
             </>

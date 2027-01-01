@@ -8,6 +8,11 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-01 — Installed `Motionsites-AI/claude-skill` as global plugin `motionsites` (`motionsites-web-builder`, `cinematic-scroll-websites`, `3d-website-builder`, `walk-in`) and applied zero-lag MotionSites craft upgrades to HackStation (strict Black `#0A0A0A` / Yellow `#FFD400` / White `#FFFFFF` preserved):
+  - Themed yellow-on-black `::selection` highlight and static SVG ticket-stock film-grain layer (`.hs-grain`, ~3.2% opacity, zero repaint cost).
+  - Machined 115° diagonal sweep shine on hover for `.rail-btn-primary`, `.rail-btn-dark`, and Navbar `Submit Event` (`.hs-btn-shine`) + directional arrow nudge (`.hs-arrow-nudge`).
+  - Left-to-right yellow rail underline grow (`.hs-link-underline`) on desktop nav items and section action links.
+  - Fail-safe one-shot `IntersectionObserver` scroll reveals (`useScrollReveal` — visible by default in reduced-motion or fallback) on Platform 1–3, Popular Tracks, Live Departures, and Recommended Teammates sections.
 - 2027-01-01 — Added adorable night-express mascot **Choo** (`ChooMascot.tsx`), twinkling starry sky + crescent moon on the Grand Central terminal banner, gentle steam puffs & waving animation, bookmark `hs-stamp-pop` punch animation, friendly Choo empty states (`StationHome`, `HackathonsView`, `MyTicketsView`), and cozy footer sign-off (strictly Black `#0A0A0A`, Yellow `#FFD400`, and White `#FFFFFF`, zero lag).
 - 2027-01-01 — Applied **OpenMontage** `visual-style` + `motion-graphics` upgrades (zero lag, exact Black/Yellow/White railway identity preserved):
   - Created `visual-style.md` portable art-direction spec.

@@ -72,7 +72,7 @@ export function Navbar({
                 className={`font-display rounded-md px-3 py-1.5 text-[15px] font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#FFD400] text-[#0a0a0a]'
-                    : 'text-[#d4d4d4] hover:bg-[#1c1c1c] hover:text-white'
+                    : 'hs-link-underline text-[#d4d4d4] hover:text-white'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
@@ -109,7 +109,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenSubmit}
-            className="hidden h-9 items-center gap-1.5 rounded-lg border-2 border-[#181818] bg-[#FFD400] px-3.5 font-display text-[14px] font-extrabold uppercase tracking-wider text-[#181818] shadow-[2px_2px_0_#000000] transition-transform hover:-translate-y-0.5 hover:bg-[#f2c900] sm:inline-flex cursor-pointer whitespace-nowrap"
+            className="hs-btn-shine hidden h-9 items-center gap-1.5 rounded-lg border-2 border-[#181818] bg-[#FFD400] px-3.5 font-display text-[14px] font-extrabold uppercase tracking-wider text-[#181818] shadow-[2px_2px_0_#000000] transition-transform hover:-translate-y-0.5 hover:bg-[#f2c900] sm:inline-flex cursor-pointer whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
             <span>Submit Event</span>

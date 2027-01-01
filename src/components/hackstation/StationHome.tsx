@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -39,6 +39,49 @@ function useCountUp(target: number, duration = 650): number {
     return () => cancelAnimationFrame(raf);
   }, [target, duration]);
   return val;
+}
+
+function useScrollReveal() {
+  const ref = useRef<HTMLElement | null>(null);
+  const [state, setState] = useState<'idle' | 'pending' | 'in'>('idle');
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof window === 'undefined') return;
+    if (
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      setState('in');
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96) {
+      setState('in');
+      return;
+    }
+    setState('pending');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setState('in');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+    io.observe(el);
+    // Fail-safe so content never stays hidden on unusual scroll containers
+    const fallback = window.setTimeout(() => setState('in'), 1400);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(fallback);
+    };
+  }, []);
+
+  const className =
+    state === 'pending' ? 'hs-scroll-pending' : state === 'in' ? 'hs-scroll-in' : '';
+  return { ref, className };
 }
 
 interface StationHomeProps {
@@ -177,6 +220,13 @@ export function StationHome({
   const cInt = useCountUp(internshipsCount);
   const cQuiz = useCountUp(quizzesAndContestsCount);
   const cClose = useCountUp(closingWeekCount);
+
+  const rvP1 = useScrollReveal();
+  const rvP2 = useScrollReveal();
+  const rvTracks = useScrollReveal();
+  const rvBoard = useScrollReveal();
+  const rvP3 = useScrollReveal();
+  const rvCrew = useScrollReveal();
 
   const discoverItems = useMemo(() => {
     if (discoverTab === 'closing') {
@@ -404,7 +454,7 @@ export function StationHome({
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button type="button" onClick={() => onNavigate('hackathons')} className="rail-btn-primary h-11 gap-2 px-5 text-[13px] uppercase tracking-wider cursor-pointer">
                   <span>Explore Hackathons</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="hs-arrow-nudge h-4 w-4" aria-hidden="true" />
                 </button>
                 <button type="button" onClick={() => onNavigate('crew')} className="rail-btn-ghost h-11 gap-2 px-5 text-[13px] uppercase tracking-wider cursor-pointer">
                   <Users className="h-4 w-4" aria-hidden="true" />
@@ -452,7 +502,7 @@ export function StationHome({
 
       {/* PLATFORM 1 — FEATURED OPPORTUNITIES */}
       {heroFeatured && (
-        <section className="station-container mt-12">
+        <section ref={rvP1.ref} className={`station-container mt-12 ${rvP1.className}`}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="flex items-center gap-2.5">
@@ -467,7 +517,7 @@ export function StationHome({
               </h2>
               <p className="mt-1 text-[13px] text-[#a3a3a3]">Biggest prize pools and most popular free hackathons still open for registration.</p>
             </div>
-            <button type="button" onClick={() => onNavigate('hackathons')} className="font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] hover:underline cursor-pointer">
+            <button type="button" onClick={() => onNavigate('hackathons')} className="hs-link-underline font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] cursor-pointer">
               See all by prize →
             </button>
           </div>
@@ -602,7 +652,7 @@ export function StationHome({
       )}
 
       {/* PLATFORM 2 — DISCOVER HACKATHONS */}
-      <section className="station-container mt-14">
+      <section ref={rvP2.ref} className={`station-container mt-14 ${rvP2.className}`}>
         <div className="mb-5">
           <div className="flex items-center gap-2.5">
             <span className="platform-badge">2</span>
@@ -647,7 +697,7 @@ export function StationHome({
               );
             })}
           </div>
-          <button type="button" onClick={() => onNavigate('hackathons')} className="font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] hover:underline cursor-pointer">
+          <button type="button" onClick={() => onNavigate('hackathons')} className="hs-link-underline font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] cursor-pointer">
             View all {hackathons.length} →
           </button>
         </div>
@@ -660,7 +710,7 @@ export function StationHome({
       </section>
 
       {/* POPULAR TRACKS */}
-      <section className="station-container mt-14">
+      <section ref={rvTracks.ref} className={`station-container mt-14 ${rvTracks.className}`}>
         <div className="mb-4 flex items-end justify-between border-b border-[#262626] pb-2">
           <h2 className="font-display text-[26px] font-extrabold uppercase tracking-tight text-white">Popular Routes &amp; Tracks</h2>
           <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[#737373]">Filter by theme</span>
@@ -681,7 +731,7 @@ export function StationHome({
       </section>
 
       {/* LIVE DEPARTURES BOARD + DAILY AI SYNC BAR */}
-      <section className="station-container mt-14">
+      <section ref={rvBoard.ref} className={`station-container mt-14 ${rvBoard.className}`}>
         <DepartureBoard
           destinations={liveDepartures}
           subtitle={`AUTO-SYNCED DAILY FROM ${activeSources.length} TRUSTED SOURCES${syncMeta ? ` · ${syncMeta.totalPaidFilteredOut} PAID BLOCKED` : ''}`}
@@ -715,7 +765,7 @@ export function StationHome({
       </section>
 
       {/* PLATFORM 3 — INTERNSHIPS, QUIZZES & CONTESTS */}
-      <section className="station-container mt-14">
+      <section ref={rvP3.ref} className={`station-container mt-14 ${rvP3.className}`}>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="flex items-center gap-2.5">
@@ -729,7 +779,7 @@ export function StationHome({
               Internships, Quizzes &amp; Contests
             </h2>
           </div>
-          <button type="button" onClick={() => onNavigate('events')} className="font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] hover:underline cursor-pointer">
+          <button type="button" onClick={() => onNavigate('events')} className="hs-link-underline font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] cursor-pointer">
             View all {events.length} →
           </button>
         </div>
@@ -741,10 +791,10 @@ export function StationHome({
       </section>
 
       {/* RECOMMENDED TEAMMATES */}
-      <section className="station-container mt-14">
+      <section ref={rvCrew.ref} className={`station-container mt-14 ${rvCrew.className}`}>
         <div className="mb-4 flex items-end justify-between border-b border-[#262626] pb-2">
           <h2 className="font-display text-[26px] font-extrabold uppercase tracking-tight text-white">Recommended Teammates</h2>
-          <button type="button" onClick={() => onNavigate('crew')} className="font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] hover:underline cursor-pointer">
+          <button type="button" onClick={() => onNavigate('crew')} className="hs-link-underline font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400] cursor-pointer">
             Team Finder →
           </button>
         </div>

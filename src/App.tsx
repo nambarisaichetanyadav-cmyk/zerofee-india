@@ -767,6 +767,7 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0a0a0a] text-white">
+      <div className="hs-grain" aria-hidden="true" />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

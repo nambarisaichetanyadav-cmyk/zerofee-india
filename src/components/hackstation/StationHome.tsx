@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,6 +14,31 @@ import type { SyncMeta } from '../../types';
 import type { Destination, MatchResult, StationView, TravelPass } from '../../types/hackstation';
 import { DepartureBoard } from './DepartureBoard';
 import { TicketCard } from './TicketCard';
+
+function useCountUp(target: number, duration = 650): number {
+  const [val, setVal] = useState(target);
+  useEffect(() => {
+    if (
+      target <= 0 ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      setVal(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - (1 - p) ** 3;
+      setVal(Math.round(target * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return val;
+}
 
 interface StationHomeProps {
   destinations: Destination[];
@@ -110,6 +135,8 @@ export function StationHome({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [discoverTab, setDiscoverTab] = useState<DiscoverTab>('trending');
+  const [spotIdx, setSpotIdx] = useState(0);
+  const [spotPaused, setSpotPaused] = useState(false);
 
   const hackathons = useMemo(() => destinations.filter((d) => d.isHackathon && d.isOpen), [destinations]);
   const events = useMemo(() => destinations.filter((d) => !d.isHackathon && d.isOpen), [destinations]);
@@ -133,8 +160,22 @@ export function StationHome({
     () => [...hackathons].sort((a, b) => b.prizeNumeric - a.prizeNumeric || b.participantsCount - a.participantsCount).slice(0, 4),
     [hackathons]
   );
-  const heroFeatured = featuredList[0] || null;
-  const sideFeatured = featuredList.slice(1, 4);
+  useEffect(() => {
+    if (featuredList.length < 2 || spotPaused) return;
+    const id = window.setInterval(() => {
+      setSpotIdx((i) => (i + 1) % featuredList.length);
+    }, 6000);
+    return () => window.clearInterval(id);
+  }, [featuredList.length, spotPaused]);
+
+  const activeSpotIdx = featuredList.length > 0 ? spotIdx % featuredList.length : 0;
+  const heroFeatured = featuredList[activeSpotIdx] || null;
+  const sideFeatured = featuredList.filter((_, i) => i !== activeSpotIdx).slice(0, 3);
+
+  const cHack = useCountUp(hackathons.length);
+  const cInt = useCountUp(internshipsCount);
+  const cQuiz = useCountUp(quizzesAndContestsCount);
+  const cClose = useCountUp(closingWeekCount);
 
   const discoverItems = useMemo(() => {
     if (discoverTab === 'closing') {
@@ -236,7 +277,7 @@ export function StationHome({
             <rect x="8" y="8" width="4" height="52" fill="#2e2e2e" />
             <rect x="2" y="2" width="16" height="24" rx="4" fill="#141414" stroke="#FFD400" strokeWidth="1.2" />
             <circle cx="10" cy="9" r="3" fill="#ffffff" opacity="0.8" />
-            <circle cx="10" cy="19" r="3" fill="#FFD400" />
+            <circle cx="10" cy="19" r="3" fill="#FFD400" className="hs-signal-lamp" />
           </g>
           <line x1="0" y1="104" x2="1440" y2="104" stroke="#FFD400" strokeWidth="2" strokeDasharray="12 7" />
         </svg>
@@ -247,17 +288,20 @@ export function StationHome({
         <div className="station-container py-9 sm:py-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FFD400]/50 bg-[#141414] px-3 py-1 font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#FFD400]">
-                <span className="h-2 w-2 rounded-full bg-[#FFD400]" aria-hidden="true" />
+              <div className="hs-reveal inline-flex items-center gap-2 rounded-full border border-[#FFD400]/50 bg-[#141414] px-3 py-1 font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#FFD400]">
+                <span className="hs-signal-lamp h-2 w-2 rounded-full bg-[#FFD400]" aria-hidden="true" />
                 <span>{destinations.length} Free (₹0) Live Opportunities</span>
               </div>
 
-              <h1 className="mt-4 font-display text-[44px] font-extrabold uppercase leading-[0.94] tracking-tight text-white sm:text-[58px] lg:text-[66px]">
+              <h1 className="hs-reveal-2 mt-4 font-display text-[44px] font-extrabold uppercase leading-[0.94] tracking-tight text-white sm:text-[58px] lg:text-[66px]">
                 YOUR NEXT BIG IDEA{' '}
-                <span className="text-[#FFD400]">DEPARTS HERE.</span>
+                <span className="relative inline-block text-[#FFD400]">
+                  DEPARTS HERE.
+                  <span className="hs-signal-line absolute -bottom-1 left-0 h-[3px] w-full bg-[#FFD400]" aria-hidden="true" />
+                </span>
               </h1>
 
-              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#a3a3a3] sm:text-[16px]">
+              <p className="hs-reveal-3 mt-4 max-w-2xl text-[15px] leading-relaxed text-[#a3a3a3] sm:text-[16px]">
                 Discover free hackathons, internships, quizzes, and coding contests across trusted platforms — and find the right crew for your next journey.
               </p>
 
@@ -354,19 +398,19 @@ export function StationHome({
                 <div className="grid grid-cols-2 divide-x divide-y divide-[#262626]">
                   <div className="p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#737373]">Hackathons</p>
-                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-white">{hackathons.length}</p>
+                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-white">{cHack}</p>
                   </div>
                   <div className="p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#737373]">Internships</p>
-                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-white">{internshipsCount}</p>
+                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-white">{cInt}</p>
                   </div>
                   <div className="p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#737373]">Quizzes &amp; Contests</p>
-                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-white">{quizzesAndContestsCount}</p>
+                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-white">{cQuiz}</p>
                   </div>
                   <div className="p-4">
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#737373]">Closing &lt; 7d</p>
-                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-[#FFD400]">{closingWeekCount}</p>
+                    <p className="mt-0.5 font-display text-[32px] font-extrabold leading-none tabular-nums text-[#FFD400]">{cClose}</p>
                   </div>
                 </div>
                 <div className="bg-[#FFD400] px-4 py-2 font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#0a0a0a]">
@@ -401,7 +445,12 @@ export function StationHome({
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <article onClick={() => onOpenDetail(heroFeatured)} className="ticket-card flex cursor-pointer flex-col overflow-hidden lg:col-span-7">
+            <article
+              onMouseEnter={() => setSpotPaused(true)}
+              onMouseLeave={() => setSpotPaused(false)}
+              onClick={() => onOpenDetail(heroFeatured)}
+              className={`ticket-card flex cursor-pointer flex-col overflow-hidden lg:col-span-7 ${spotPaused ? 'hs-spotlight-paused' : ''}`}
+            >
               <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
                 <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden bg-[#101010] sm:col-span-6">
                   <ThumbMedia bannerUrl={heroFeatured.bannerUrl} logoUrl={heroFeatured.logoUrl} title={heroFeatured.title} large />
@@ -462,9 +511,28 @@ export function StationHome({
                   </span>
                 </div>
               </div>
+              {/* Spotlight playback progress rail */}
+              <div className="h-[3px] w-full bg-[#222222]" aria-hidden="true">
+                <div key={activeSpotIdx} className="hs-spotlight-bar h-full w-full bg-[#FFD400]" />
+              </div>
             </article>
 
             <div className="flex flex-col gap-3 lg:col-span-5">
+              {/* Spotlight indicator dots */}
+              <div className="flex items-center justify-between px-0.5 text-[10px] font-mono-num uppercase tracking-widest text-[#8a8a8a]">
+                <span>Spotlight {activeSpotIdx + 1} / {featuredList.length}</span>
+                <div className="flex items-center gap-1.5">
+                  {featuredList.map((f, i) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setSpotIdx(i)}
+                      aria-label={`Show spotlight ${i + 1}: ${f.title}`}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${i === activeSpotIdx ? 'w-5 bg-[#FFD400]' : 'w-1.5 bg-[#3a3a3a] hover:bg-[#737373]'}`}
+                    />
+                  ))}
+                </div>
+              </div>
               {sideFeatured.map((item) => (
                 <article key={item.id} onClick={() => onOpenDetail(item)} className="ticket-card flex cursor-pointer items-stretch overflow-hidden">
                   <div className="flex min-w-0 flex-1 items-center gap-3 p-3.5">

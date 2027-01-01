@@ -20,6 +20,8 @@ import type {
   TravelPass,
 } from './types/hackstation';
 import { Navbar } from './components/hackstation/Navbar';
+import { DepartureTicker } from './components/hackstation/DepartureTicker';
+import { CommandPalette } from './components/hackstation/CommandPalette';
 import { StationHome } from './components/hackstation/StationHome';
 import { HackathonsView } from './components/hackstation/HackathonsView';
 import { EventsView } from './components/hackstation/EventsView';
@@ -87,7 +89,20 @@ export function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+
+  // Global Ctrl+K / Cmd+K Quick Station Jump
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((p) => !p);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const toast = useCallback((message: string, tone: Toast['tone'] = 'default') => {
     const id = newId('toast');
@@ -766,6 +781,10 @@ export function App() {
         onOpenSubmit={() => setSubmitOpen(true)}
       />
 
+      {destinations.length > 0 && (
+        <DepartureTicker destinations={destinations} onSelect={setDetailDest} />
+      )}
+
       <main id="main-content" className="relative z-0 flex-1">
         {loadingOpps && rawOpps.length === 0 ? (
           <div className="station-container py-24 text-center">
@@ -1129,6 +1148,15 @@ export function App() {
         onClose={() => setNotifOpen(false)}
         onMarkAllRead={handleMarkAllRead}
         onNavigate={navigate}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        destinations={destinations}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigate}
+        onOpenDetail={setDetailDest}
+        onOpenSubmit={() => setSubmitOpen(true)}
       />
 
       {/* Station Toast Bar */}

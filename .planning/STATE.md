@@ -8,6 +8,13 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-01 — Applied **OpenMontage** `visual-style` + `motion-graphics` upgrades (zero lag, exact Black/Yellow/White railway identity preserved):
+  - Created `visual-style.md` portable art-direction spec.
+  - Added GPU-composited **Live Departures Ticker Ribbon** (`DepartureTicker.tsx`) below the navbar (click any item to open its ticket, pauses on hover, reduced-motion safe).
+  - Added kinetic hero headline reveal, yellow signal sweep underline, pulsing signal lamp, and one-shot `useCountUp` departure board counters in `StationHome.tsx`.
+  - Upgraded **Platform 1** to an auto-cycling **Cinema Spotlight Reel** with 6s yellow progress rail, indicator dots, and pause-on-hover.
+  - Added global **`Ctrl+K` / `⌘K` Command Palette** (`CommandPalette.tsx`) for instant keyboard jumps across platforms and live tickets.
+  - Code-split `vite.config.ts` (`react`, `icons`, `supabase` chunks).
 - 2027-01-01 — Matched the top hero block inside `DestinationDetailModal.tsx` to the exact same **vintage tri-panel horizontal railway ticket** design shown outside (scalloped teeth, punch cutouts, cover/logo/locomotive panel, `Nº.` serial strip, `P01` platform code, 2×2 ruled ledger grid, `ENTRY FARE: ₹0 FREE`, V-notches, rotated yellow vertical control stub), keeping the details grid, `About`, `Route`, `Quick Answers`, and sticky `Registration` sidebar untouched.
 - 2027-01-01 — Rebuilt `TicketCard` to match the user's **vintage tri-panel horizontal railway ticket reference** in the suiting **Black (`#0A0A0A`), Charcoal (`#161616`), Railway Yellow (`#FFD400`), and White (`#FFFFFF`)** palette: scalloped left/right teeth + semicircular punch cutouts, cover photo / framed logo / locomotive emblem left panel, dotted tear line, `Nº.` serial strip, big `P01` platform code, 2×2 ruled ledger grid (`Team | Closes / Prize | Portal`), `ENTRY FARE: ₹0 FREE`, top/bottom V-shaped tear notches, and vertical yellow control stub (`FREE · BOARD · PASS` + vertical serial stamp).
 - 2027-01-01 — Redesigned `TicketCard` as a sleek **horizontal railway boarding-pass ticket** (left cover strip, middle metadata + bookmark + tags, right vertical tear-off stub with `#0A0A0A` cutout notches, prize/stipend, close date, and barcode) across `StationHome`, `HackathonsView`, `EventsView`, and `MyTicketsView`. Removed `content-visibility` reflow jitter, hover `transform` repaints, and lowered initial render batch to `16` horizontal tickets for smooth 60fps scrolling.

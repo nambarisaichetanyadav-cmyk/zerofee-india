@@ -15,6 +15,7 @@ import type { Destination, MatchResult, StationView, TravelPass } from '../../ty
 import { DepartureBoard } from './DepartureBoard';
 import { TicketCard } from './TicketCard';
 import { ChooMascot } from './ChooMascot';
+import { NearbySection } from './NearbySection';
 
 function useCountUp(target: number, duration = 650): number {
   const [val, setVal] = useState(target);
@@ -801,6 +802,15 @@ export function StationHome({
           ))}
         </div>
       </section>
+
+      {/* PLATFORM 4 — NEARBY HACKATHONS, INTERNSHIPS & QUIZZES */}
+      <NearbySection
+        destinations={destinations}
+        savedIds={savedIds}
+        registeredIds={registeredIds}
+        onToggleSave={onToggleSave}
+        onOpenDetail={onOpenDetail}
+      />
 
       {/* RECOMMENDED TEAMMATES */}
       <section ref={rvCrew.ref} className={`station-container mt-14 ${rvCrew.className}`}>

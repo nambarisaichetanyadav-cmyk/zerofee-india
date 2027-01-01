@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Loader2, LocateFixed, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
 import { isClosingWithinDays } from '../../lib/destinations';
+import { haversineKm, requestBrowserLocation, resolveCityCoords } from '../../lib/geo';
 import type { Destination } from '../../types/hackstation';
 import { TicketCard } from './TicketCard';
 import { ChooMascot } from './ChooMascot';
@@ -40,6 +41,9 @@ export function HackathonsView({
   const [query, setQuery] = useState(initialTag);
   const [mode, setMode] = useState<'all' | 'online' | 'offline' | 'hybrid'>('all');
   const [location, setLocation] = useState('');
+  const [locating, setLocating] = useState(false);
+  const [geoMsg, setGeoMsg] = useState<string | null>(null);
+  const [nearPoint, setNearPoint] = useState<{ lat: number; lon: number } | null>(null);
   const [deadlineFilter, setDeadlineFilter] = useState<'all' | '7d' | '30d'>('all');
   const [themeChip, setThemeChip] = useState('');
   const [beginnerOnly, setBeginnerOnly] = useState(false);
@@ -85,7 +89,18 @@ export function HackathonsView({
     const q = query.trim().toLowerCase();
     const list = allHackathons.filter((d) => {
       if (mode !== 'all' && d.mode !== mode) return false;
-      if (location && !(d.city || d.location).toLowerCase().includes(location.toLowerCase())) return false;
+      if (location) {
+        const needle = location.toLowerCase();
+        const hay = (d.city || d.location).toLowerCase();
+        if (hay.includes(needle)) {
+          // exact/substring city match
+        } else if (nearPoint && d.mode !== 'online') {
+          const dc = resolveCityCoords(d.city) || resolveCityCoords(d.location);
+          if (!dc || haversineKm(nearPoint.lat, nearPoint.lon, dc[0], dc[1]) > 250) return false;
+        } else {
+          return false;
+        }
+      }
       if (deadlineFilter === '7d' && !isClosingWithinDays(d, 7)) return false;
       if (deadlineFilter === '30d' && !isClosingWithinDays(d, 30)) return false;
       if (beginnerOnly && !d.isBeginnerFriendly) return false;
@@ -107,11 +122,26 @@ export function HackathonsView({
       return b.participantsCount - a.participantsCount;
     });
     return sorted;
-  }, [allHackathons, mode, location, deadlineFilter, beginnerOnly, prizeOnly, soloFilter, themeChip, query, sortBy]);
+  }, [allHackathons, mode, location, nearPoint, deadlineFilter, beginnerOnly, prizeOnly, soloFilter, themeChip, query, sortBy]);
 
   function resetAll() {
-    setQuery(''); setMode('all'); setLocation(''); setDeadlineFilter('all');
+    setQuery(''); setMode('all'); setLocation(''); setNearPoint(null); setGeoMsg(null); setDeadlineFilter('all');
     setThemeChip(''); setBeginnerOnly(false); setPrizeOnly(false); setSoloFilter('all');
+  }
+
+  async function handleNearMe() {
+    setLocating(true);
+    setGeoMsg(null);
+    try {
+      const pt = await requestBrowserLocation();
+      setLocation(pt.label);
+      setNearPoint({ lat: pt.lat, lon: pt.lon });
+      setMode('all');
+    } catch (err) {
+      setGeoMsg(err instanceof Error ? err.message : 'Could not detect location.');
+    } finally {
+      setLocating(false);
+    }
   }
 
   const progressPct = filtered.length > 0 ? Math.min(100, Math.round((Math.min(visible, filtered.length) / filtered.length) * 100)) : 0;
@@ -137,11 +167,35 @@ export function HackathonsView({
           <div className="mt-4 space-y-5 text-[12px]">
             <div>
               <label htmlFor="hk-city" className="mb-1.5 block text-[12px] font-semibold text-white">Location</label>
-              <input id="hk-city" list="hk-city-list" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Type a city…" className="h-9 w-full rounded-lg border border-[#333333] bg-[#0e0e0e] px-3 text-[12px] text-white placeholder:text-[#737373] focus:border-[#FFD400] focus:outline-none" />
+              <input
+                id="hk-city"
+                list="hk-city-list"
+                value={location}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setLocation(val);
+                  const c = resolveCityCoords(val);
+                  setNearPoint(c ? { lat: c[0], lon: c[1] } : null);
+                }}
+                placeholder="Type a city…"
+                className="h-9 w-full rounded-lg border border-[#333333] bg-[#0e0e0e] px-3 text-[12px] text-white placeholder:text-[#737373] focus:border-[#FFD400] focus:outline-none"
+              />
               <datalist id="hk-city-list">{cities.map((c) => <option key={c} value={c} />)}</datalist>
-              <button type="button" onClick={() => setMode('offline')} className="mt-2 inline-flex items-center gap-1 whitespace-nowrap text-left text-[11px] font-semibold text-[#FFD400] hover:underline cursor-pointer">
-                <MapPin className="h-3 w-3" aria-hidden="true" /> Browse in-person cities
-              </button>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleNearMe}
+                  disabled={locating}
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-left text-[11px] font-semibold text-[#FFD400] hover:underline disabled:opacity-60 cursor-pointer"
+                >
+                  {locating ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : <LocateFixed className="h-3 w-3" aria-hidden="true" />}
+                  {locating ? 'Locating…' : 'Near me (GPS)'}
+                </button>
+                <button type="button" onClick={() => setMode('offline')} className="inline-flex items-center gap-1 whitespace-nowrap text-left text-[11px] font-medium text-[#a3a3a3] hover:text-[#FFD400] cursor-pointer">
+                  <MapPin className="h-3 w-3" aria-hidden="true" /> In-person
+                </button>
+              </div>
+              {geoMsg && <p className="mt-1.5 text-[11px] text-[#FFD400]">{geoMsg}</p>}
             </div>
 
             <div>

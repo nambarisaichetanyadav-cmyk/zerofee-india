@@ -8,6 +8,10 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-01 — Added **Nearby Hackathons, Internships & Quizzes** finder (`src/lib/geo.ts` + `NearbySection.tsx`):
+  - Offline Haversine distance matcher across 100+ Indian cities & metro aliases (`Delhi`/`New Delhi`/`Noida`/`Gurgaon`, `Bangalore`/`Bengaluru`, `Khadki`/`Pune`, etc.) with `localStorage` persistence.
+  - Added **Platform 4: Near You** section on `StationHome` with **Use My Location (GPS)** button, city dropdown, top active city chips, radius selector (`100` / `250` / `500 km`), category tabs (`All`, `Hackathons`, `Internships`, `Quizzes`, `Competitions`), and distance badges (`In your city` / `~XX km away`).
+  - Added **Near me (GPS)** + radius matching to `HackathonsView` and added the missing **City filter + Near Me (GPS)** controls to `EventsView` (internships, quizzes, competitions).
 - 2027-01-01 — Fixed slow/laggy image loading across HackStation (`optimizeImageUrl` in `src/lib/destinations.ts`):
   - Devpost CloudFront thumbnails switched from `/datas/original.{png|jpg}` (`25.5 MB` across 32 images, up to `4.6 MB` each!) to `/datas/medium_square.{png|jpg}` (**`1.16 MB`, `95.5%` smaller, 32/32 `200 OK`**).
   - Unstop `lambda-pdfs/opportunity-bannerImages/*` resized via `?d=600x340` (**`80%` smaller, 20/20 `200 OK`**) & `150x150` logos via `?d=160x160` (**`79%` smaller**). Intentionally skipped `/mobile_banner/` where `?d=` inflates compressed PNGs 4×.

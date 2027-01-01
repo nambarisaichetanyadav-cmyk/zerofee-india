@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { TrainFront, AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { adaptOpportunityToDestination, adaptSubmissionToDestination } from './lib/destinations';
 import {
   canMessageUser,
@@ -921,98 +921,144 @@ export function App() {
         )}
       </main>
 
-      {/* Vintage Railway Footer */}
-      <footer className="mt-auto border-t-4 border-[#FFD600] bg-[#111111] text-[#F5F0E5]">
-        <div className="station-container py-10">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center bg-[#FFD600] text-[#111111]">
-                  <TrainFront className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="font-display text-[18px] font-bold tracking-tight text-white">
-                  HACKSTATION
-                </span>
+      {/* Twin Railway Track Divider + Rich Multi-Column Footer */}
+      <div className="mt-auto pt-8">
+        <div className="rail-track-divider" aria-hidden="true" />
+        <footer className="bg-[#181818] text-[#F5F0E5]">
+          <div className="station-container py-12">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+              <div className="md:col-span-4">
+                <div className="inline-flex items-center rounded-md border-2 border-[#FFD400] px-3 py-1.5">
+                  <span className="font-display text-[22px] font-extrabold uppercase leading-none text-white">
+                    HACK
+                  </span>
+                  <span className="font-display text-[22px] font-extrabold uppercase leading-none text-[#FFD400]">
+                    STATION
+                  </span>
+                </div>
+                <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-[#b5b0a5]">
+                  Every free hackathon, internship, quiz, and coding contest in one station — auto-synced daily and pruned when deadlines close.
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <div className="barcode-strip-light" aria-hidden="true" />
+                  <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#FFD400]">
+                    {isSupabaseConfigured ? 'CLOUD DB LIVE' : 'LOCAL SESSION'}
+                  </span>
+                </div>
               </div>
-              <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-[#b8b8b8]">
-                Central terminal for real hackathons, tech events, and skill-based crew matching. Zero fake listings, auto-synced daily from verified portals.
-              </p>
-              <div className="mt-4 flex items-center gap-3">
-                <div className="barcode-strip-light" aria-hidden="true" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFD600]">
-                  {isSupabaseConfigured ? 'CLOUD DB CONNECTED' : 'LOCAL SESSION MODE'}
-                </span>
-              </div>
-            </div>
 
-            <div className="md:col-span-3">
-              <p className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#FFD600]">
-                Platforms
-              </p>
-              <ul className="mt-3 space-y-2 text-[13px]">
-                {(
-                  [
-                    ['station', 'Station Home'],
-                    ['hackathons', 'Hackathons'],
-                    ['events', 'Events'],
-                    ['crew', 'Find Your Crew'],
-                  ] as [StationView, string][]
-                ).map(([id, label]) => (
-                  <li key={id}>
+              <div className="md:col-span-2">
+                <p className="inline-flex items-center gap-2 font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400]">
+                  <span className="footer-num-badge">1</span> Explore
+                </p>
+                <ul className="mt-3 space-y-2 text-[13px]">
+                  {(
+                    [
+                      ['station', 'Station Home'],
+                      ['hackathons', 'All Hackathons'],
+                      ['events', 'Internships & Events'],
+                      ['tickets', 'Saved & Tickets'],
+                    ] as [StationView, string][]
+                  ).map(([id, label]) => (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onClick={() => navigate(id)}
+                        className="text-left text-[#c7c3ba] hover:text-[#FFD400] cursor-pointer"
+                      >
+                        {label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="md:col-span-2">
+                <p className="inline-flex items-center gap-2 font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400]">
+                  <span className="footer-num-badge">2</span> Themes
+                </p>
+                <ul className="mt-3 space-y-2 text-[13px]">
+                  {['AI / ML', 'Web Dev', 'Web3', 'FinTech', 'Cybersecurity'].map((theme) => (
+                    <li key={theme}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInitialHackathonTag(theme.split(' ')[0].toLowerCase());
+                          setActiveView('hackathons');
+                          window.scrollTo({ top: 0 });
+                        }}
+                        className="text-left text-[#c7c3ba] hover:text-[#FFD400] cursor-pointer"
+                      >
+                        {theme}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="md:col-span-2">
+                <p className="inline-flex items-center gap-2 font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400]">
+                  <span className="footer-num-badge">3</span> Community
+                </p>
+                <ul className="mt-3 space-y-2 text-[13px]">
+                  <li>
                     <button
                       type="button"
-                      onClick={() => navigate(id)}
-                      className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
+                      onClick={() => navigate('crew')}
+                      className="text-left text-[#c7c3ba] hover:text-[#FFD400] cursor-pointer"
                     >
-                      {label}
+                      Team Finder
                     </button>
                   </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="md:col-span-4">
-              <p className="font-display text-[12px] font-bold uppercase tracking-[0.14em] text-[#FFD600]">
-                Passenger Desk
-              </p>
-              <ul className="mt-3 space-y-2 text-[13px]">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => navigate('community')}
-                    className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
-                  >
-                    Community Directory
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => navigate('tickets')}
-                    className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
-                  >
-                    My Tickets Dashboard
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setSubmitOpen(true)}
-                    className="text-left text-[#d4d4d4] hover:text-[#FFD600] cursor-pointer"
-                  >
-                    Submit an Event
-                  </button>
-                </li>
-                {syncedAt && (
-                  <li className="pt-2 text-[11px] text-[#888888] tabular-nums">
-                    Last timetable sync: {new Date(syncedAt).toLocaleString('en-IN')}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigate('community')}
+                      className="text-left text-[#c7c3ba] hover:text-[#FFD400] cursor-pointer"
+                    >
+                      Discussions
+                    </button>
                   </li>
-                )}
-              </ul>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => navigate('inbox')}
+                      className="text-left text-[#c7c3ba] hover:text-[#FFD400] cursor-pointer"
+                    >
+                      Private Inbox
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="md:col-span-2">
+                <p className="inline-flex items-center gap-2 font-display text-[14px] font-bold uppercase tracking-wider text-[#FFD400]">
+                  <span className="footer-num-badge">4</span> Station
+                </p>
+                <ul className="mt-3 space-y-2 text-[13px]">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setSubmitOpen(true)}
+                      className="text-left text-[#c7c3ba] hover:text-[#FFD400] cursor-pointer"
+                    >
+                      Submit an Event
+                    </button>
+                  </li>
+                  <li>
+                    <span className="text-[12px] text-[#8e8a81]">₹0 Free Enforced</span>
+                  </li>
+                  {syncedAt && (
+                    <li className="pt-1 font-mono-num text-[11px] text-[#8e8a81]">
+                      Synced {new Date(syncedAt).toLocaleDateString('en-IN')}
+                    </li>
+                  )}
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       {/* Modals & Drawers */}
       <DestinationDetailModal

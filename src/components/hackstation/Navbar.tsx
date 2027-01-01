@@ -1,13 +1,5 @@
 import { useState } from 'react';
-import {
-  Bell,
-  Mail,
-  Menu,
-  Plus,
-  TrainFront,
-  User,
-  X,
-} from 'lucide-react';
+import { Bell, Bookmark, CalendarCheck, Mail, Menu, Plus, User, X } from 'lucide-react';
 import type { StationView, TravelPass } from '../../types/hackstation';
 
 interface NavbarProps {
@@ -25,9 +17,8 @@ const PRIMARY_LINKS: { id: StationView; label: string }[] = [
   { id: 'station', label: 'Station' },
   { id: 'hackathons', label: 'Hackathons' },
   { id: 'events', label: 'Events' },
-  { id: 'crew', label: 'Find Your Crew' },
+  { id: 'crew', label: 'Team Finder' },
   { id: 'community', label: 'Community' },
-  { id: 'tickets', label: 'My Tickets' },
 ];
 
 export function Navbar({
@@ -49,31 +40,26 @@ export function Navbar({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-[#111111] bg-[#111111] text-white">
+    <header className="sticky top-0 z-40 bg-[#181818] text-white">
       <div className="station-container flex h-16 items-center justify-between gap-3">
-        {/* Brand signage */}
+        {/* Signature yellow-outlined station logo plaque */}
         <button
           type="button"
           onClick={() => go('station')}
-          className="flex shrink-0 items-center gap-2.5 text-left cursor-pointer"
+          className="inline-flex shrink-0 items-center rounded-md border-2 border-[#FFD400] bg-[#181818] px-3 py-1.5 text-left transition-colors hover:bg-[#232323] cursor-pointer"
           aria-label="HackStation home"
         >
-          <span className="flex h-9 w-9 items-center justify-center border-2 border-[#FFD600] bg-[#FFD600] text-[#111111]">
-            <TrainFront className="h-5 w-5" aria-hidden="true" />
+          <span className="font-display text-[21px] font-extrabold uppercase leading-none tracking-wide text-white">
+            HACK
           </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-[17px] font-bold tracking-tight text-white">
-              HACKSTATION
-            </span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FFD600]">
-              Central Terminal
-            </span>
+          <span className="font-display text-[21px] font-extrabold uppercase leading-none tracking-wide text-[#FFD400]">
+            STATION
           </span>
         </button>
 
         {/* Primary desktop navigation */}
         <nav
-          className="hidden items-center gap-0.5 xl:flex"
+          className="hidden items-center gap-1 lg:flex"
           aria-label="Primary navigation"
         >
           {PRIMARY_LINKS.map((item) => {
@@ -83,10 +69,10 @@ export function Navbar({
                 key={item.id}
                 type="button"
                 onClick={() => go(item.id)}
-                className={`font-display px-3 py-2 text-[13px] font-semibold uppercase tracking-wide whitespace-nowrap cursor-pointer transition-colors ${
+                className={`font-display rounded-md px-3 py-1.5 text-[15px] font-bold uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#FFD600] text-[#111111]'
-                    : 'text-[#F5F0E5] hover:bg-[#222222] hover:text-[#FFD600]'
+                    ? 'bg-[#2a2820] text-[#FFD400]'
+                    : 'text-[#e5e2d9] hover:bg-[#262626] hover:text-white'
                 }`}
                 aria-current={active ? 'page' : undefined}
               >
@@ -100,18 +86,49 @@ export function Navbar({
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
+            onClick={() => go('tickets')}
+            className={`hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 font-display text-[14px] font-bold uppercase tracking-wider whitespace-nowrap xl:inline-flex cursor-pointer transition-colors ${
+              activeView === 'tickets'
+                ? 'bg-[#2a2820] text-[#FFD400]'
+                : 'text-[#d8d4ca] hover:text-white'
+            }`}
+          >
+            <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Saved</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => go('tickets')}
+            className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 font-display text-[14px] font-bold uppercase tracking-wider text-[#d8d4ca] whitespace-nowrap hover:text-white xl:inline-flex cursor-pointer transition-colors"
+          >
+            <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>My Tickets</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSubmit}
+            className="hidden h-9 items-center gap-1.5 rounded-lg border-2 border-[#181818] bg-[#FFD400] px-3.5 font-display text-[14px] font-extrabold uppercase tracking-wider text-[#181818] shadow-[2px_2px_0_#000000] transition-transform hover:-translate-y-0.5 hover:bg-[#f2c900] sm:inline-flex cursor-pointer whitespace-nowrap"
+          >
+            <Plus className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
+            <span>Submit Event</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => go('inbox')}
-            className={`relative flex h-9 w-9 items-center justify-center border border-[#333333] transition-colors cursor-pointer ${
+            className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
               activeView === 'inbox'
-                ? 'border-[#FFD600] bg-[#FFD600] text-[#111111]'
-                : 'text-[#F5F0E5] hover:border-[#FFD600] hover:text-[#FFD600]'
+                ? 'bg-[#FFD400] text-[#181818]'
+                : 'text-[#d8d4ca] hover:bg-[#2a2a2a] hover:text-white'
             }`}
             aria-label="Inbox"
             title="Inbox"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
             {unreadMessages > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center bg-[#D94135] px-1 text-[10px] font-bold text-white tabular-nums">
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C93B2B] px-1 text-[10px] font-bold text-white tabular-nums">
                 {unreadMessages}
               </span>
             )}
@@ -120,13 +137,13 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenNotifications}
-            className="relative flex h-9 w-9 items-center justify-center border border-[#333333] text-[#F5F0E5] transition-colors hover:border-[#FFD600] hover:text-[#FFD600] cursor-pointer"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#d8d4ca] transition-colors hover:bg-[#2a2a2a] hover:text-white cursor-pointer"
             aria-label="Notifications"
             title="Notifications"
           >
             <Bell className="h-4 w-4" aria-hidden="true" />
             {unreadNotifications > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center bg-[#D94135] px-1 text-[10px] font-bold text-white tabular-nums">
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C93B2B] px-1 text-[10px] font-bold text-white tabular-nums">
                 {unreadNotifications}
               </span>
             )}
@@ -135,29 +152,25 @@ export function Navbar({
           <button
             type="button"
             onClick={() => (currentUser ? go('profile') : onOpenAuth())}
-            className={`hidden h-9 items-center gap-1.5 border px-2.5 text-[12px] font-semibold sm:inline-flex cursor-pointer whitespace-nowrap ${
-              activeView === 'profile'
-                ? 'border-[#FFD600] bg-[#FFD600] text-[#111111]'
-                : 'border-[#333333] text-[#F5F0E5] hover:border-[#FFD600] hover:text-[#FFD600]'
+            className={`flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-bold transition-transform hover:scale-105 cursor-pointer ${
+              currentUser
+                ? 'bg-[#c026d3] text-white'
+                : 'border border-[#444444] text-[#e5e2d9] hover:border-[#FFD400] hover:text-[#FFD400]'
             }`}
+            aria-label={currentUser ? `Profile: ${currentUser.name}` : 'Sign In'}
+            title={currentUser ? currentUser.name : 'Sign In / Issue Travel Pass'}
           >
-            <User className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{currentUser ? currentUser.name.split(' ')[0] : 'Sign In'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSubmit}
-            className="hidden h-9 items-center gap-1 border-2 border-[#FFD600] bg-[#FFD600] px-3 font-display text-[12px] font-bold uppercase tracking-wide text-[#111111] hover:bg-[#ecc600] sm:inline-flex cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Submit Event</span>
+            {currentUser ? (
+              currentUser.name.slice(0, 1).toUpperCase()
+            ) : (
+              <User className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="flex h-9 w-9 items-center justify-center border border-[#333333] text-[#F5F0E5] xl:hidden cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#3a3a3a] text-[#e5e2d9] lg:hidden cursor-pointer"
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
           >
@@ -170,24 +183,27 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Tablet / Mobile Drawer Nav */}
+      {/* Signature yellow dashed railway trim */}
+      <div className="rail-dash-trim" aria-hidden="true" />
+
+      {/* Mobile / Tablet Drawer Nav */}
       {mobileOpen && (
         <nav
-          className="border-t border-[#2d2d2d] bg-[#161616] px-4 py-3 xl:hidden"
+          className="border-b border-[#333333] bg-[#1e1e1e] px-4 py-3 lg:hidden"
           aria-label="Mobile navigation"
         >
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {PRIMARY_LINKS.map((item) => {
+            {[...PRIMARY_LINKS, { id: 'tickets' as StationView, label: 'My Tickets' }].map((item) => {
               const active = activeView === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => go(item.id)}
-                  className={`font-display px-3 py-2.5 text-left text-[13px] font-semibold uppercase tracking-wide cursor-pointer ${
+                  className={`font-display rounded-md px-3 py-2 text-left text-[15px] font-bold uppercase tracking-wider cursor-pointer ${
                     active
-                      ? 'bg-[#FFD600] text-[#111111]'
-                      : 'border border-[#2e2e2e] text-[#F5F0E5] hover:border-[#FFD600]'
+                      ? 'bg-[#FFD400] text-[#181818]'
+                      : 'border border-[#333333] text-[#f5f0e5] hover:border-[#FFD400]'
                   }`}
                 >
                   {item.label}
@@ -195,7 +211,7 @@ export function Navbar({
               );
             })}
           </div>
-          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#2d2d2d] pt-3 sm:hidden">
+          <div className="mt-3 flex gap-2 border-t border-[#333333] pt-3 sm:hidden">
             <button
               type="button"
               onClick={() => {
@@ -203,9 +219,9 @@ export function Navbar({
                 if (currentUser) go('profile');
                 else onOpenAuth();
               }}
-              className="flex-1 border border-[#444444] px-3 py-2 text-[12px] font-semibold text-[#F5F0E5] cursor-pointer"
+              className="flex-1 rounded-md border border-[#444444] px-3 py-2 text-[12px] font-semibold text-[#f5f0e5] cursor-pointer"
             >
-              {currentUser ? `Travel Pass: ${currentUser.name}` : 'Sign In / Join'}
+              {currentUser ? currentUser.name : 'Sign In / Join'}
             </button>
             <button
               type="button"
@@ -213,7 +229,7 @@ export function Navbar({
                 setMobileOpen(false);
                 onOpenSubmit();
               }}
-              className="flex-1 bg-[#FFD600] px-3 py-2 font-display text-[12px] font-bold uppercase text-[#111111] cursor-pointer"
+              className="flex-1 rounded-md bg-[#FFD400] px-3 py-2 font-display text-[14px] font-extrabold uppercase text-[#181818] cursor-pointer"
             >
               + Submit Event
             </button>

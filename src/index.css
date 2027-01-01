@@ -1,21 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #111111;
-  --yellow: #ffd600;
-  --yellow-hover: #ecc600;
+  --ink: #181818;
+  --ink-soft: #262626;
+  --yellow: #ffd400;
+  --yellow-hover: #f2c900;
+  --yellow-tint: #fff6c2;
   --cream: #f5f0e5;
-  --cream-dark: #eae3d3;
+  --cream-dark: #eae3d2;
   --white: #ffffff;
-  --muted: #666666;
-  --muted-light: #777777;
-  --signal-red: #d94135;
-  --signal-green: #1c7c4a;
-  --border: #111111;
-  --border-soft: #d5cdbc;
+  --border: #e4dccb;
+  --border-strong: #c9bfa9;
+  --muted: #6f6a60;
+  --muted-light: #8e887c;
+  --signal-red: #c93b2b;
+  --signal-green: #15803d;
 
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Space Grotesk", system-ui, sans-serif;
+  --font-ui: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   color-scheme: light;
 }
 
@@ -44,9 +48,18 @@ body {
   overflow-x: clip;
 }
 
-h1, h2, h3, h4, .font-display {
+.font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {
@@ -55,7 +68,7 @@ h1, h2, h3, h4, .font-display {
 
 .station-container {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1320px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
@@ -76,54 +89,151 @@ h1, h2, h3, h4, .font-display {
   }
 }
 
-/* Perforated railway ticket divider with circular edge cutouts */
-.ticket-perf {
-  position: relative;
-  border-top: 2px dashed #c8c0af;
+/* Signature yellow dashed rail trim along header bottom */
+.rail-dash-trim {
+  height: 4px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--yellow) 0px,
+    var(--yellow) 8px,
+    transparent 8px,
+    transparent 13px
+  );
+  background-color: var(--ink);
 }
 
-.ticket-perf::before,
-.ticket-perf::after {
+/* Signature twin railway track divider above footer */
+.rail-track-divider {
+  height: 16px;
+  background-color: var(--cream);
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0px,
+    var(--ink) 3px,
+    transparent 3px,
+    transparent 24px
+  );
+}
+
+/* Tactile paper railway ticket card */
+.ticket-card {
+  position: relative;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(24, 24, 24, 0.04);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.ticket-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 20px rgba(24, 24, 24, 0.08);
+}
+
+/* Clean perforated horizontal divider with cream cutout notches */
+.ticket-stub-divider {
+  position: relative;
+  border-top: 1.5px dashed #dcd2bf;
+}
+
+.ticket-stub-divider::before,
+.ticket-stub-divider::after {
   content: "";
   position: absolute;
-  top: -9px;
-  width: 16px;
-  height: 16px;
+  top: -8px;
+  width: 15px;
+  height: 15px;
   border-radius: 9999px;
   background-color: var(--cream);
-  border: 2px solid var(--ink);
 }
 
-.ticket-perf::before {
-  left: -10px;
-  clip-path: inset(0 0 0 50%);
+.ticket-stub-divider::before {
+  left: -8px;
 }
 
-.ticket-perf::after {
-  right: -10px;
-  clip-path: inset(0 50% 0 0);
+.ticket-stub-divider::after {
+  right: -8px;
 }
 
-/* Minimal railway barcode strip */
+/* Vertical tear-off divider on compact horizontal mini-tickets */
+.ticket-stub-vdivider {
+  position: relative;
+  border-left: 1.5px dashed #dcd2bf;
+}
+
+.ticket-stub-vdivider::before,
+.ticket-stub-vdivider::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: var(--cream);
+}
+
+.ticket-stub-vdivider::before {
+  top: -8px;
+}
+
+.ticket-stub-vdivider::after {
+  bottom: -8px;
+}
+
+/* Crisp tall railway ticket barcode */
+.ticket-barcode-tall {
+  width: 48px;
+  height: 44px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #181818 0px,
+    #181818 2px,
+    transparent 2px,
+    transparent 3.5px,
+    #181818 3.5px,
+    #181818 4.5px,
+    transparent 4.5px,
+    transparent 6.5px,
+    #181818 6.5px,
+    #181818 9px,
+    transparent 9px,
+    transparent 10.5px,
+    #181818 10.5px,
+    #181818 11.5px,
+    transparent 11.5px,
+    transparent 14px,
+    #181818 14px,
+    #181818 15.5px,
+    transparent 15.5px,
+    transparent 17.5px
+  );
+  opacity: 0.9;
+}
+
+/* Legacy horizontal barcode strip kept for Profile/Status cards */
 .barcode-strip {
-  height: 20px;
+  height: 18px;
   width: 100%;
   background: repeating-linear-gradient(
     90deg,
-    #111111 0px,
-    #111111 2px,
+    #181818 0px,
+    #181818 2px,
     transparent 2px,
     transparent 4px,
-    #111111 4px,
-    #111111 5px,
+    #181818 4px,
+    #181818 5px,
     transparent 5px,
     transparent 8px,
-    #111111 8px,
-    #111111 11px,
+    #181818 8px,
+    #181818 11px,
     transparent 11px,
     transparent 13px,
-    #111111 13px,
-    #111111 14px,
+    #181818 13px,
+    #181818 14px,
     transparent 14px,
     transparent 17px
   );
@@ -131,23 +241,59 @@ h1, h2, h3, h4, .font-display {
 }
 
 .barcode-strip-light {
-  height: 18px;
-  width: 78px;
+  height: 16px;
+  width: 72px;
   background: repeating-linear-gradient(
     90deg,
-    #ffd600 0px,
-    #ffd600 2px,
+    #ffd400 0px,
+    #ffd400 2px,
     transparent 2px,
     transparent 4px,
-    #ffd600 4px,
-    #ffd600 5px,
+    #ffd400 4px,
+    #ffd400 5px,
     transparent 5px,
     transparent 9px,
-    #ffd600 9px,
-    #ffd600 11px,
+    #ffd400 9px,
+    #ffd400 11px,
     transparent 11px,
     transparent 14px
   );
+}
+
+/* Vintage station platform number badge */
+.platform-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.footer-num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Legacy ticket-perf alias kept for secondary views */
+.ticket-perf {
+  position: relative;
+  border-top: 1.5px dashed #dcd2bf;
 }
 
 .board-row {
@@ -156,68 +302,105 @@ h1, h2, h3, h4, .font-display {
 }
 
 .board-row:hover {
-  background-color: #1c1c1c;
+  background-color: #202020;
 }
 
 @layer components {
-.rail-btn-primary {
-  display: inline-flex;
+  .rail-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    background-color: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    box-shadow: 0 2px 0 var(--ink);
+    transition: transform 100ms ease, background-color 120ms ease, box-shadow 100ms ease;
+  }
+
+  .rail-btn-primary:hover {
+    background-color: var(--yellow-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .rail-btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
+  .rail-btn-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    background-color: var(--ink);
+    color: var(--yellow);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    transition: background-color 120ms ease;
+  }
+
+  .rail-btn-dark:hover {
+    background-color: #2a2a2a;
+  }
+
+  .rail-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    background-color: var(--white);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 100ms ease, background-color 120ms ease, box-shadow 100ms ease;
+  }
+
+  .rail-btn-ghost:hover {
+    background-color: #faf6ed;
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .rail-btn-ghost:active {
+    transform: translateY(1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+}
+
+/* Soft route line */
+.route-line {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  background-color: var(--yellow);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  font-family: var(--font-display);
-  font-weight: 700;
-  transition: transform 100ms ease, background-color 120ms ease;
+  gap: 6px;
 }
 
-.rail-btn-primary:hover {
-  background-color: var(--yellow-hover);
-}
-
-.rail-btn-primary:active {
-  transform: translate(1px, 1px);
-}
-
-.rail-btn-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
+.route-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
   background-color: var(--ink);
-  color: var(--yellow);
-  border: 2px solid var(--ink);
-  font-family: var(--font-display);
-  font-weight: 700;
-  transition: background-color 120ms ease;
+  flex-shrink: 0;
 }
 
-.rail-btn-dark:hover {
-  background-color: #252525;
+.route-track {
+  height: 1.5px;
+  flex: 1;
+  background-color: #c9bfa9;
 }
 
-.rail-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  background-color: var(--white);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  font-family: var(--font-display);
-  font-weight: 600;
-  transition: background-color 120ms ease;
-}
-
-.rail-btn-ghost:hover {
-  background-color: var(--cream-dark);
-}
-}
-
+/* Soft focus rings */
 :focus-visible {
-  outline: 3px solid var(--yellow);
+  outline: 2.5px solid var(--yellow);
   outline-offset: 2px;
 }
 
@@ -229,6 +412,7 @@ h1, h2, h3, h4, .font-display {
   background: var(--yellow);
   color: var(--ink);
   border: 2px solid var(--ink);
+  border-radius: 8px;
   padding: 8px 14px;
   font-weight: 700;
   text-decoration: none;
@@ -238,33 +422,16 @@ h1, h2, h3, h4, .font-display {
   top: 12px;
 }
 
-.route-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.route-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background-color: var(--ink);
-  flex-shrink: 0;
-}
-
-.route-track {
-  height: 2px;
-  flex: 1;
-  background-color: var(--ink);
-}
-
 .thin-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: #b9b19f;
+  background: #c7beaa;
+  border-radius: 9999px;
 }
+
 .thin-scroll::-webkit-scrollbar-track {
   background: transparent;
 }

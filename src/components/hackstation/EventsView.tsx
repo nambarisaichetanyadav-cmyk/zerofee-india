@@ -61,31 +61,31 @@ export function EventsView({
 
   return (
     <div className="station-container py-10">
-      <div className="border-b-2 border-[#111111] pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#777777]">
+      <div className="border-b border-[#dfd5c0] pb-5">
+        <p className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8e887c]">
           Tech Departures &amp; Schedules
         </p>
         <div className="mt-1 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <h1 className="font-display text-[32px] font-bold uppercase tracking-tight text-[#111111] sm:text-[40px]">
-            Events
+          <h1 className="font-display text-[38px] font-extrabold uppercase leading-none tracking-tight text-[#181818] sm:text-[46px]">
+            Internships, Quizzes &amp; Events
           </h1>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#666666]" aria-hidden="true" />
+            <div className="flex flex-1 items-center rounded-xl border border-[#dcd2bf] bg-white px-3 shadow-xs focus-within:border-[#181818] sm:w-64">
+              <Search className="h-4 w-4 shrink-0 text-[#8e887c]" aria-hidden="true" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search workshops, contests…"
+                placeholder="Search internships, contests…"
                 aria-label="Search events"
-                className="h-10 w-full border-2 border-[#111111] bg-white pl-9 pr-3 text-[13px]"
+                className="h-10 w-full bg-transparent px-2 text-[13px] focus:outline-none"
               />
             </div>
             <select
               aria-label="Filter event mode"
               value={mode}
               onChange={(e) => setMode(e.target.value as 'all' | 'online' | 'offline' | 'hybrid')}
-              className="h-10 border-2 border-[#111111] bg-white px-3 font-display text-[12px] font-bold uppercase"
+              className="h-10 rounded-xl border border-[#dcd2bf] bg-white px-3 text-[13px] font-medium text-[#181818]"
             >
               <option value="all">All modes</option>
               <option value="online">Online</option>
@@ -110,10 +110,10 @@ export function EventsView({
                 setKind(k.id);
                 setVisible(24);
               }}
-              className={`border-2 px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wider cursor-pointer tabular-nums ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-display text-[13px] font-bold uppercase tracking-wider cursor-pointer tabular-nums transition-colors ${
                 active
-                  ? 'border-[#111111] bg-[#111111] text-[#FFD600]'
-                  : 'border-[#111111] bg-white text-[#111111] hover:bg-[#FFD600]'
+                  ? 'border-[#181818] bg-[#181818] text-white'
+                  : 'border-[#dcd2bf] bg-white text-[#3d3a34] hover:border-[#181818]'
               }`}
             >
               {k.label} ({cnt})

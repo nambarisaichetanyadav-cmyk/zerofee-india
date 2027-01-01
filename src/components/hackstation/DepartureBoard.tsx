@@ -16,16 +16,15 @@ export function DepartureBoard({
   onViewAll,
 }: DepartureBoardProps) {
   return (
-    <div className="border-2 border-[#111111] bg-[#111111] text-white">
-      {/* Board header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#FFD600] px-5 py-4">
+    <div className="overflow-hidden rounded-xl border border-[#2a2a2a] bg-[#181818] text-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#FFD400] px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="h-2.5 w-2.5 bg-[#FFD600]" aria-hidden="true" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#FFD400]" aria-hidden="true" />
           <div>
-            <h2 className="font-display text-[18px] font-bold uppercase tracking-wider text-[#FFD600]">
+            <h2 className="font-display text-[22px] font-bold uppercase tracking-wide text-[#FFD400]">
               {title}
             </h2>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#b5b5b5]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#a9a59c]">
               {subtitle}
             </p>
           </div>
@@ -34,18 +33,17 @@ export function DepartureBoard({
           <button
             type="button"
             onClick={onViewAll}
-            className="border border-[#FFD600] px-3 py-1.5 font-display text-[11px] font-bold uppercase tracking-wider text-[#FFD600] hover:bg-[#FFD600] hover:text-[#111111] cursor-pointer"
+            className="rounded-md border border-[#FFD400] px-3 py-1.5 font-display text-[13px] font-bold uppercase tracking-wider text-[#FFD400] transition-colors hover:bg-[#FFD400] hover:text-[#181818] cursor-pointer"
           >
             Full Timetable →
           </button>
         )}
       </div>
 
-      {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[700px] border-collapse text-left">
+        <table className="w-full min-w-[680px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-[#333333] text-[10px] font-bold uppercase tracking-[0.14em] text-[#999999]">
+            <tr className="border-b border-[#2c2c2c] font-mono-num text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8e8a81]">
               <th className="px-5 py-2.5">CODE</th>
               <th className="px-4 py-2.5">DESTINATION</th>
               <th className="px-4 py-2.5">PLT</th>
@@ -63,36 +61,32 @@ export function DepartureBoard({
                   onClick={() => onSelect(d)}
                   className="board-row cursor-pointer text-[13px]"
                 >
-                  <td className="px-5 py-3 font-display font-bold text-[#FFD600] tabular-nums">
+                  <td className="px-5 py-3 font-mono-num text-[12px] font-semibold text-[#FFD400]">
                     {d.code}
                   </td>
                   <td className="max-w-[340px] px-4 py-3">
                     <p className="truncate font-semibold text-white">{d.title}</p>
-                    <p className="truncate text-[11px] text-[#999999]">{d.organizer}</p>
+                    <p className="truncate text-[11px] text-[#9b968c]">{d.organizer}</p>
                   </td>
-                  <td className="px-4 py-3 font-display font-semibold text-[#F5F0E5] tabular-nums">
+                  <td className="px-4 py-3 font-mono-num text-[12px] font-semibold text-[#f5f0e5]">
                     {d.platform.replace('PLT ', '')}
                   </td>
-                  <td className="px-4 py-3 text-[12px] uppercase text-[#cccccc]">
+                  <td className="px-4 py-3 text-[12px] uppercase text-[#c7c3ba]">
                     {d.mode}
                   </td>
-                  <td className="px-4 py-3 font-display font-bold text-[#FFD600] tabular-nums whitespace-nowrap">
+                  <td className="px-4 py-3 font-display text-[16px] font-bold tracking-wide text-[#FFD400] tabular-nums whitespace-nowrap">
                     {d.deadlineLabel}
                   </td>
                   <td className="px-5 py-3 text-right whitespace-nowrap">
-                    {!d.isOpen ? (
-                      <span className="inline-block border border-[#555555] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#999999]">
-                        DEPARTED
-                      </span>
-                    ) : urgent ? (
-                      <span className="inline-block bg-[#D94135] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                        FINAL CALL
-                      </span>
-                    ) : (
-                      <span className="inline-block border border-[#FFD600] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFD600]">
-                        BOARDING
-                      </span>
-                    )}
+                    <span
+                      className={`inline-block rounded-full px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider ${
+                        urgent
+                          ? 'bg-[#C93B2B] text-white'
+                          : 'border border-[#FFD400] text-[#FFD400]'
+                      }`}
+                    >
+                      {urgent ? 'FINAL CALL' : 'BOARDING'}
+                    </span>
                   </td>
                 </tr>
               );

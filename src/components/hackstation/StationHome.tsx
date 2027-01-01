@@ -131,6 +131,7 @@ function ThumbMedia({
         src={bannerUrl}
         alt={title}
         loading={large ? 'eager' : 'lazy'}
+        fetchPriority={large ? 'high' : 'auto'}
         decoding="async"
         referrerPolicy="no-referrer"
         className="h-full w-full object-cover"
@@ -215,6 +216,17 @@ export function StationHome({
   const activeSpotIdx = featuredList.length > 0 ? spotIdx % featuredList.length : 0;
   const heroFeatured = featuredList[activeSpotIdx] || null;
   const sideFeatured = featuredList.filter((_, i) => i !== activeSpotIdx).slice(0, 3);
+
+  // Preload all spotlight banners in the background so slide rotation never flashes blank
+  useEffect(() => {
+    if (featuredList.length < 2) return;
+    const nextIdx = (activeSpotIdx + 1) % featuredList.length;
+    const nextUrl = featuredList[nextIdx]?.bannerUrl || featuredList[nextIdx]?.logoUrl;
+    if (!nextUrl) return;
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.src = nextUrl;
+  }, [activeSpotIdx, featuredList]);
 
   const cHack = useCountUp(hackathons.length);
   const cInt = useCountUp(internshipsCount);
@@ -703,8 +715,8 @@ export function StationHome({
         </div>
 
         <div className="flex flex-col gap-3.5">
-          {discoverItems.map((d) => (
-            <TicketCard key={d.id} destination={d} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
+          {discoverItems.map((d, idx) => (
+            <TicketCard key={d.id} destination={d} priority={idx < 2} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
           ))}
         </div>
       </section>

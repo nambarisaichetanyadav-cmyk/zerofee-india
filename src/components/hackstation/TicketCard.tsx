@@ -6,6 +6,7 @@ interface TicketCardProps {
   destination: Destination;
   saved: boolean;
   registered: boolean;
+  priority?: boolean;
   onToggleSave: (id: string) => void;
   onOpenDetail: (d: Destination) => void;
 }
@@ -14,6 +15,7 @@ export const TicketCard = memo(function TicketCard({
   destination: d,
   saved,
   registered,
+  priority = false,
   onToggleSave,
   onOpenDetail,
 }: TicketCardProps) {
@@ -40,7 +42,8 @@ export const TicketCard = memo(function TicketCard({
             <img
               src={d.bannerUrl!}
               alt={`${d.title} cover`}
-              loading="lazy"
+              loading={priority ? 'eager' : 'lazy'}
+              fetchPriority={priority ? 'high' : 'auto'}
               decoding="async"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
@@ -51,7 +54,7 @@ export const TicketCard = memo(function TicketCard({
               <img
                 src={d.logoUrl!}
                 alt={d.organizer}
-                loading="lazy"
+                loading={priority ? 'eager' : 'lazy'}
                 decoding="async"
                 referrerPolicy="no-referrer"
                 className="h-20 w-20 rounded-lg border border-[#2f2f2f] bg-white object-contain p-2"

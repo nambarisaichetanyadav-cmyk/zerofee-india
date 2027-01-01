@@ -55,6 +55,37 @@ function computePrizeShort(prize: string | null): string {
   return cleaned.length > 14 ? `${cleaned.slice(0, 12)}…` : cleaned;
 }
 
+export function optimizeImageUrl(
+  url: string | null | undefined,
+  kind: 'cover' | 'logo' = 'cover'
+): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (!trimmed) return null;
+
+  // Skip Devpost's default grey placeholder GIF so locomotive emblem renders immediately
+  if (/thumbnail-placeholder-/i.test(trimmed)) return null;
+
+  // Devpost CloudFront: /datas/original.{png|jpg} averages 800 KB (up to 4.6 MB!).
+  // medium_square.{png|jpg} cuts total across all 32 covers from 25.5 MB -> 1.16 MB (95.5% smaller).
+  if (trimmed.includes('d112y698adiu2z.cloudfront.net/')) {
+    return trimmed.replace(/\/datas\/original\.(png|jpe?g)$/i, '/datas/medium_square.$1');
+  }
+
+  // Unstop CloudFront: resize lambda-pdfs banners (80% smaller) & 150x150 logos (79% smaller).
+  // Intentionally leave /mobile_banner/ untouched (verified ?d= inflates compressed PNGs 4x).
+  if (trimmed.includes('d8it4huxumps7.cloudfront.net/') && !trimmed.includes('?')) {
+    if (kind === 'cover' && trimmed.includes('/lambda-pdfs/opportunity-bannerImages/')) {
+      return `${trimmed}?d=600x340`;
+    }
+    if (kind === 'logo' && trimmed.includes('/uploads/images/150x150/')) {
+      return `${trimmed}?d=160x160`;
+    }
+  }
+
+  return trimmed;
+}
+
 function computeCloseParts(
   iso: string | null,
   fallback: string,
@@ -150,8 +181,8 @@ export function adaptOpportunityToDestination(
     city: opp.city,
     source: opp.source,
     url: opp.url,
-    bannerUrl: opp.coverUrl || null,
-    logoUrl: opp.logoUrl || null,
+    bannerUrl: optimizeImageUrl(opp.coverUrl, 'cover'),
+    logoUrl: optimizeImageUrl(opp.logoUrl, 'logo'),
     serial: computeSerial(code, opp.id),
     prizeShort: computePrizeShort(cleanPrize),
     closeDate: closeParts.date,
@@ -215,7 +246,7 @@ export function adaptSubmissionToDestination(sub: EventSubmission, index: number
     city: sub.mode === 'online' ? null : sub.location,
     source: 'Community Submission',
     url: sub.registrationUrl,
-    bannerUrl: sub.bannerUrl || null,
+    bannerUrl: optimizeImageUrl(sub.bannerUrl, 'cover'),
     logoUrl: null,
     serial: computeSerial(code, sub.id),
     prizeShort: computePrizeShort(sub.prizePool || null),

@@ -246,8 +246,8 @@ export function HackathonsView({
           ) : (
             <>
               <div className="flex flex-col gap-3.5">
-                {filtered.slice(0, visible).map((d) => (
-                  <TicketCard key={d.id} destination={d} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
+                {filtered.slice(0, visible).map((d, idx) => (
+                  <TicketCard key={d.id} destination={d} priority={idx < 3} saved={savedIds.has(d.id)} registered={registeredIds.has(d.id)} onToggleSave={onToggleSave} onOpenDetail={onOpenDetail} />
                 ))}
               </div>
               {visible < filtered.length && (

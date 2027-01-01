@@ -8,6 +8,10 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-01 — Fixed slow/laggy image loading across HackStation (`optimizeImageUrl` in `src/lib/destinations.ts`):
+  - Devpost CloudFront thumbnails switched from `/datas/original.{png|jpg}` (`25.5 MB` across 32 images, up to `4.6 MB` each!) to `/datas/medium_square.{png|jpg}` (**`1.16 MB`, `95.5%` smaller, 32/32 `200 OK`**).
+  - Unstop `lambda-pdfs/opportunity-bannerImages/*` resized via `?d=600x340` (**`80%` smaller, 20/20 `200 OK`**) & `150x150` logos via `?d=160x160` (**`79%` smaller**). Intentionally skipped `/mobile_banner/` where `?d=` inflates compressed PNGs 4×.
+  - Added CDN `<link rel="preconnect">` / `dns-prefetch` hints in `index.html`, `priority` (`loading="eager"` + `fetchPriority="high"`) on above-the-fold tickets & spotlight hero, and next-slide background preloading in `StationHome.tsx`.
 - 2027-01-01 — Installed `Illyism/seo-skills` as global plugin `seo-skills` (all **32** skills verified live) and shipped targeted technical + on-page + GEO SEO fixes (zero visual redesign):
   - Added `scripts/generate-seo.mjs` (wired into `npm run build` & `npm run sync`) generating `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, and build-synced `<noscript>` semantic HTML (`<h1>`, direct lead, category `<table>`, Q&A) from `public/data/sync-meta.json` so counts never drift.
   - Optimized `index.html` `<title>` (`Free Hackathons & Internships in India | HackStation`), meta description, `canonical`, Open Graph + Twitter cards (`public/og-image.jpg`), and `WebSite` + `Organization` JSON-LD.

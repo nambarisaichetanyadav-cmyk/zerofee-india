@@ -72,14 +72,12 @@ export function optimizeImageUrl(
     return trimmed.replace(/\/datas\/original\.(png|jpe?g)$/i, '/datas/medium_square.$1');
   }
 
-  // Unstop CloudFront: resize lambda-pdfs banners (80% smaller) & 150x150 logos (79% smaller).
-  // Intentionally leave /mobile_banner/ untouched (verified ?d= inflates compressed PNGs 4x).
+  // Unstop CloudFront: resize lambda-pdfs banners (80% smaller).
+  // Intentionally leave /mobile_banner/ untouched (verified ?d= inflates compressed PNGs 4x)
+  // and leave /150x150/ logos untouched (verified ?d=160x160 returns 503 text/html on extension-less IDs).
   if (trimmed.includes('d8it4huxumps7.cloudfront.net/') && !trimmed.includes('?')) {
     if (kind === 'cover' && trimmed.includes('/lambda-pdfs/opportunity-bannerImages/')) {
       return `${trimmed}?d=600x340`;
-    }
-    if (kind === 'logo' && trimmed.includes('/uploads/images/150x150/')) {
-      return `${trimmed}?d=160x160`;
     }
   }
 

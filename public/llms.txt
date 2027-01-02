@@ -2,29 +2,29 @@
 
 > HackStation is a free-only (₹0 entry fee) railway-themed discovery and team-matching platform for hackathons, internships, quizzes, coding contests, and fellowships in India and online.
 
-## Live Verified Inventory (updated 2027-01-01)
+## Live Verified Inventory (updated 2027-01-02)
 
-- Total verified ₹0 free opportunities: 750
-- Paid listings automatically blocked: 85
-- Hackathons: 287
-- Internships: 286
+- Total verified ₹0 free opportunities: 763
+- Paid listings automatically blocked: 79
+- Hackathons: 290
+- Internships: 289
 - Quizzes: 93
-- Competitions / Coding Contests: 81
+- Competitions / Coding Contests: 88
 - Fellowships: 3
-- Modes: 457 online, 215 in-person, 78 hybrid
+- Modes: 455 online, 228 in-person, 80 hybrid
 
 ## Trusted Sources Synced Daily
 
-- Unstop (formerly Dare2Compete): 571 verified free listings
-- Internshala: 90 verified free listings
-- Devpost: 34 verified free listings
+- Unstop (formerly Dare2Compete): 583 verified free listings
+- Internshala: 89 verified free listings
+- Devpost: 33 verified free listings
 - Devfolio: 30 verified free listings
 - AtCoder: 8 verified free listings
+- Arbeitnow: 6 verified free listings
 - HackerEarth: 5 verified free listings
 - LeetCode: 4 verified free listings
-- Arbeitnow: 4 verified free listings
 - Codeforces: 3 verified free listings
-- CodeChef: 1 verified free listing
+- CodeChef: 2 verified free listings
 
 ## Key Policies
 

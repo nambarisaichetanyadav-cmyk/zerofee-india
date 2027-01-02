@@ -146,34 +146,25 @@ export function DestinationDetailModal({
                     </span>
                   </div>
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-between bg-[#121212] px-4 py-3 text-center">
-                    <div>
-                      <p className="font-mono-num text-[9px] uppercase tracking-[0.26em] text-[#a3a3a3]">
-                        ── RAILWAY ──
+                  <div className="flex h-full w-full flex-col items-center justify-between bg-[#121212] px-4 py-4 text-center">
+                    <div className="flex w-full items-center justify-between font-mono-num text-[9px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                      <span>P{pltNum}</span>
+                      <span className="text-[#FFD400]">{d.kind}</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-xl border-2 border-[#FFD400] bg-[#0a0a0a] font-display text-[30px] font-extrabold leading-none tracking-wide text-[#FFD400]">
+                        {d.source.slice(0, 2).toUpperCase()}
+                      </div>
+                      <p className="font-display text-[18px] font-extrabold uppercase leading-none tracking-[0.08em] text-white">
+                        {d.source}
                       </p>
-                      <p className="mt-0.5 font-display text-[22px] font-extrabold uppercase tracking-[0.08em] text-[#FFD400] leading-none">
-                        HACKSTATION
-                      </p>
-                      <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-[#d4d4d4]">
-                        {d.kind}
+                      <p className="line-clamp-1 max-w-[220px] text-[11px] font-medium text-[#a3a3a3]">
+                        {d.organizer}
                       </p>
                     </div>
-                    <svg viewBox="0 0 180 56" className="h-12 w-36 text-[#FFD400]" fill="currentColor" aria-hidden="true">
-                      <rect x="20" y="16" width="38" height="24" rx="2" />
-                      <rect x="26" y="21" width="12" height="9" fill="#121212" />
-                      <rect x="42" y="21" width="10" height="9" fill="#121212" />
-                      <rect x="58" y="20" width="76" height="20" />
-                      <rect x="116" y="6" width="12" height="16" />
-                      <polygon points="113,6 131,6 128,10 116,10" />
-                      <rect x="86" y="13" width="16" height="8" rx="4" />
-                      <polygon points="134,26 154,40 134,40" />
-                      <circle cx="38" cy="45" r="8" fill="#121212" stroke="currentColor" strokeWidth="2.5" />
-                      <circle cx="62" cy="45" r="8" fill="#121212" stroke="currentColor" strokeWidth="2.5" />
-                      <circle cx="86" cy="45" r="8" fill="#121212" stroke="currentColor" strokeWidth="2.5" />
-                      <circle cx="110" cy="46" r="6" fill="#121212" stroke="currentColor" strokeWidth="2" />
-                      <circle cx="126" cy="46" r="6" fill="#121212" stroke="currentColor" strokeWidth="2" />
-                      <line x1="12" y1="53" x2="168" y2="53" stroke="currentColor" strokeWidth="2" />
-                    </svg>
+                    <div className="w-full border-t border-dashed border-[#333333] pt-2 font-mono-num text-[9px] uppercase tracking-[0.22em] text-[#FFD400]">
+                      ₹0 FREE · VERIFIED
+                    </div>
                   </div>
                 )}
                 <span

@@ -8,6 +8,11 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-02 — Fixed broken/missing images across hackathons, internships, and quizzes:
+  - Removed `?d=160x160` on Unstop `150x150` logos (caused `503 text/html` → `ERR_BLOCKED_BY_ORB` on extension-less IDs; all 4 now return `200 OK`).
+  - Added `useEffect` reset for `bannerFailed`/`logoFailed` inside `TicketCard.tsx` when image URLs change after live API merge.
+  - Replaced generic locomotive placeholder for non-cover portals (`Internshala`, `Codeforces`, `LeetCode`, `CodeChef`, `AtCoder`, `Arbeitnow`) with crisp portal-monogram railway poster cards (`IN`, `CF`, `LC`, `CC`, `AC`, `AB`).
+  - Raised `enrichUnstopCovers` CLI cap (`200` → `400`) and refreshed `public/data/opportunities.json` so newly added hackathons, quizzes, and competitions ship with official cover banners.
 - 2027-01-02 — Fixed 6 desktop & mobile UI design defects found in live `1440×900` + `390×844` audit:
   - Raised sticky `<header>` to `z-50` with opaque backdrop shadow so scrolled content never bleeds above the yellow dashed rail trim.
   - Locked vintage tri-panel ticket cover panel height (`sm:h-[224px]`) so Devpost square thumbnails match Unstop/AtCoder cards uniformly with zero middle-ledger black void; moved `OPEN`/`FINAL CALL`/`REGISTERED` pill beside `Nº.` serial so 100% of poster artwork stays unobstructed; relaxed `prizeShort` truncation to 20 chars.

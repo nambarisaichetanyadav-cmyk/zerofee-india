@@ -1,46 +1,97 @@
 {
-  "lastSyncedIso": "2027-01-01T12:07:16.439Z",
-  "nextScheduledUtc": "2027-01-02T00:00:00.000Z",
+  "lastSyncedIso": "2027-01-02T10:17:28.236Z",
+  "nextScheduledUtc": "2027-01-03T00:00:00.000Z",
   "scheduleLabel": "Daily at 05:30 IST (00:00 UTC) + auto-prune on visit",
-  "totalFreeOpportunities": 750,
-  "totalPaidFilteredOut": 85,
-  "prunedExpiredCount": 0,
-  "prunedSamples": [],
+  "totalFreeOpportunities": 763,
+  "totalPaidFilteredOut": 79,
+  "prunedExpiredCount": 4,
+  "prunedSamples": [
+    {
+      "title": "InnovArt 2027: Art and Technology Hack Day",
+      "source": "Devpost",
+      "reason": "Submission window ended"
+    },
+    {
+      "title": "Dev Winter of Creativity",
+      "source": "Devpost",
+      "reason": "Submission window ended"
+    },
+    {
+      "title": "Espresso - 100 Day DSA Challenge",
+      "source": "Unstop",
+      "reason": "Auto-deleted after registration closed"
+    },
+    {
+      "title": "Inner Circle Hack '26",
+      "source": "Unstop",
+      "reason": "Auto-deleted after registration closed"
+    },
+    {
+      "title": "Incursion of Coders — 8-Hour Build Hackathon",
+      "source": "Unstop",
+      "reason": "Auto-deleted after registration closed"
+    },
+    {
+      "title": "Anime Quiz",
+      "source": "Unstop",
+      "reason": "Auto-deleted after registration closed"
+    },
+    {
+      "title": "InnovArt 2027: Art and Technology Hack Day",
+      "source": "Devpost",
+      "reason": "Auto-deleted after registration closed"
+    },
+    {
+      "title": "Dev Winter of Creativity",
+      "source": "Devpost",
+      "reason": "Auto-deleted after registration closed"
+    },
+    {
+      "title": "Beyond Tomorrow Summit Chapter 2",
+      "source": "Unstop",
+      "reason": "Auto-deleted after registration closed"
+    },
+    {
+      "title": "Cyber Security Quiz 2027",
+      "source": "Unstop",
+      "reason": "Auto-deleted after registration closed"
+    }
+  ],
   "aiMode": "heuristic",
-  "aiAuditedCount": 750,
+  "aiAuditedCount": 763,
   "aiFlaggedPaidCount": 0,
   "aiNote": "Rule-based ₹0 fee & completed-deadline auto-deletion active (add GEMINI_API_KEY in Vercel env for LLM deep-audit)",
   "byCategory": {
-    "hackathon": 287,
-    "internship": 286,
+    "hackathon": 290,
+    "internship": 289,
     "quiz": 93,
-    "competition": 81,
+    "competition": 88,
     "fellowship": 3
   },
   "byMode": {
-    "online": 457,
-    "offline": 215,
-    "hybrid": 78
+    "online": 455,
+    "offline": 228,
+    "hybrid": 80
   },
   "bySource": {
-    "Unstop": 571,
-    "Devpost": 34,
     "AtCoder": 8,
+    "Unstop": 583,
     "LeetCode": 4,
     "Devfolio": 30,
+    "Devpost": 33,
+    "CodeChef": 2,
     "Codeforces": 3,
-    "CodeChef": 1,
     "HackerEarth": 5,
-    "Internshala": 90,
-    "Arbeitnow": 4
+    "Internshala": 89,
+    "Arbeitnow": 6
   },
   "sourceReports": [
     {
       "source": "Unstop",
       "status": "ok",
-      "fetchedCount": 723,
-      "keptFreeCount": 640,
-      "rejectedPaidCount": 83,
+      "fetchedCount": 720,
+      "keptFreeCount": 643,
+      "rejectedPaidCount": 77,
       "rejectedClosedOrInvalid": 0,
       "note": "Unstop (formerly Dare2Compete): hackathons, internships, quizzes, competitions & scholarships"
     },
@@ -56,10 +107,10 @@
     {
       "source": "Devpost",
       "status": "ok",
-      "fetchedCount": 34,
-      "keptFreeCount": 34,
+      "fetchedCount": 37,
+      "keptFreeCount": 33,
       "rejectedPaidCount": 0,
-      "rejectedClosedOrInvalid": 0,
+      "rejectedClosedOrInvalid": 4,
       "note": "Open-to-public global online hackathons"
     },
     {
@@ -83,8 +134,8 @@
     {
       "source": "CodeChef",
       "status": "ok",
-      "fetchedCount": 1,
-      "keptFreeCount": 1,
+      "fetchedCount": 2,
+      "keptFreeCount": 2,
       "rejectedPaidCount": 0,
       "rejectedClosedOrInvalid": 0,
       "note": "Upcoming free rated Starters & contests"
@@ -128,8 +179,8 @@
     {
       "source": "Arbeitnow",
       "status": "ok",
-      "fetchedCount": 4,
-      "keptFreeCount": 4,
+      "fetchedCount": 6,
+      "keptFreeCount": 6,
       "rejectedPaidCount": 0,
       "rejectedClosedOrInvalid": 0,
       "note": "Open international & remote internships"
@@ -137,10 +188,10 @@
   ],
   "rejectedPaidSamples": [
     {
-      "title": "HackXelerate ’27 – National Level 24-Hour Hackathon",
+      "title": "Hack With Mumbai 4.0",
       "source": "Unstop",
       "category": "hackathon",
-      "reason": "Mentions non-zero registration fee"
+      "reason": "Marked isPaid=true on Unstop"
     },
     {
       "title": "Turbo Horizon 1.0",
@@ -149,7 +200,7 @@
       "reason": "Marked isPaid=true on Unstop"
     },
     {
-      "title": "Navonmesh 27",
+      "title": "Navonmesh 2027 National Level 24 Hours Hackathon",
       "source": "Unstop",
       "category": "hackathon",
       "reason": "Mentions non-zero registration fee"
@@ -159,6 +210,12 @@
       "source": "Unstop",
       "category": "hackathon",
       "reason": "Marked isPaid=true on Unstop"
+    },
+    {
+      "title": "HackXelerate ’27 – National Level 24-Hour Hackathon",
+      "source": "Unstop",
+      "category": "hackathon",
+      "reason": "Mentions non-zero registration fee"
     },
     {
       "title": "ARONEX 1.0 – 24 Hours National Level Hackathon",
@@ -177,12 +234,6 @@
       "source": "Unstop",
       "category": "hackathon",
       "reason": "Mentions non-zero registration fee"
-    },
-    {
-      "title": "QUESTCON CTF 27",
-      "source": "Unstop",
-      "category": "hackathon",
-      "reason": "Marked isPaid=true on Unstop"
     },
     {
       "title": "Winter of Code 6.0",

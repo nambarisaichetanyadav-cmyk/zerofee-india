@@ -8,6 +8,11 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-02 — Fixed 6 desktop & mobile UI design defects found in live `1440×900` + `390×844` audit:
+  - Raised sticky `<header>` to `z-50` with opaque backdrop shadow so scrolled content never bleeds above the yellow dashed rail trim.
+  - Locked vintage tri-panel ticket cover panel height (`sm:h-[224px]`) so Devpost square thumbnails match Unstop/AtCoder cards uniformly with zero middle-ledger black void; moved `OPEN`/`FINAL CALL`/`REGISTERED` pill beside `Nº.` serial so 100% of poster artwork stays unobstructed; relaxed `prizeShort` truncation to 20 chars.
+  - Lifted Choo mascot cleanly above `Station Status` hazard hatch (`-top-[58px]`) and shortened hero search placeholder so it never clips on `390px` mobile.
+  - Added stacked mobile departure rows (`md:hidden`) inside `DepartureBoard.tsx` (zero horizontal clipping on mobile), removed redundant `Pune ×` chip in `NearbySection.tsx` + single scrollable category row on mobile, and upgraded mobile footer to a compact 2-column grid with higher-contrast metadata (`#b5b0a5`/`#a3a3a3`).
 - 2027-01-02 — Installed `anomalyco/blood` (`blood` skill + refs/examples) as global plugin `blood` and applied Blood-inspired editorial engineering polish (strict Black `#0A0A0A` / Yellow `#FFD400` / White `#FFFFFF` preserved):
   - Inline inverted yellow mono stamp chips (`.hs-stamp-chip`) in hero subtitle (`₹0 Free`, `Internships`, `Quizzes`, `Contests`) and `Ctrl K` Quick jump hint beside hero CTAs.
   - Crisp `135deg` diagonal railway caution hatch (`.hs-hazard-bar` on `Station Status` header & `.hs-hazard-strip-thin` on urgent `FINAL CALL` tickets), `contain: layout paint` on ticker/status, `-webkit-tap-highlight-color: transparent`, and `<select>` vertical baseline alignment fix in `NearbySection.tsx`.

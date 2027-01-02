@@ -403,7 +403,7 @@ export function StationHome({
                     onFocus={() => setSearchFocused(true)}
                     onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by name, technology, organizer, or city…"
+                    placeholder="Search hackathons, skills, cities…"
                     aria-label="Universal station search"
                     className="h-12 w-full bg-transparent px-3 text-[14px] text-white placeholder:text-[#737373] focus:outline-none"
                   />
@@ -482,7 +482,7 @@ export function StationHome({
 
             {/* Station Status Board with Choo mascot peeking warmly */}
             <div className="relative lg:col-span-4">
-              <div className="pointer-events-none absolute -top-11 right-4 z-10 hidden sm:block">
+              <div className="pointer-events-none absolute -top-[58px] right-4 z-10 hidden sm:block">
                 <ChooMascot size={62} mood="wave" className="hs-bob" label="Choo waving hello" />
               </div>
               <div className="overflow-hidden rounded-xl border border-[#2f2f2f] bg-[#141414]" style={{ contain: 'layout paint' }}>

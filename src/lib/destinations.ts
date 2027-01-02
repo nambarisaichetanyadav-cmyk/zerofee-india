@@ -52,7 +52,7 @@ function computePrizeShort(prize: string | null): string {
     if (n >= 1000) return `$${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
     return `$${n}`;
   }
-  return cleaned.length > 14 ? `${cleaned.slice(0, 12)}…` : cleaned;
+  return cleaned.length > 20 ? `${cleaned.slice(0, 18)}…` : cleaned;
 }
 
 export function optimizeImageUrl(

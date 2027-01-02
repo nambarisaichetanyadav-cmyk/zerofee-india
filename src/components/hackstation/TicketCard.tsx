@@ -38,8 +38,8 @@ export const TicketCard = memo(function TicketCard({
         <span className="hs-hazard-strip-thin pointer-events-none absolute inset-x-0 top-0 z-[2]" aria-hidden="true" />
       )}
 
-      {/* PANEL 1: Left Cover Artwork / Vintage Locomotive Fallback */}
-      <div className="relative h-[168px] w-full shrink-0 overflow-hidden bg-[#101010] p-3 sm:h-auto sm:w-[270px] md:w-[300px]">
+      {/* PANEL 1: Left Cover Artwork / Vintage Locomotive Fallback (uniform height across all portals) */}
+      <div className="relative h-[168px] w-full shrink-0 overflow-hidden bg-[#101010] p-3 sm:h-[224px] sm:w-[270px] md:w-[300px]">
         <div className="relative h-full w-full overflow-hidden border border-[#2f2f2f] bg-[#141414]">
           {showCover ? (
             <img
@@ -100,16 +100,6 @@ export const TicketCard = memo(function TicketCard({
             </div>
           )}
 
-          {/* Top-left subtle stamp badge */}
-          <span
-            className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded px-2 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider ${
-              d.isUrgent
-                ? 'bg-[#FFD400] text-[#0a0a0a]'
-                : 'border border-[#333333] bg-[#0a0a0a]/90 text-white'
-            }`}
-          >
-            {registered ? 'Registered' : d.isUrgent ? 'Final Call' : 'Open'}
-          </span>
         </div>
       </div>
 
@@ -139,9 +129,22 @@ export const TicketCard = memo(function TicketCard({
             </button>
           </div>
 
-          {/* Signature inverted Nº. serial strip */}
-          <div className="mt-1.5 inline-block bg-[#242424] px-2.5 py-0.5 font-mono-num text-[11px] font-semibold tracking-[0.12em] text-[#FFD400]">
-            {fullSerial}
+          {/* Signature inverted Nº. serial strip + unobtrusive status pill (keeps poster art 100% clear) */}
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <span className="inline-block bg-[#242424] px-2.5 py-0.5 font-mono-num text-[11px] font-semibold tracking-[0.12em] text-[#FFD400]">
+              {fullSerial}
+            </span>
+            <span
+              className={`inline-flex items-center rounded px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider ${
+                registered
+                  ? 'bg-white text-[#0a0a0a]'
+                  : d.isUrgent
+                    ? 'bg-[#FFD400] text-[#0a0a0a]'
+                    : 'border border-[#333333] bg-[#141414] text-[#d4d4d4]'
+              }`}
+            >
+              {registered ? 'Registered' : d.isUrgent ? 'Final Call' : 'Open'}
+            </span>
           </div>
 
           {/* Zone / Platform BIG stamp + Mode / Organizer */}

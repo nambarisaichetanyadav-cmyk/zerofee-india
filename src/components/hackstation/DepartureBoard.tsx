@@ -40,7 +40,49 @@ export function DepartureBoard({
         )}
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mobile stacked departure rows (zero horizontal scroll clipping) */}
+      <div className="divide-y divide-[#242424] md:hidden">
+        {destinations.map((d) => {
+          const urgent = /TODAY|TMRW|IN [12]D/i.test(d.deadlineLabel);
+          return (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => onSelect(d)}
+              className="flex w-full flex-col gap-1.5 px-4 py-3 text-left transition-colors hover:bg-[#1f1f1f] cursor-pointer"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-mono-num text-[11px]">
+                  <span className="font-semibold text-[#FFD400]">{d.code}</span>
+                  <span className="text-[#525252]">•</span>
+                  <span className="text-[#d4d4d4]">P{d.platform.replace('PLT ', '')}</span>
+                  <span className="text-[#525252]">•</span>
+                  <span className="uppercase text-[#a3a3a3]">{d.mode}</span>
+                </div>
+                <span
+                  className={`inline-block shrink-0 rounded-full px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider ${
+                    urgent ? 'bg-[#C93B2B] text-white' : 'border border-[#FFD400] text-[#FFD400]'
+                  }`}
+                >
+                  {urgent ? 'FINAL CALL' : 'BOARDING'}
+                </span>
+              </div>
+              <p className="line-clamp-2 text-[14px] font-semibold leading-snug text-white">
+                {d.title}
+              </p>
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="truncate text-[#a3a3a3]">{d.organizer}</span>
+                <span className="shrink-0 font-display text-[14px] font-bold tracking-wide text-[#FFD400] tabular-nums">
+                  {d.deadlineLabel}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Desktop semantic table */}
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[680px] border-collapse text-left">
           <caption className="sr-only">
             {title} — {subtitle}

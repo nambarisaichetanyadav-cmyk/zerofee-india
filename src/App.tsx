@@ -961,8 +961,8 @@ export function App() {
         <div className="rail-track-divider" aria-hidden="true" />
         <footer className="bg-[#0a0a0a] text-white">
           <div className="station-container py-12">
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-              <div className="md:col-span-4">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-12 md:gap-8">
+              <div className="col-span-2 md:col-span-4">
                 <div className="inline-flex items-center rounded-md border-2 border-[#FFD400] px-3 py-1.5">
                   <span className="font-display text-[22px] font-extrabold uppercase leading-none text-white">
                     HACK
@@ -1081,10 +1081,10 @@ export function App() {
                     </button>
                   </li>
                   <li>
-                    <span className="text-[12px] text-[#8e8a81]">₹0 Free Enforced</span>
+                    <span className="text-[12px] text-[#b5b0a5]">₹0 Free Enforced</span>
                   </li>
                   {syncedAt && (
-                    <li className="pt-1 font-mono-num text-[11px] text-[#8e8a81]">
+                    <li className="pt-1 font-mono-num text-[11px] text-[#b5b0a5]">
                       Synced {new Date(syncedAt).toLocaleDateString('en-IN')}
                     </li>
                   )}
@@ -1094,11 +1094,11 @@ export function App() {
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#202020] pt-5">
               <div className="flex items-center gap-3">
                 <ChooMascot size={42} mood="happy" />
-                <p className="text-[12px] text-[#a3a3a3]">
+                <p className="text-[12px] text-[#c7c3ba]">
                   Made for dreamers &amp; late-night builders — <span className="font-semibold text-[#FFD400]">every train departs free (₹0)</span>.
                 </p>
               </div>
-              <p className="font-mono-num text-[11px] text-[#737373]">
+              <p className="font-mono-num text-[11px] text-[#a3a3a3]">
                 ALL ABOARD · HACKSTATION CENTRAL
               </p>
             </div>

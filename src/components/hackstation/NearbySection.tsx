@@ -173,14 +173,14 @@ export function NearbySection({
             ))}
           </div>
 
-          {userLoc && (
+          {userLoc?.source === 'gps' && (
             <button
               type="button"
               onClick={() => handleSelectCity('')}
               className="ml-auto inline-flex items-center gap-1 rounded-full border border-[#333333] px-3 py-1.5 text-[11px] font-semibold text-[#d4d4d4] hover:border-[#FFD400] hover:text-[#FFD400] cursor-pointer"
             >
               <MapPin className="h-3 w-3 text-[#FFD400]" aria-hidden="true" />
-              <span>{userLoc.label}</span>
+              <span>{userLoc.label} (GPS)</span>
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
           )}
@@ -216,8 +216,8 @@ export function NearbySection({
           </div>
         ) : (
           <>
-            {/* Category tabs for nearby matches */}
-            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#242424] pt-4">
+            {/* Category tabs for nearby matches (single scrollable row on mobile) */}
+            <div className="thin-scroll mt-4 flex flex-nowrap gap-1.5 overflow-x-auto border-t border-[#242424] pb-1 pt-4 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {(
                 [
                   ['all', 'All Nearby', counts.all],
@@ -231,7 +231,7 @@ export function NearbySection({
                   key={id}
                   type="button"
                   onClick={() => setTab(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-display text-[12px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 font-display text-[12px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
                     tab === id
                       ? 'border-[#FFD400] bg-[#FFD400] text-[#0a0a0a]'
                       : 'border-[#303030] bg-[#1a1a1a] text-[#d4d4d4] hover:border-[#FFD400]'

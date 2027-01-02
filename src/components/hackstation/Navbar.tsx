@@ -40,7 +40,7 @@ export function Navbar({
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0a0a0a] text-white">
+    <header className="sticky top-0 z-50 bg-[#0a0a0a] text-white shadow-[0_6px_18px_rgba(0,0,0,0.45)]">
       <div className="station-container flex h-16 items-center justify-between gap-3">
         {/* Signature yellow-outlined station logo plaque */}
         <button

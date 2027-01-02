@@ -82,6 +82,9 @@ export interface TravelPass {
   name: string;
   avatarUrl: string;
   college: string;
+  branch?: string;
+  year?: string;
+  rollNumber?: string;
   location: string;
   bio: string;
   skills: string[];
@@ -109,6 +112,7 @@ export interface Crew {
   hackathonId: string | null;
   hackathonTitle: string;
   requiredSkills: string[];
+  preferredBranches?: string[];
   maxSize: number;
   visibility: 'public' | 'invite_only';
   ownerId: string;
@@ -186,5 +190,6 @@ export interface MatchResult {
   complementarySkills: string[];
   sharedInterests: string[];
   sharedThemes: string[];
+  isCrossBranch?: boolean;
   reasons: string[];
 }

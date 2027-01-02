@@ -376,9 +376,14 @@ export function StationHome({
         <div className="station-container py-9 sm:py-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
-              <div className="hs-reveal inline-flex items-center gap-2 rounded-full border border-[#FFD400]/50 bg-[#141414] px-3 py-1 font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#FFD400]">
-                <span className="hs-signal-lamp h-2 w-2 rounded-full bg-[#FFD400]" aria-hidden="true" />
-                <span>{destinations.length} Free (₹0) Live Opportunities</span>
+              <div className="hs-reveal flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#FFD400]/50 bg-[#141414] px-3 py-1 font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[#FFD400]">
+                  <span className="hs-signal-lamp h-2 w-2 rounded-full bg-[#FFD400]" aria-hidden="true" />
+                  <span>{destinations.length} Free (₹0) Live Opportunities</span>
+                </div>
+                <span className="inline-flex items-center rounded-full border border-[#333333] bg-[#141414] px-3 py-1 font-mono-num text-[10px] font-bold uppercase tracking-wider text-white">
+                  MVGR Students · @mvgrce.edu.in
+                </span>
               </div>
 
               <h1 className="hs-reveal-2 mt-4 font-display text-[44px] font-extrabold uppercase leading-[0.94] tracking-tight text-white sm:text-[58px] lg:text-[66px]">
@@ -832,15 +837,15 @@ export function StationHome({
               <div>
                 <p className="inline-flex items-center gap-1.5 font-ui text-[15px] font-bold text-white">
                   <Sparkles className="h-4 w-4 text-[#FFD400]" aria-hidden="true" />
-                  Zero fake profiles on this station
+                  MVGR Cross-Branch Teams · @mvgrce.edu.in
                 </p>
                 <p className="mt-1 max-w-xl text-[13px] text-[#a3a3a3]">
-                  Every Travel Pass belongs to a real builder. Issue yours and Choo will help you match with complementary teammates.
+                  Sign in with your MVGR university email to team up across CSE, CSM, CSD, ECE, EEE, MECH, CIVIL, CHEM, IT &amp; MBA — zero fake profiles.
                 </p>
               </div>
             </div>
             <button type="button" onClick={onOpenAuth} className="rail-btn-primary mt-4 h-10 shrink-0 px-5 text-[12px] uppercase tracking-wider sm:mt-0 cursor-pointer">
-              Issue Travel Pass
+              Sign In (@mvgrce.edu.in)
             </button>
           </div>
         ) : (

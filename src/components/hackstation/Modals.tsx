@@ -1,6 +1,13 @@
 import { useState } from 'react';
-import { Bell, X } from 'lucide-react';
-import { isSupabaseConfigured } from '../../lib/supabase';
+import { Bell, ShieldCheck, X } from 'lucide-react';
+import { SignIn, SignUp } from '@clerk/clerk-react';
+import {
+  MVGR_BRANCHES,
+  MVGR_DOMAIN,
+  MVGR_YEARS,
+  isClerkConfigured,
+  isMvgrEmail,
+} from '../../lib/mvgr';
 import type {
   DestinationKind,
   EventSubmission,
@@ -12,7 +19,13 @@ import type {
 interface AuthModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmitAuth: (mode: 'signin' | 'signup', email: string, password: string, name: string) => Promise<string | null>;
+  onSubmitAuth: (
+    mode: 'signin' | 'signup',
+    email: string,
+    password: string,
+    name: string,
+    meta?: { branch: string; year: string }
+  ) => Promise<string | null>;
 }
 
 export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
@@ -20,6 +33,8 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [branch, setBranch] = useState<string>('CSE');
+  const [year, setYear] = useState<string>('2nd Year');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -27,66 +42,129 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!email.trim() || password.length < 6) {
+    const cleanedEmail = email.trim().toLowerCase();
+    if (!cleanedEmail || password.length < 6) {
       setError('Enter a valid email and password (6+ characters).');
       return;
     }
+    if (!isMvgrEmail(cleanedEmail)) {
+      setError(`MVGR College students only — please sign in with your @${MVGR_DOMAIN} university email.`);
+      return;
+    }
     if (mode === 'signup' && !name.trim()) {
-      setError('Enter your name for your Travel Pass.');
+      setError('Enter your name for your MVGR Travel Pass.');
       return;
     }
     setBusy(true);
     setError(null);
-    const errMsg = await onSubmitAuth(mode, email.trim(), password, name.trim());
+    const errMsg = await onSubmitAuth(
+      mode,
+      cleanedEmail,
+      password,
+      name.trim(),
+      mode === 'signup' ? { branch, year } : undefined
+    );
     setBusy(false);
     if (errMsg) setError(errMsg);
     else onClose();
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md border-2 border-[#2f2f2f] bg-[#0a0a0a] text-white">
-        <div className="flex items-center justify-between border-b-2 border-[#FFD400] bg-[#1c1c1c] px-5 py-4 text-white">
-          <h2 className="font-display text-[18px] font-bold uppercase text-[#FFD400]">
-            {mode === 'signup' ? 'Issue Your Travel Pass' : 'Board HackStation'}
-          </h2>
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true">
+      <div className="w-full max-w-md overflow-hidden rounded-xl border-2 border-[#2f2f2f] bg-[#0a0a0a] text-white">
+        <div className="flex items-center justify-between border-b-2 border-[#FFD400] bg-[#1c1c1c] px-5 py-4">
+          <div>
+            <p className="inline-flex items-center gap-1 font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#FFD400]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              MVGR Exclusive · @{MVGR_DOMAIN}
+            </p>
+            <h2 className="mt-0.5 font-display text-[20px] font-bold uppercase text-white">
+              {mode === 'signup' ? 'Issue MVGR Travel Pass' : 'MVGR Student Sign In'}
+            </h2>
+          </div>
           <button type="button" onClick={onClose} className="text-white hover:text-[#FFD400] cursor-pointer" aria-label="Close auth modal">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-[13px]">
-          {!isSupabaseConfigured && (
-            <p className="border-2 border-[#2f2f2f] bg-[#FFD400] px-3 py-2 text-[11px] font-semibold text-[#0a0a0a]">
-              Local session mode active — add Supabase env vars to sync across users &amp; devices.
+        {isClerkConfigured ? (
+          <div className="max-h-[82dvh] overflow-y-auto p-4 thin-scroll">
+            <p className="mb-3 rounded-lg border border-[#FFD400]/40 bg-[#FFD400]/10 px-3 py-2 text-[11px] font-semibold text-[#FFD400]">
+              Use your official <strong>@{MVGR_DOMAIN}</strong> university email to create teams and invite classmates across branches.
             </p>
-          )}
-          {mode === 'signup' && (
-            <div>
-              <label className="mb-1 block text-[11px] font-bold uppercase">Full Name</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-3 text-white" />
+            <div className="flex justify-center">
+              {mode === 'signup' ? (
+                <SignUp routing="virtual" />
+              ) : (
+                <SignIn routing="virtual" />
+              )}
             </div>
-          )}
-          <div>
-            <label className="mb-1 block text-[11px] font-bold uppercase">Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-3 text-white" />
+            <button
+              type="button"
+              onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}
+              className="mt-3 w-full text-center text-[12px] font-semibold text-[#FFD400] underline cursor-pointer"
+            >
+              {mode === 'signup' ? 'Already have an MVGR pass? Sign in' : 'New student? Create your MVGR pass'}
+            </button>
           </div>
-          <div>
-            <label className="mb-1 block text-[11px] font-bold uppercase">Password</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#141414] px-3 text-white" />
-          </div>
-          {error && <p className="text-[12px] font-bold text-[#FFD400]">{error}</p>}
-          <button type="submit" disabled={busy} className="rail-btn-primary h-11 w-full text-[13px] uppercase cursor-pointer">
-            {busy ? 'Processing…' : mode === 'signup' ? 'Create Travel Pass' : 'Sign In'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}
-            className="w-full pt-1 text-center text-[12px] font-semibold underline cursor-pointer"
-          >
-            {mode === 'signup' ? 'Already have a pass? Sign in' : 'New here? Issue a Travel Pass'}
-          </button>
-        </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-[13px]">
+            <p className="rounded-lg border border-[#2f2f2f] bg-[#FFD400] px-3 py-2 text-[11px] font-semibold text-[#0a0a0a]">
+              <strong>MVGR Students Only:</strong> Use your <strong>@{MVGR_DOMAIN}</strong> email. Add <code className="font-mono-num">VITE_CLERK_PUBLISHABLE_KEY</code> on Vercel for live Clerk email verification across all students.
+            </p>
+            {mode === 'signup' && (
+              <>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase">Full Name</label>
+                  <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-3 text-white focus:border-[#FFD400] focus:outline-none" />
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase">Branch</label>
+                    <select value={branch} onChange={(e) => setBranch(e.target.value)} className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-2 text-white">
+                      {MVGR_BRANCHES.map((b) => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase">Year</label>
+                    <select value={year} onChange={(e) => setYear(e.target.value)} className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-2 text-white">
+                      {MVGR_YEARS.map((y) => (
+                        <option key={y} value={y}>{y}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </>
+            )}
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">University Email (@{MVGR_DOMAIN})</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={`rollno@${MVGR_DOMAIN}`}
+                className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-3 text-white focus:border-[#FFD400] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Password</label>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-3 text-white focus:border-[#FFD400] focus:outline-none" />
+            </div>
+            {error && <p className="text-[12px] font-bold text-[#FFD400]">{error}</p>}
+            <button type="submit" disabled={busy} className="rail-btn-primary h-11 w-full text-[13px] uppercase cursor-pointer">
+              {busy ? 'Processing…' : mode === 'signup' ? 'Create MVGR Travel Pass' : 'Sign In'}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }}
+              className="w-full pt-1 text-center text-[12px] font-semibold text-[#d4d4d4] underline hover:text-[#FFD400] cursor-pointer"
+            >
+              {mode === 'signup' ? 'Already have a pass? Sign in' : 'New student? Issue an MVGR Travel Pass'}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

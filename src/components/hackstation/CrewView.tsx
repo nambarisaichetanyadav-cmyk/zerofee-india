@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, UserPlus, Check, X, LogOut, Trash2, Sparkles } from 'lucide-react';
+import { Check, Copy, LogOut, Plus, Search, ShieldCheck, Sparkles, Trash2, UserPlus, X } from 'lucide-react';
+import { MVGR_BRANCHES, MVGR_DOMAIN, MVGR_YEARS, shortBranch } from '../../lib/mvgr';
 import type {
   Crew,
   CrewRequest,
@@ -26,6 +27,7 @@ interface CrewViewProps {
     hackathonId: string | null;
     hackathonTitle: string;
     requiredSkills: string[];
+    preferredBranches: string[];
     maxSize: number;
     visibility: 'public' | 'invite_only';
   }) => void;
@@ -58,17 +60,19 @@ export function CrewView({
   const [tab, setTab] = useState<CrewTab>(preselectedHackathonId ? 'crews' : 'match');
   const [query, setQuery] = useState('');
   const [expFilter, setExpFilter] = useState<'all' | ExperienceLevel>('all');
-  const [locFilter, setLocFilter] = useState('');
-  const [collegeFilter, setCollegeFilter] = useState('');
+  const [branchFilter, setBranchFilter] = useState<string>('all');
+  const [yearFilter, setYearFilter] = useState<string>('all');
   const [minHours, setMinHours] = useState(0);
   const [inviteTarget, setInviteTarget] = useState<string>('');
   const [selectedCrewForInvite, setSelectedCrewForInvite] = useState<string>('');
+  const [copiedCrewId, setCopiedCrewId] = useState<string | null>(null);
 
   // Create Crew form state
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [hackathonId, setHackathonId] = useState(preselectedHackathonId || '');
+  const [preferredBranches, setPreferredBranches] = useState<string[]>([]);
 
   useEffect(() => {
     if (preselectedHackathonId) {
@@ -91,15 +95,15 @@ export function CrewView({
     return profiles.filter((p) => {
       if (currentUser && p.id === currentUser.id) return false;
       if (expFilter !== 'all' && p.experienceLevel !== expFilter) return false;
-      if (locFilter && !p.location.toLowerCase().includes(locFilter.toLowerCase())) return false;
-      if (collegeFilter && !p.college.toLowerCase().includes(collegeFilter.toLowerCase())) return false;
+      if (branchFilter !== 'all' && p.branch !== branchFilter) return false;
+      if (yearFilter !== 'all' && p.year !== yearFilter) return false;
       if (minHours > 0 && p.availableHours < minHours) return false;
       if (!q) return true;
-      return `${p.name} ${p.college} ${p.location} ${p.skills.join(' ')} ${p.interests.join(' ')} ${p.preferredTech.join(' ')} ${p.preferredThemes.join(' ')}`
+      return `${p.name} ${p.branch || ''} ${p.year || ''} ${p.college} ${p.location} ${p.skills.join(' ')} ${p.interests.join(' ')} ${p.preferredTech.join(' ')} ${p.preferredThemes.join(' ')}`
         .toLowerCase()
         .includes(q);
     });
-  }, [profiles, currentUser, expFilter, locFilter, collegeFilter, minHours, query]);
+  }, [profiles, currentUser, expFilter, branchFilter, yearFilter, minHours, query]);
 
   const filteredCrews = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -146,6 +150,7 @@ export function CrewView({
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
+      preferredBranches,
       maxSize: Math.max(2, Math.min(10, Number(maxSize) || 4)),
       visibility,
     });
@@ -153,18 +158,20 @@ export function CrewView({
     setDescription('');
     setLogoUrl('');
     setRequiredSkills('');
+    setPreferredBranches([]);
     setTab('crews');
   }
 
   return (
     <div className="station-container py-10">
       <div className="border-b-2 border-[#2f2f2f] pb-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a8a8a]">
-          Skill-Based Boarding &amp; Team Matching
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFD400]">
+          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          MVGR College Exclusive · Cross-Branch Team Builder (@{MVGR_DOMAIN})
         </p>
         <div className="mt-1 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <h1 className="font-display text-[32px] font-bold uppercase tracking-tight text-white sm:text-[40px]">
-            Find Your Crew
+            Find Your MVGR Crew
           </h1>
           <button
             type="button"
@@ -193,7 +200,7 @@ export function CrewView({
             type="button"
             onClick={() => setTab(t.id)}
             className={`border-2 border-[#2f2f2f] px-3.5 py-2 font-display text-[12px] font-bold uppercase tracking-wide cursor-pointer ${
-              tab === t.id ? 'bg-[#1c1c1c] text-[#FFD400]' : 'bg-[#141414] text-white hover:bg-[#FFD400] text-[#0a0a0a]'
+              tab === t.id ? 'bg-[#FFD400] text-[#0a0a0a] border-[#FFD400]' : 'bg-[#141414] text-white hover:border-[#FFD400] hover:text-[#FFD400]'
             }`}
           >
             {t.label}
@@ -202,17 +209,17 @@ export function CrewView({
       </div>
 
       {!currentUser && tab !== 'crews' && tab !== 'builders' && (
-        <div className="mt-6 border-2 border-[#2f2f2f] bg-[#FFD400] p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-white">
+        <div className="mt-6 flex flex-col gap-3 border-2 border-[#FFD400] bg-[#141414] p-5 sm:flex-row sm:items-center sm:justify-between text-white">
           <div>
-            <p className="font-display text-[15px] font-bold uppercase text-white">
-              Issue your Travel Pass to unlock Crew Matching
+            <p className="font-display text-[16px] font-bold uppercase text-[#FFD400]">
+              Sign in with your @{MVGR_DOMAIN} email to build MVGR teams
             </p>
-            <p className="text-[13px] text-white">
-              Sign in or create your profile with skills, interests, and availability so our algorithm finds complementary teammates.
+            <p className="mt-0.5 text-[13px] text-[#d4d4d4]">
+              Create a team, invite classmates from CSE, CSM, CSD, ECE, EEE, MECH, CIVIL, CHEM, IT &amp; MBA, and get matched with complementary skills &amp; branches.
             </p>
           </div>
-          <button type="button" onClick={onOpenAuth} className="rail-btn-dark px-5 py-2.5 text-[12px] uppercase cursor-pointer">
-            Sign In / Create Pass
+          <button type="button" onClick={onOpenAuth} className="rail-btn-primary shrink-0 px-5 py-2.5 text-[12px] uppercase cursor-pointer">
+            Sign In (@{MVGR_DOMAIN})
           </button>
         </div>
       )}
@@ -233,30 +240,40 @@ export function CrewView({
           {tab === 'builders' && (
             <>
               <select
-                value={expFilter}
-                onChange={(e) => setExpFilter(e.target.value as 'all' | ExperienceLevel)}
-                className="h-9 border border-[#2f2f2f] px-2 text-[12px]"
-                aria-label="Filter experience"
+                value={branchFilter}
+                onChange={(e) => setBranchFilter(e.target.value)}
+                className="h-9 border border-[#2f2f2f] bg-[#0e0e0e] px-2 text-[12px] text-white"
+                aria-label="Filter by MVGR branch"
               >
-                <option value="all">All experience</option>
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-                <option value="Veteran">Veteran</option>
+                <option value="all">All MVGR branches</option>
+                {MVGR_BRANCHES.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
               </select>
-              <input
-                value={collegeFilter}
-                onChange={(e) => setCollegeFilter(e.target.value)}
-                placeholder="College…"
-                className="h-9 border border-[#2f2f2f] px-2.5 text-[12px]"
-              />
+              <select
+                value={yearFilter}
+                onChange={(e) => setYearFilter(e.target.value)}
+                className="h-9 border border-[#2f2f2f] bg-[#0e0e0e] px-2 text-[12px] text-white"
+                aria-label="Filter by year"
+              >
+                <option value="all">All years</option>
+                {MVGR_YEARS.map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
               <div className="flex gap-2">
-                <input
-                  value={locFilter}
-                  onChange={(e) => setLocFilter(e.target.value)}
-                  placeholder="City…"
-                  className="h-9 flex-1 border border-[#2f2f2f] px-2.5 text-[12px]"
-                />
+                <select
+                  value={expFilter}
+                  onChange={(e) => setExpFilter(e.target.value as 'all' | ExperienceLevel)}
+                  className="h-9 flex-1 border border-[#2f2f2f] bg-[#0e0e0e] px-2 text-[12px] text-white"
+                  aria-label="Filter experience"
+                >
+                  <option value="all">All exp</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                  <option value="Veteran">Veteran</option>
+                </select>
                 <input
                   type="number"
                   min={0}
@@ -264,7 +281,7 @@ export function CrewView({
                   value={minHours || ''}
                   onChange={(e) => setMinHours(Number(e.target.value) || 0)}
                   placeholder="Hrs+"
-                  className="h-9 w-16 border border-[#2f2f2f] px-2 text-[12px]"
+                  className="h-9 w-16 border border-[#2f2f2f] bg-[#0e0e0e] px-2 text-[12px] text-white"
                 />
               </div>
             </>
@@ -293,10 +310,10 @@ export function CrewView({
                     <div>
                       <h3 className="font-display text-[17px] font-bold text-white">{m.pass.name}</h3>
                       <p className="text-[12px] text-[#a3a3a3]">
-                        {m.pass.college || 'Independent'} {m.pass.location ? `· ${m.pass.location}` : ''}
+                        {m.pass.branch ? `${shortBranch(m.pass.branch)}${m.pass.year ? ` · ${m.pass.year}` : ''}` : m.pass.college || 'MVGR Student'}
                       </p>
                     </div>
-                    <span className="border-2 border-[#2f2f2f] bg-[#FFD400] px-2 py-1 font-display text-[13px] font-bold tabular-nums">
+                    <span className="border-2 border-[#2f2f2f] bg-[#FFD400] px-2 py-1 font-display text-[13px] font-bold text-[#0a0a0a] tabular-nums">
                       {m.score}% MATCH
                     </span>
                   </div>
@@ -389,6 +406,23 @@ export function CrewView({
                       </div>
 
                       <div className="mt-3 flex flex-wrap gap-1">
+                        {(() => {
+                          const uniqueBranches = new Set(
+                            crew.memberIds
+                              .map((mid) => shortBranch(profiles.find((p) => p.id === mid)?.branch))
+                              .filter(Boolean)
+                          );
+                          return uniqueBranches.size >= 2 ? (
+                            <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0a0a0a]">
+                              Cross-Branch · {uniqueBranches.size}
+                            </span>
+                          ) : null;
+                        })()}
+                        {(crew.preferredBranches || []).map((b) => (
+                          <span key={b} className="border border-[#FFD400]/60 bg-[#FFD400]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#FFD400]">
+                            {shortBranch(b)}
+                          </span>
+                        ))}
                         {crew.requiredSkills.map((s) => (
                           <span key={s} className="border border-[#2f2f2f] bg-[#0a0a0a] px-1.5 py-0.5 text-[10px] font-bold uppercase">
                             Needs: {s}
@@ -397,7 +431,7 @@ export function CrewView({
                       </div>
 
                       {/* Members list for captain management */}
-                      <div className="mt-4 border-t border-[#e5decb] pt-2.5 text-[12px]">
+                      <div className="mt-4 border-t border-[#2a2a2a] pt-2.5 text-[12px]">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#8a8a8a]">Boarded Crew</p>
                         <ul className="mt-1 space-y-1">
                           {crew.memberIds.map((mid) => {
@@ -405,7 +439,9 @@ export function CrewView({
                             return (
                               <li key={mid} className="flex items-center justify-between gap-2">
                                 <span className="truncate font-medium">
-                                  {mp?.name || 'Builder'} {mid === crew.ownerId ? '(Captain)' : ''}
+                                  {mp?.name || 'Builder'}
+                                  {mp?.branch ? <span className="ml-1.5 font-mono-num text-[10px] text-[#FFD400]">{shortBranch(mp.branch)}</span> : null}
+                                  {mid === crew.ownerId ? ' (Captain)' : ''}
                                 </span>
                                 {isOwner && mid !== crew.ownerId && (
                                   <button
@@ -423,7 +459,21 @@ export function CrewView({
                         </ul>
                       </div>
 
-                      <div className="mt-auto flex gap-2 pt-4">
+                      <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const text = `Join my MVGR hackathon crew "${crew.name}"${crew.hackathonTitle ? ` for ${crew.hackathonTitle}` : ''} on HackStation: ${window.location.origin}/?crew=${encodeURIComponent(crew.id)}`;
+                            navigator.clipboard?.writeText(text).catch(() => {});
+                            setCopiedCrewId(crew.id);
+                            window.setTimeout(() => setCopiedCrewId(null), 2000);
+                          }}
+                          className="rail-btn-ghost inline-flex h-9 items-center gap-1 px-2.5 text-[11px] uppercase cursor-pointer"
+                          title="Copy invite link for WhatsApp / class groups"
+                        >
+                          {copiedCrewId === crew.id ? <Check className="h-3.5 w-3.5 text-[#FFD400]" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                          <span>{copiedCrewId === crew.id ? 'Copied' : 'Invite Link'}</span>
+                        </button>
                         {isMember && !isOwner ? (
                           <button type="button" onClick={() => onLeaveCrew(crew.id)} className="rail-btn-ghost flex-1 py-2 text-[11px] uppercase inline-flex items-center justify-center gap-1 cursor-pointer">
                             <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Leave Crew
@@ -468,7 +518,14 @@ export function CrewView({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredBuilders.map((p) => (
                 <article key={p.id} className="border-2 border-[#2f2f2f] bg-[#141414] p-4 text-white">
-                  <h3 className="font-display text-[16px] font-bold">{p.name}</h3>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-display text-[16px] font-bold">{p.name}</h3>
+                    {p.branch && (
+                      <span className="shrink-0 bg-[#FFD400] px-1.5 py-0.5 font-mono-num text-[10px] font-bold uppercase text-[#0a0a0a]">
+                        {shortBranch(p.branch)}{p.year ? ` · ${p.year}` : ''}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[12px] text-[#a3a3a3]">{p.college || p.location || p.experienceLevel}</p>
                   <p className="mt-2 line-clamp-2 text-[12px] text-[#d4d4d4]">{p.bio}</p>
                   <div className="mt-3 flex flex-wrap gap-1">
@@ -541,11 +598,39 @@ export function CrewView({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="cr-skills" className="mb-1 block text-[11px] font-bold uppercase">Required skills (comma-separated)</label>
-              <input id="cr-skills" value={requiredSkills} onChange={(e) => setRequiredSkills(e.target.value)} placeholder="Backend, UI/UX, ML" className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
+              <input id="cr-skills" value={requiredSkills} onChange={(e) => setRequiredSkills(e.target.value)} placeholder="Backend, UI/UX, ML" className="h-10 w-full border-2 border-[#2f2f2f] bg-[#0e0e0e] px-3 text-[13px]" />
             </div>
             <div>
               <label htmlFor="cr-logo" className="mb-1 block text-[11px] font-bold uppercase">Crew logo URL (optional)</label>
-              <input id="cr-logo" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://..." className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
+              <input id="cr-logo" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://..." className="h-10 w-full border-2 border-[#2f2f2f] bg-[#0e0e0e] px-3 text-[13px]" />
+            </div>
+          </div>
+          <div>
+            <p className="mb-1.5 text-[11px] font-bold uppercase text-[#FFD400]">
+              Looking for teammates from branches (leave empty = All MVGR branches)
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {MVGR_BRANCHES.map((b) => {
+                const selected = preferredBranches.includes(b);
+                return (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() =>
+                      setPreferredBranches((prev) =>
+                        selected ? prev.filter((x) => x !== b) : [...prev, b]
+                      )
+                    }
+                    className={`rounded border px-2.5 py-1 font-mono-num text-[11px] font-bold uppercase transition-colors cursor-pointer ${
+                      selected
+                        ? 'border-[#FFD400] bg-[#FFD400] text-[#0a0a0a]'
+                        : 'border-[#333333] bg-[#0e0e0e] text-[#d4d4d4] hover:border-[#FFD400]'
+                    }`}
+                  >
+                    {shortBranch(b)}
+                  </button>
+                );
+              })}
             </div>
           </div>
           {formError && <p className="text-[12px] font-bold text-[#FFD400]">{formError}</p>}

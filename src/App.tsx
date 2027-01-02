@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { adaptOpportunityToDestination, adaptSubmissionToDestination } from './lib/destinations';
 import {
@@ -9,7 +9,14 @@ import {
   type HackStationState,
 } from './lib/hackstationStore';
 import { matchBuilders } from './lib/matching';
-import { isSupabaseConfigured, supabase } from './lib/supabase';
+import {
+  MVGR_COLLEGE_NAME,
+  MVGR_DOMAIN,
+  extractMvgrBranchHint,
+  isClerkConfigured,
+  isMvgrEmail,
+} from './lib/mvgr';
+import { ClerkBridge, type ClerkSyncUser } from './components/hackstation/ClerkBridge';
 import type { Opportunity, SyncMeta } from './types';
 import type {
   Crew,
@@ -44,14 +51,22 @@ interface Toast {
   tone?: 'default' | 'error' | 'success';
 }
 
-function makeDefaultPass(id: string, email: string, name: string): TravelPass {
+function makeDefaultPass(
+  id: string,
+  email: string,
+  name: string,
+  meta?: { branch?: string; year?: string; avatarUrl?: string }
+): TravelPass {
   return {
     id,
     email,
     name,
-    avatarUrl: '',
-    college: '',
-    location: '',
+    avatarUrl: meta?.avatarUrl || '',
+    college: MVGR_COLLEGE_NAME,
+    branch: meta?.branch || extractMvgrBranchHint(email) || 'CSE',
+    year: meta?.year || '2nd Year',
+    rollNumber: '',
+    location: 'Vizianagaram, AP',
     bio: '',
     skills: [],
     experienceLevel: 'Intermediate',
@@ -91,7 +106,9 @@ export function App() {
   const [submitOpen, setSubmitOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [nonMvgrEmail, setNonMvgrEmail] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const clerkSignOutRef = useRef<(() => Promise<void>) | null>(null);
 
   // Global Ctrl+K / Cmd+K Quick Station Jump
   useEffect(() => {
@@ -207,56 +224,38 @@ export function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  // Optional live Supabase auth listener when env vars are configured
-  useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) return;
-    let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active || !data.session?.user) return;
-      const u = data.session.user;
-      setStore((prev) => {
-        const exists = prev.profiles.some((p) => p.id === u.id);
-        return {
-          ...prev,
-          currentUserId: u.id,
-          profiles: exists
-            ? prev.profiles
-            : [
-                ...prev.profiles,
-                makeDefaultPass(
-                  u.id,
-                  u.email || '',
-                  (u.user_metadata?.name as string) || u.email?.split('@')[0] || 'Builder'
-                ),
-              ],
-        };
-      });
+  const registerClerkSignOut = useCallback((fn: () => Promise<void>) => {
+    clerkSignOutRef.current = fn;
+  }, []);
+
+  const handleClerkSignedIn = useCallback((u: ClerkSyncUser) => {
+    setNonMvgrEmail(null);
+    setAuthOpen(false);
+    setStore((prev) => {
+      const exists = prev.profiles.some((p) => p.id === u.id);
+      if (exists && prev.currentUserId === u.id) return prev;
+      return {
+        ...prev,
+        currentUserId: u.id,
+        profiles: exists
+          ? prev.profiles
+          : [
+              ...prev.profiles,
+              makeDefaultPass(u.id, u.email, u.name, { avatarUrl: u.avatarUrl }),
+            ],
+      };
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) return;
-      const u = session.user;
-      setStore((prev) => {
-        const exists = prev.profiles.some((p) => p.id === u.id);
-        return {
-          ...prev,
-          currentUserId: u.id,
-          profiles: exists
-            ? prev.profiles
-            : [
-                ...prev.profiles,
-                makeDefaultPass(
-                  u.id,
-                  u.email || '',
-                  (u.user_metadata?.name as string) || u.email?.split('@')[0] || 'Builder'
-                ),
-              ],
-        };
-      });
-    });
-    return () => {
-      active = false;
-      sub.subscription.unsubscribe();
-    };
+  }, []);
+
+  const handleClerkRejected = useCallback((email: string) => {
+    setNonMvgrEmail(email);
+    setAuthOpen(false);
+    setStore((prev) => ({ ...prev, currentUserId: null }));
+  }, []);
+
+  const handleClerkSignedOut = useCallback(() => {
+    setNonMvgrEmail(null);
+    setStore((prev) => (prev.currentUserId ? { ...prev, currentUserId: null } : prev));
   }, []);
 
   const currentUser = useMemo(
@@ -340,55 +339,25 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  // Auth handler (Supabase when configured, local interactive session otherwise)
+  // MVGR-exclusive auth handler (Clerk handles real auth when configured; local fallback enforces @mvgrce.edu.in)
   async function handleAuth(
     mode: 'signin' | 'signup',
     email: string,
-    password: string,
-    name: string
+    _password: string,
+    name: string,
+    meta?: { branch: string; year: string }
   ): Promise<string | null> {
-    if (isSupabaseConfigured && supabase) {
-      if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: { name } },
-        });
-        if (error) return error.message;
-        const uid = data.user?.id || newId('usr');
-        const pass = makeDefaultPass(uid, email, name);
-        setStore((prev) => ({
-          ...prev,
-          currentUserId: uid,
-          profiles: prev.profiles.some((p) => p.id === uid)
-            ? prev.profiles
-            : [...prev.profiles, pass],
-        }));
-        toast('Travel Pass issued via Supabase.', 'success');
-        setActiveView('profile');
-        return null;
-      }
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) return error.message;
-      const uid = data.user.id;
-      setStore((prev) => ({
-        ...prev,
-        currentUserId: uid,
-        profiles: prev.profiles.some((p) => p.id === uid)
-          ? prev.profiles
-          : [...prev.profiles, makeDefaultPass(uid, email, email.split('@')[0])],
-      }));
-      toast('Welcome back to HackStation.', 'success');
-      return null;
+    if (!isMvgrEmail(email)) {
+      return `MVGR College students only — please use your @${MVGR_DOMAIN} email address.`;
     }
 
-    // Local browser session fallback (clearly disclosed in AuthModal)
+    // Local browser session fallback (until VITE_CLERK_PUBLISHABLE_KEY is added on Vercel)
     if (mode === 'signin') {
       const existing = store.profiles.find(
         (p) => p.email.toLowerCase() === email.toLowerCase()
       );
       if (!existing) {
-        return 'No local Travel Pass found for that email. Switch to Sign Up to create one.';
+        return 'No local MVGR Travel Pass found for that email. Switch to Sign Up to create one.';
       }
       setStore((prev) => ({ ...prev, currentUserId: existing.id }));
       toast(`Signed in as ${existing.name}.`, 'success');
@@ -405,7 +374,7 @@ export function App() {
     }
 
     const uid = newId('usr');
-    const pass = makeDefaultPass(uid, email, name);
+    const pass = makeDefaultPass(uid, email, name, meta);
     setStore((prev) => ({
       ...prev,
       currentUserId: uid,
@@ -413,20 +382,21 @@ export function App() {
       notifications: pushNotif(prev, {
         userId: uid,
         kind: 'submission',
-        title: 'Travel Pass issued',
-        body: 'Add your skills and availability to unlock complementary-skill crew matching.',
+        title: 'MVGR Travel Pass issued',
+        body: 'Complete your skills & branch preferences to find cross-branch teammates.',
         linkView: 'profile',
       }),
     }));
-    toast('Travel Pass issued. Complete your skills to match!', 'success');
+    toast('MVGR Travel Pass issued. Complete your skills to match!', 'success');
     setActiveView('profile');
     return null;
   }
 
   async function handleSignOut() {
-    if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
+    if (isClerkConfigured && clerkSignOutRef.current) {
+      await clerkSignOutRef.current();
     }
+    setNonMvgrEmail(null);
     setStore((prev) => ({ ...prev, currentUserId: null }));
     setActiveView('station');
     toast('Signed out.');
@@ -787,6 +757,30 @@ export function App() {
         <DepartureTicker destinations={destinations} onSelect={setDetailDest} />
       )}
 
+      {isClerkConfigured && (
+        <ClerkBridge
+          onSignedIn={handleClerkSignedIn}
+          onRejectedNonMvgr={handleClerkRejected}
+          onSignedOut={handleClerkSignedOut}
+          registerSignOut={registerClerkSignOut}
+        />
+      )}
+
+      {nonMvgrEmail && (
+        <div className="border-b-2 border-[#FFD400] bg-[#1a1600] px-4 py-3 text-center text-[13px] text-white" role="alert">
+          <strong className="text-[#FFD400]">MVGR Students Only:</strong> Signed in as{' '}
+          <span className="font-mono-num">{nonMvgrEmail}</span>. Please sign out and use your{' '}
+          <strong className="text-[#FFD400]">@{MVGR_DOMAIN}</strong> university email.{' '}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="ml-2 rounded bg-[#FFD400] px-2.5 py-1 text-[11px] font-bold uppercase text-[#0a0a0a] cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      )}
+
       <main id="main-content" className="relative z-0 flex-1">
         {loadingOpps && rawOpps.length === 0 ? (
           <div className="station-container py-24 text-center">
@@ -977,7 +971,7 @@ export function App() {
                 <div className="mt-4 flex items-center gap-3">
                   <div className="barcode-strip-light" aria-hidden="true" />
                   <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#FFD400]">
-                    {isSupabaseConfigured ? 'CLOUD DB LIVE' : 'LOCAL SESSION'}
+                    {isClerkConfigured ? 'CLERK AUTH LIVE · MVGR' : 'MVGR EXCLUSIVE · @' + MVGR_DOMAIN}
                   </span>
                 </div>
               </div>

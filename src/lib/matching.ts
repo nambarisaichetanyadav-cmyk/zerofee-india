@@ -1,4 +1,5 @@
 import type { ExperienceLevel, MatchResult, TravelPass } from '../types/hackstation';
+import { shortBranch } from './mvgr';
 
 const EXP_RANK: Record<ExperienceLevel, number> = {
   Beginner: 1,
@@ -60,10 +61,19 @@ export function matchBuilders(
       const rankDiff = Math.abs(myRank - (EXP_RANK[pass.experienceLevel] ?? 2));
       const expScore = rankDiff === 0 ? 15 : rankDiff === 1 ? 12 : rankDiff === 2 ? 7 : 3;
 
-      const rawTotal = skillScore + interestScore + themeScore + availScore + expScore;
+      // Weight 5: MVGR Cross-branch diversity bonus (max 15 pts)
+      const myB = (me.branch || '').trim().toLowerCase();
+      const theirB = (pass.branch || '').trim().toLowerCase();
+      const isCrossBranch = Boolean(myB && theirB && myB !== theirB);
+      const branchScore = isCrossBranch ? 15 : 0;
+
+      const rawTotal = skillScore + interestScore + themeScore + availScore + expScore + branchScore;
       const score = Math.max(12, Math.min(99, Math.round(rawTotal)));
 
       const reasons: string[] = [];
+      if (isCrossBranch) {
+        reasons.push(`Cross-branch: ${shortBranch(pass.branch)}`);
+      }
       if (complementarySkills.length > 0) {
         reasons.push(`Brings ${complementarySkills.slice(0, 3).join(', ')}`);
       }
@@ -86,6 +96,7 @@ export function matchBuilders(
         complementarySkills,
         sharedInterests,
         sharedThemes,
+        isCrossBranch,
         reasons,
       };
     })

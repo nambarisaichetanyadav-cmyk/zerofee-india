@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Briefcase, Code2, Globe, MessageSquare, UserPlus, X } from 'lucide-react';
+import { Briefcase, Code2, Globe, MessageSquare, ShieldCheck, UserPlus, X } from 'lucide-react';
+import { MVGR_BRANCHES, MVGR_COLLEGE_NAME, MVGR_YEARS, isMvgrEmail, shortBranch } from '../../lib/mvgr';
 import type { ExperienceLevel, LookingStatus, TravelPass } from '../../types/hackstation';
 
 interface ProfileEditorProps {
@@ -11,8 +12,11 @@ interface ProfileEditorProps {
 export function ProfileEditorView({ profile, onSave, onSignOut }: ProfileEditorProps) {
   const [name, setName] = useState(profile.name);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl);
-  const [college, setCollege] = useState(profile.college);
-  const [location, setLocation] = useState(profile.location);
+  const [college, setCollege] = useState(profile.college || MVGR_COLLEGE_NAME);
+  const [branch, setBranch] = useState(profile.branch || 'CSE');
+  const [year, setYear] = useState(profile.year || '2nd Year');
+  const [rollNumber, setRollNumber] = useState(profile.rollNumber || '');
+  const [location, setLocation] = useState(profile.location || 'Vizianagaram, AP');
   const [bio, setBio] = useState(profile.bio);
   const [skills, setSkills] = useState(profile.skills.join(', '));
   const [exp, setExp] = useState<ExperienceLevel>(profile.experienceLevel);
@@ -36,7 +40,10 @@ export function ProfileEditorView({ profile, onSave, onSignOut }: ProfileEditorP
       ...profile,
       name: name.trim() || profile.name,
       avatarUrl: avatarUrl.trim(),
-      college: college.trim(),
+      college: college.trim() || MVGR_COLLEGE_NAME,
+      branch,
+      year,
+      rollNumber: rollNumber.trim().toUpperCase(),
       location: location.trim(),
       bio: bio.trim(),
       skills: splitCsv(skills),
@@ -77,11 +84,34 @@ export function ProfileEditorView({ profile, onSave, onSignOut }: ProfileEditorP
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase">College / University</label>
-            <input value={college} onChange={(e) => setCollege(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
+            <input value={college} onChange={(e) => setCollege(e.target.value)} className="h-10 w-full border-2 border-[#2f2f2f] bg-[#0e0e0e] px-3 text-[13px]" />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold uppercase">Location</label>
-            <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Bengaluru, India" className="h-10 w-full border-2 border-[#2f2f2f] px-3 text-[13px]" />
+            <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Vizianagaram, AP" className="h-10 w-full border-2 border-[#2f2f2f] bg-[#0e0e0e] px-3 text-[13px]" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase text-[#FFD400]">MVGR Branch *</label>
+            <select value={branch} onChange={(e) => setBranch(e.target.value)} className="h-10 w-full border-2 border-[#FFD400]/50 bg-[#0e0e0e] px-2 text-[13px]">
+              {MVGR_BRANCHES.map((b) => (
+                <option key={b} value={b}>{b}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase text-[#FFD400]">Year *</label>
+            <select value={year} onChange={(e) => setYear(e.target.value)} className="h-10 w-full border-2 border-[#FFD400]/50 bg-[#0e0e0e] px-2 text-[13px]">
+              {MVGR_YEARS.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold uppercase">Roll Number (optional)</label>
+            <input value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} placeholder="e.g. 22331A0501" className="h-10 w-full border-2 border-[#2f2f2f] bg-[#0e0e0e] px-3 font-mono-num text-[13px]" />
           </div>
         </div>
 
@@ -185,11 +215,23 @@ export function PublicProfileModal({
       <div className="w-full max-w-xl border-2 border-[#2f2f2f] bg-[#0a0a0a] text-white">
         <div className="flex items-start justify-between border-b-2 border-[#FFD400] bg-[#1c1c1c] px-5 py-4 text-white">
           <div>
-            <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0a0a0a]">
-              TRAVEL PASS · {p.experienceLevel}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="bg-[#FFD400] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0a0a0a]">
+                TRAVEL PASS · {p.experienceLevel}
+              </span>
+              {p.branch && (
+                <span className="border border-[#FFD400] bg-[#0a0a0a] px-1.5 py-0.5 font-mono-num text-[10px] font-bold uppercase text-[#FFD400]">
+                  {shortBranch(p.branch)}{p.year ? ` · ${p.year}` : ''}
+                </span>
+              )}
+              {isMvgrEmail(p.email) && (
+                <span className="inline-flex items-center gap-1 bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0a0a0a]">
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" /> MVGR Verified
+                </span>
+              )}
+            </div>
             <h2 className="mt-2 font-display text-[22px] font-bold">{p.name}</h2>
-            <p className="text-[12px] text-[#cccccc]">{p.college || 'Independent Builder'} {p.location ? `· ${p.location}` : ''}</p>
+            <p className="text-[12px] text-[#cccccc]">{p.college || MVGR_COLLEGE_NAME} {p.location ? `· ${p.location}` : ''}</p>
           </div>
           <button type="button" onClick={onClose} className="text-white hover:text-[#FFD400] cursor-pointer" aria-label="Close profile">
             <X className="h-5 w-5" aria-hidden="true" />

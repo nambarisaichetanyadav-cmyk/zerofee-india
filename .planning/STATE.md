@@ -8,6 +8,10 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-02 — Converted auth & team-building to **MVGR College Exclusive (`@mvgrce.edu.in`) + Cross-Branch Teams + Clerk Auth** (`@clerk/clerk-react` + `@clerk/themes`):
+  - Added `src/lib/mvgr.ts` (`@mvgrce.edu.in` domain guard, all 14 official MVGR branches & years, `shortBranch()`, `extractMvgrBranchHint()`).
+  - Wired `<ClerkProvider>` in `src/main.tsx` + `ClerkBridge.tsx` (activates live free Clerk Auth the instant `VITE_CLERK_PUBLISHABLE_KEY` is added on Vercel; rejects non-`@mvgrce.edu.in` accounts with clear sign-out alert; local fallback also strictly enforces `@mvgrce.edu.in`).
+  - Added `branch`, `year`, `rollNumber` to `TravelPass` & `ProfileViews.tsx`, `preferredBranches` chips + `Branch`/`Year` filters + `Cross-Branch` badge + WhatsApp `Invite Link` copy button to `CrewView.tsx`, and `+15 pts` cross-branch diversity boost to `src/lib/matching.ts`.
 - 2027-01-02 — Fixed broken/missing images across hackathons, internships, and quizzes:
   - Removed `?d=160x160` on Unstop `150x150` logos (caused `503 text/html` → `ERR_BLOCKED_BY_ORB` on extension-less IDs; all 4 now return `200 OK`).
   - Added `useEffect` reset for `bannerFailed`/`logoFailed` inside `TicketCard.tsx` when image URLs change after live API merge.

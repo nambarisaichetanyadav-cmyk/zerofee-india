@@ -403,7 +403,7 @@ export function StationHome({
                     onFocus={() => setSearchFocused(true)}
                     onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search hackathons, skills, cities…"
+                    placeholder="Search hackathons, cities…"
                     aria-label="Universal station search"
                     className="h-12 w-full bg-transparent px-3 text-[14px] text-white placeholder:text-[#737373] focus:outline-none"
                   />

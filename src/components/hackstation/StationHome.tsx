@@ -389,8 +389,8 @@ export function StationHome({
                 </span>
               </h1>
 
-              <p className="hs-reveal-3 mt-4 max-w-2xl text-[15px] leading-relaxed text-[#a3a3a3] sm:text-[16px]">
-                Discover free hackathons, internships, quizzes, and coding contests across trusted platforms — and find the right crew for your next journey.
+              <p className="hs-reveal-3 mt-4 max-w-2xl text-[15px] leading-relaxed text-[#c4c4c4] sm:text-[16px]">
+                Discover <span className="hs-stamp-chip">₹0 Free</span> hackathons, <span className="hs-stamp-chip">Internships</span>, <span className="hs-stamp-chip">Quizzes</span> &amp; <span className="hs-stamp-chip">Contests</span> auto-synced daily — and board the right crew for your next build.
               </p>
 
               {/* Search Bar */}
@@ -473,6 +473,10 @@ export function StationHome({
                   <Users className="h-4 w-4" aria-hidden="true" />
                   <span>Find Your Crew</span>
                 </button>
+                <span className="hidden items-center gap-1.5 font-mono-num text-[11px] text-[#737373] md:inline-flex">
+                  <kbd className="rounded border border-[#333333] bg-[#141414] px-1.5 py-0.5 text-[10px] text-[#d4d4d4]">Ctrl K</kbd>
+                  <span>Quick jump</span>
+                </span>
               </div>
             </div>
 
@@ -481,7 +485,8 @@ export function StationHome({
               <div className="pointer-events-none absolute -top-11 right-4 z-10 hidden sm:block">
                 <ChooMascot size={62} mood="wave" className="hs-bob" label="Choo waving hello" />
               </div>
-              <div className="overflow-hidden rounded-xl border border-[#2f2f2f] bg-[#141414]">
+              <div className="overflow-hidden rounded-xl border border-[#2f2f2f] bg-[#141414]" style={{ contain: 'layout paint' }}>
+                <div className="hs-hazard-bar" aria-hidden="true" />
                 <div className="flex items-center justify-between border-b border-[#2a2a2a] bg-[#1a1a1a] px-4 py-3">
                   <span className="font-display text-[15px] font-bold uppercase tracking-widest text-[#FFD400]">Station Status</span>
                   <div className="barcode-strip-light" aria-hidden="true" />

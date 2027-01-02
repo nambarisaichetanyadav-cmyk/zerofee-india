@@ -148,7 +148,7 @@ export function NearbySection({
             aria-label="Choose your city"
             value={userLoc?.source === 'city' ? userLoc.label : ''}
             onChange={(e) => handleSelectCity(e.target.value)}
-            className="h-10 rounded-lg border border-[#333333] bg-[#0e0e0e] px-3 text-[13px] font-medium text-white focus:border-[#FFD400] focus:outline-none"
+            className="h-10 rounded-lg border border-[#333333] bg-[#0e0e0e] px-3 py-0 text-[13px] font-medium leading-10 text-white focus:border-[#FFD400] focus:outline-none"
           >
             <option value="">{userLoc?.source === 'gps' ? `Near ${userLoc.label} (GPS)` : 'Pick a city…'}</option>
             {QUICK_CITIES.map((c) => (

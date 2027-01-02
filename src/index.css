@@ -861,3 +861,56 @@ textarea {
     display: none;
   }
 }
+
+/* ===== Blood-inspired Editorial Engineering Polish (strict Black / Yellow / White) ===== */
+button,
+a,
+article {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hs-ticker-wrap {
+  contain: layout paint;
+}
+
+/* Inline inverted solid-yellow stamp chip inside editorial copy */
+.hs-stamp-chip {
+  display: inline-block;
+  margin: 0 0.14em;
+  padding: 0.08em 0.42em;
+  border-radius: 3px;
+  background-color: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+/* Crisp 135deg diagonal railway caution hatch (inspired by Blood's alarm strip) */
+.hs-hazard-bar {
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--yellow) 0px,
+    var(--yellow) 3px,
+    transparent 3px,
+    transparent 8px
+  );
+  background-color: #141414;
+}
+
+.hs-hazard-strip-thin {
+  height: 3px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--yellow) 0px,
+    var(--yellow) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}

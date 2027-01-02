@@ -34,6 +34,9 @@ export const TicketCard = memo(function TicketCard({
       {/* Side perforated ticket teeth */}
       <span className="vintage-teeth-l" aria-hidden="true" />
       <span className="vintage-teeth-r" aria-hidden="true" />
+      {d.isUrgent && !registered && (
+        <span className="hs-hazard-strip-thin pointer-events-none absolute inset-x-0 top-0 z-[2]" aria-hidden="true" />
+      )}
 
       {/* PANEL 1: Left Cover Artwork / Vintage Locomotive Fallback */}
       <div className="relative h-[168px] w-full shrink-0 overflow-hidden bg-[#101010] p-3 sm:h-auto sm:w-[270px] md:w-[300px]">

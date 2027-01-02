@@ -8,6 +8,9 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-02 — Installed `anomalyco/blood` (`blood` skill + refs/examples) as global plugin `blood` and applied Blood-inspired editorial engineering polish (strict Black `#0A0A0A` / Yellow `#FFD400` / White `#FFFFFF` preserved):
+  - Inline inverted yellow mono stamp chips (`.hs-stamp-chip`) in hero subtitle (`₹0 Free`, `Internships`, `Quizzes`, `Contests`) and `Ctrl K` Quick jump hint beside hero CTAs.
+  - Crisp `135deg` diagonal railway caution hatch (`.hs-hazard-bar` on `Station Status` header & `.hs-hazard-strip-thin` on urgent `FINAL CALL` tickets), `contain: layout paint` on ticker/status, `-webkit-tap-highlight-color: transparent`, and `<select>` vertical baseline alignment fix in `NearbySection.tsx`.
 - 2027-01-01 — Added **Nearby Hackathons, Internships & Quizzes** finder (`src/lib/geo.ts` + `NearbySection.tsx`):
   - Offline Haversine distance matcher across 100+ Indian cities & metro aliases (`Delhi`/`New Delhi`/`Noida`/`Gurgaon`, `Bangalore`/`Bengaluru`, `Khadki`/`Pune`, etc.) with `localStorage` persistence.
   - Added **Platform 4: Near You** section on `StationHome` with **Use My Location (GPS)** button, city dropdown, top active city chips, radius selector (`100` / `250` / `500 km`), category tabs (`All`, `Hackathons`, `Internships`, `Quizzes`, `Competitions`), and distance badges (`In your city` / `~XX km away`).

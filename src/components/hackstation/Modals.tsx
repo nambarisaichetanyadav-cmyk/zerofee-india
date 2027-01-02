@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { Bell, ShieldCheck, X } from 'lucide-react';
 import { SignIn, SignUp } from '@clerk/clerk-react';
 import {
-  MVGR_BRANCHES,
-  MVGR_DOMAIN,
-  MVGR_YEARS,
+  STUDENT_BRANCHES,
+  STUDENT_YEARS,
+  canHaveBio,
   isClerkConfigured,
-  isMvgrEmail,
-} from '../../lib/mvgr';
+} from '../../lib/authConfig';
 import type {
   DestinationKind,
   EventSubmission,
@@ -34,7 +33,7 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [branch, setBranch] = useState<string>('CSE');
-  const [year, setYear] = useState<string>('2nd Year');
+  const [year, setYear] = useState<string>('1st Year');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -43,16 +42,12 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleanedEmail = email.trim().toLowerCase();
-    if (!cleanedEmail || password.length < 6) {
+    if (!cleanedEmail || !cleanedEmail.includes('@') || password.length < 6) {
       setError('Enter a valid email and password (6+ characters).');
       return;
     }
-    if (!isMvgrEmail(cleanedEmail)) {
-      setError(`MVGR College students only — please sign in with your @${MVGR_DOMAIN} university email.`);
-      return;
-    }
     if (mode === 'signup' && !name.trim()) {
-      setError('Enter your name for your MVGR Travel Pass.');
+      setError('Enter your name for your Travel Pass.');
       return;
     }
     setBusy(true);
@@ -76,10 +71,10 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
           <div>
             <p className="inline-flex items-center gap-1 font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#FFD400]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              MVGR Exclusive · @{MVGR_DOMAIN}
+              Open to All Students
             </p>
             <h2 className="mt-0.5 font-display text-[20px] font-bold uppercase text-white">
-              {mode === 'signup' ? 'Issue MVGR Travel Pass' : 'MVGR Student Sign In'}
+              {mode === 'signup' ? 'Create Your Travel Pass' : 'Sign In to HackStation'}
             </h2>
           </div>
           <button type="button" onClick={onClose} className="text-white hover:text-[#FFD400] cursor-pointer" aria-label="Close auth modal">
@@ -90,27 +85,23 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
         {isClerkConfigured ? (
           <div className="max-h-[82dvh] overflow-y-auto p-4 thin-scroll">
             <p className="mb-3 rounded-lg border border-[#FFD400]/40 bg-[#FFD400]/10 px-3 py-2 text-[11px] font-semibold text-[#FFD400]">
-              Use your official <strong>@{MVGR_DOMAIN}</strong> university email to create teams and invite classmates across branches.
+              Sign in securely with <strong>Google</strong> or any email via Clerk.
             </p>
             <div className="flex justify-center">
-              {mode === 'signup' ? (
-                <SignUp routing="virtual" />
-              ) : (
-                <SignIn routing="virtual" />
-              )}
+              {mode === 'signup' ? <SignUp routing="virtual" /> : <SignIn routing="virtual" />}
             </div>
             <button
               type="button"
               onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}
               className="mt-3 w-full text-center text-[12px] font-semibold text-[#FFD400] underline cursor-pointer"
             >
-              {mode === 'signup' ? 'Already have an MVGR pass? Sign in' : 'New student? Create your MVGR pass'}
+              {mode === 'signup' ? 'Already have a pass? Sign in' : 'New student? Create your pass'}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-[13px]">
             <p className="rounded-lg border border-[#2f2f2f] bg-[#FFD400] px-3 py-2 text-[11px] font-semibold text-[#0a0a0a]">
-              <strong>MVGR Students Only:</strong> Use your <strong>@{MVGR_DOMAIN}</strong> email. Add <code className="font-mono-num">VITE_CLERK_PUBLISHABLE_KEY</code> on Vercel for live Clerk email verification across all students.
+              Add <code className="font-mono-num">VITE_CLERK_PUBLISHABLE_KEY</code> on Vercel for live Google Sign-In via Clerk.
             </p>
             {mode === 'signup' && (
               <>
@@ -122,7 +113,7 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
                   <div>
                     <label className="mb-1 block text-[11px] font-bold uppercase">Branch</label>
                     <select value={branch} onChange={(e) => setBranch(e.target.value)} className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-2 text-white">
-                      {MVGR_BRANCHES.map((b) => (
+                      {STUDENT_BRANCHES.map((b) => (
                         <option key={b} value={b}>{b}</option>
                       ))}
                     </select>
@@ -130,21 +121,24 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
                   <div>
                     <label className="mb-1 block text-[11px] font-bold uppercase">Year</label>
                     <select value={year} onChange={(e) => setYear(e.target.value)} className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-2 text-white">
-                      {MVGR_YEARS.map((y) => (
+                      {STUDENT_YEARS.map((y) => (
                         <option key={y} value={y}>{y}</option>
                       ))}
                     </select>
                   </div>
                 </div>
+                <p className="text-[11px] text-[#a3a3a3]">
+                  {canHaveBio(year) ? 'Public bio unlocked (3rd Year+).' : 'No bio needed yet — unlocks from 3rd Year.'}
+                </p>
               </>
             )}
             <div>
-              <label className="mb-1 block text-[11px] font-bold uppercase">University Email (@{MVGR_DOMAIN})</label>
+              <label className="mb-1 block text-[11px] font-bold uppercase">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={`rollno@${MVGR_DOMAIN}`}
+                placeholder="you@gmail.com or college email"
                 className="h-10 w-full rounded-lg border border-[#333333] bg-[#141414] px-3 text-white focus:border-[#FFD400] focus:outline-none"
               />
             </div>
@@ -154,14 +148,14 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
             </div>
             {error && <p className="text-[12px] font-bold text-[#FFD400]">{error}</p>}
             <button type="submit" disabled={busy} className="rail-btn-primary h-11 w-full text-[13px] uppercase cursor-pointer">
-              {busy ? 'Processing…' : mode === 'signup' ? 'Create MVGR Travel Pass' : 'Sign In'}
+              {busy ? 'Processing…' : mode === 'signup' ? 'Create Travel Pass' : 'Sign In'}
             </button>
             <button
               type="button"
               onClick={() => { setError(null); setMode(mode === 'signup' ? 'signin' : 'signup'); }}
               className="w-full pt-1 text-center text-[12px] font-semibold text-[#d4d4d4] underline hover:text-[#FFD400] cursor-pointer"
             >
-              {mode === 'signup' ? 'Already have a pass? Sign in' : 'New student? Issue an MVGR Travel Pass'}
+              {mode === 'signup' ? 'Already have a pass? Sign in' : 'New student? Create a free Travel Pass'}
             </button>
           </form>
         )}

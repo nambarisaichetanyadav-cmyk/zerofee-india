@@ -9,13 +9,8 @@ import {
   type HackStationState,
 } from './lib/hackstationStore';
 import { matchBuilders } from './lib/matching';
-import {
-  MVGR_COLLEGE_NAME,
-  MVGR_DOMAIN,
-  extractMvgrBranchHint,
-  isClerkConfigured,
-  isMvgrEmail,
-} from './lib/mvgr';
+import { canHaveBio, isClerkConfigured } from './lib/authConfig';
+import { AuthGate } from './components/hackstation/AuthGate';
 import { ClerkBridge, type ClerkSyncUser } from './components/hackstation/ClerkBridge';
 import type { Opportunity, SyncMeta } from './types';
 import type {
@@ -55,21 +50,22 @@ function makeDefaultPass(
   id: string,
   email: string,
   name: string,
-  meta?: { branch?: string; year?: string; avatarUrl?: string }
+  meta?: { college?: string; branch?: string; year?: string; teamRole?: string; avatarUrl?: string }
 ): TravelPass {
   return {
     id,
     email,
     name,
     avatarUrl: meta?.avatarUrl || '',
-    college: MVGR_COLLEGE_NAME,
-    branch: meta?.branch || extractMvgrBranchHint(email) || 'CSE',
-    year: meta?.year || '2nd Year',
+    college: meta?.college || '',
+    branch: meta?.branch || 'CSE',
+    year: meta?.year || '1st Year',
+    teamRole: meta?.teamRole || 'Beginner (Ready to Learn)',
     rollNumber: '',
-    location: 'Vizianagaram, AP',
+    location: '',
     bio: '',
     skills: [],
-    experienceLevel: 'Intermediate',
+    experienceLevel: meta?.year && /^(1st|2nd)/i.test(meta.year) ? 'Beginner' : 'Intermediate',
     interests: [],
     projects: [],
     achievements: [],
@@ -106,7 +102,6 @@ export function App() {
   const [submitOpen, setSubmitOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [nonMvgrEmail, setNonMvgrEmail] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const clerkSignOutRef = useRef<(() => Promise<void>) | null>(null);
 
@@ -229,7 +224,6 @@ export function App() {
   }, []);
 
   const handleClerkSignedIn = useCallback((u: ClerkSyncUser) => {
-    setNonMvgrEmail(null);
     setAuthOpen(false);
     setStore((prev) => {
       const exists = prev.profiles.some((p) => p.id === u.id);
@@ -247,14 +241,7 @@ export function App() {
     });
   }, []);
 
-  const handleClerkRejected = useCallback((email: string) => {
-    setNonMvgrEmail(email);
-    setAuthOpen(false);
-    setStore((prev) => ({ ...prev, currentUserId: null }));
-  }, []);
-
   const handleClerkSignedOut = useCallback(() => {
-    setNonMvgrEmail(null);
     setStore((prev) => (prev.currentUserId ? { ...prev, currentUserId: null } : prev));
   }, []);
 
@@ -339,28 +326,27 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  // MVGR-exclusive auth handler (Clerk handles real auth when configured; local fallback enforces @mvgrce.edu.in)
+  // Universal student auth handler (Clerk Google/Email when configured; local session fallback otherwise)
   async function handleAuth(
     mode: 'signin' | 'signup',
     email: string,
     _password: string,
     name: string,
-    meta?: { branch: string; year: string }
+    meta?: { college?: string; branch?: string; year?: string; teamRole?: string }
   ): Promise<string | null> {
-    if (!isMvgrEmail(email)) {
-      return `MVGR College students only — please use your @${MVGR_DOMAIN} email address.`;
+    if (!email.includes('@')) {
+      return 'Enter a valid email address.';
     }
 
-    // Local browser session fallback (until VITE_CLERK_PUBLISHABLE_KEY is added on Vercel)
     if (mode === 'signin') {
       const existing = store.profiles.find(
         (p) => p.email.toLowerCase() === email.toLowerCase()
       );
       if (!existing) {
-        return 'No local MVGR Travel Pass found for that email. Switch to Sign Up to create one.';
+        return 'No Travel Pass found for that email yet. Switch to Sign Up to create one.';
       }
       setStore((prev) => ({ ...prev, currentUserId: existing.id }));
-      toast(`Signed in as ${existing.name}.`, 'success');
+      toast(`Welcome back, ${existing.name}!`, 'success');
       return null;
     }
 
@@ -369,7 +355,7 @@ export function App() {
     );
     if (exists) {
       setStore((prev) => ({ ...prev, currentUserId: exists.id }));
-      toast(`Welcome back, ${exists.name}.`, 'success');
+      toast(`Welcome back, ${exists.name}!`, 'success');
       return null;
     }
 
@@ -382,13 +368,13 @@ export function App() {
       notifications: pushNotif(prev, {
         userId: uid,
         kind: 'submission',
-        title: 'MVGR Travel Pass issued',
-        body: 'Complete your skills & branch preferences to find cross-branch teammates.',
-        linkView: 'profile',
+        title: 'Travel Pass issued',
+        body: 'Check Team Finder for our First-Timer Playbook and cross-branch teammates.',
+        linkView: 'crew',
       }),
     }));
-    toast('MVGR Travel Pass issued. Complete your skills to match!', 'success');
-    setActiveView('profile');
+    toast(`All aboard, ${name}! Your Travel Pass is ready.`, 'success');
+    setActiveView('station');
     return null;
   }
 
@@ -396,16 +382,20 @@ export function App() {
     if (isClerkConfigured && clerkSignOutRef.current) {
       await clerkSignOutRef.current();
     }
-    setNonMvgrEmail(null);
     setStore((prev) => ({ ...prev, currentUserId: null }));
     setActiveView('station');
     toast('Signed out.');
   }
 
   function handleSaveProfile(updated: TravelPass) {
+    // Enforce bio policy strictly: only 3rd Year+ may store a public bio
+    const enforced: TravelPass = {
+      ...updated,
+      bio: canHaveBio(updated.year) ? updated.bio : '',
+    };
     setStore((prev) => ({
       ...prev,
-      profiles: prev.profiles.map((p) => (p.id === updated.id ? updated : p)),
+      profiles: prev.profiles.map((p) => (p.id === enforced.id ? enforced : p)),
     }));
     toast('Travel Pass saved.', 'success');
   }
@@ -735,6 +725,31 @@ export function App() {
     }));
   }
 
+  if (!currentUser) {
+    return (
+      <>
+        {isClerkConfigured && (
+          <ClerkBridge
+            onSignedIn={handleClerkSignedIn}
+            onSignedOut={handleClerkSignedOut}
+            registerSignOut={registerClerkSignOut}
+          />
+        )}
+        <AuthGate
+          liveCount={destinations.length}
+          onLocalSignIn={(d) =>
+            handleAuth(d.mode, d.email, d.password, d.name, {
+              college: d.college,
+              branch: d.branch,
+              year: d.year,
+              teamRole: d.roleTitle,
+            })
+          }
+        />
+      </>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#0a0a0a] text-white">
       <div className="hs-grain" aria-hidden="true" />
@@ -760,25 +775,9 @@ export function App() {
       {isClerkConfigured && (
         <ClerkBridge
           onSignedIn={handleClerkSignedIn}
-          onRejectedNonMvgr={handleClerkRejected}
           onSignedOut={handleClerkSignedOut}
           registerSignOut={registerClerkSignOut}
         />
-      )}
-
-      {nonMvgrEmail && (
-        <div className="border-b-2 border-[#FFD400] bg-[#1a1600] px-4 py-3 text-center text-[13px] text-white" role="alert">
-          <strong className="text-[#FFD400]">MVGR Students Only:</strong> Signed in as{' '}
-          <span className="font-mono-num">{nonMvgrEmail}</span>. Please sign out and use your{' '}
-          <strong className="text-[#FFD400]">@{MVGR_DOMAIN}</strong> university email.{' '}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="ml-2 rounded bg-[#FFD400] px-2.5 py-1 text-[11px] font-bold uppercase text-[#0a0a0a] cursor-pointer"
-          >
-            Sign Out
-          </button>
-        </div>
       )}
 
       <main id="main-content" className="relative z-0 flex-1">
@@ -971,7 +970,7 @@ export function App() {
                 <div className="mt-4 flex items-center gap-3">
                   <div className="barcode-strip-light" aria-hidden="true" />
                   <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[#FFD400]">
-                    {isClerkConfigured ? 'CLERK AUTH LIVE · MVGR' : 'MVGR EXCLUSIVE · @' + MVGR_DOMAIN}
+                    {isClerkConfigured ? 'CLERK · GOOGLE AUTH LIVE' : 'OPEN TO ALL STUDENTS'}
                   </span>
                 </div>
               </div>

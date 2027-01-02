@@ -1,5 +1,5 @@
 import type { ExperienceLevel, MatchResult, TravelPass } from '../types/hackstation';
-import { shortBranch } from './mvgr';
+import { shortBranch } from './authConfig';
 
 const EXP_RANK: Record<ExperienceLevel, number> = {
   Beginner: 1,

@@ -175,7 +175,6 @@ export function StationHome({
   onOpenDetail,
   onNavigate,
   onOpenProfile,
-  onOpenAuth,
   onSelectCategory,
 }: StationHomeProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -382,7 +381,7 @@ export function StationHome({
                   <span>{destinations.length} Free (₹0) Live Opportunities</span>
                 </div>
                 <span className="inline-flex items-center rounded-full border border-[#333333] bg-[#141414] px-3 py-1 font-mono-num text-[10px] font-bold uppercase tracking-wider text-white">
-                  MVGR Students · @mvgrce.edu.in
+                  Open to All Students
                 </span>
               </div>
 
@@ -837,15 +836,15 @@ export function StationHome({
               <div>
                 <p className="inline-flex items-center gap-1.5 font-ui text-[15px] font-bold text-white">
                   <Sparkles className="h-4 w-4 text-[#FFD400]" aria-hidden="true" />
-                  MVGR Cross-Branch Teams · @mvgrce.edu.in
+                  Beginner-Friendly Cross-Branch Teams
                 </p>
                 <p className="mt-1 max-w-xl text-[13px] text-[#a3a3a3]">
-                  Sign in with your MVGR university email to team up across CSE, CSM, CSD, ECE, EEE, MECH, CIVIL, CHEM, IT &amp; MBA — zero fake profiles.
+                  New to hackathons? Pick your learning role, use ready icebreakers, and pair up with students &amp; senior mentors (3rd/4th year) across branches.
                 </p>
               </div>
             </div>
-            <button type="button" onClick={onOpenAuth} className="rail-btn-primary mt-4 h-10 shrink-0 px-5 text-[12px] uppercase tracking-wider sm:mt-0 cursor-pointer">
-              Sign In (@mvgrce.edu.in)
+            <button type="button" onClick={() => onNavigate('crew')} className="rail-btn-primary mt-4 h-10 shrink-0 px-5 text-[12px] uppercase tracking-wider sm:mt-0 cursor-pointer">
+              Open Team Finder
             </button>
           </div>
         ) : (

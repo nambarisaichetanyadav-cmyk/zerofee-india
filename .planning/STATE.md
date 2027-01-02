@@ -8,6 +8,10 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-02 — Opened HackStation to **all college students** with **required Sign-In Gate (Google Sign-In via Clerk)**, **3rd-Year+ Bio rule**, and **Beginner-Friendly Team Finder**:
+  - Added full-screen `AuthGate.tsx` on entry with prominent **Continue with Google** (live via Clerk when `VITE_CLERK_PUBLISHABLE_KEY` is configured), Year/Branch/Role onboarding, and universal email access (removed `@mvgrce.edu.in`-only block).
+  - Strictly locked **Biography** for **1st & 2nd Year** students across UI (`ProfileViews.tsx`, `CrewView.tsx`, `PublicProfileModal`) and state (`handleSaveProfile` in `App.tsx`); unlocks automatically from **3rd Year, 4th Year, and PG/MBA**.
+  - Upgraded `CrewView.tsx` for beginners: collapsible **4-Step First-Timer Playbook**, **Team Roles** selector, **`First-Timer Friendly Only`** & **`Senior Mentors (3rd/4th Yr)`** filters, **Balanced Team Checklist** on Create Crew, and **One-Click Icebreaker Templates** inside Request-to-Join & Invite modals.
 - 2027-01-02 — Converted auth & team-building to **MVGR College Exclusive (`@mvgrce.edu.in`) + Cross-Branch Teams + Clerk Auth** (`@clerk/clerk-react` + `@clerk/themes`):
   - Added `src/lib/mvgr.ts` (`@mvgrce.edu.in` domain guard, all 14 official MVGR branches & years, `shortBranch()`, `extractMvgrBranchHint()`).
   - Wired `<ClerkProvider>` in `src/main.tsx` + `ClerkBridge.tsx` (activates live free Clerk Auth the instant `VITE_CLERK_PUBLISHABLE_KEY` is added on Vercel; rejects non-`@mvgrce.edu.in` accounts with clear sign-out alert; local fallback also strictly enforces `@mvgrce.edu.in`).

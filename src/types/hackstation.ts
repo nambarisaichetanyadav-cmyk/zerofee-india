@@ -85,6 +85,7 @@ export interface TravelPass {
   branch?: string;
   year?: string;
   rollNumber?: string;
+  teamRole?: string;
   location: string;
   bio: string;
   skills: string[];
@@ -113,6 +114,8 @@ export interface Crew {
   hackathonTitle: string;
   requiredSkills: string[];
   preferredBranches?: string[];
+  rolesNeeded?: string[];
+  beginnerFriendly?: boolean;
   maxSize: number;
   visibility: 'public' | 'invite_only';
   ownerId: string;

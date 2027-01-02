@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Bell, ShieldCheck, X } from 'lucide-react';
-import { SignIn, SignUp } from '@clerk/clerk-react';
+import { SignIn, SignUp } from '@clerk/react';
 import {
   STUDENT_BRANCHES,
   STUDENT_YEARS,
@@ -88,7 +88,7 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
               Sign in securely with <strong>Google</strong> or any email via Clerk.
             </p>
             <div className="flex justify-center">
-              {mode === 'signup' ? <SignUp routing="virtual" /> : <SignIn routing="virtual" />}
+              {mode === 'signup' ? <SignUp routing="hash" /> : <SignIn routing="hash" />}
             </div>
             <button
               type="button"

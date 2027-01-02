@@ -12,7 +12,7 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom'],
           icons: ['lucide-react'],
-          clerk: ['@clerk/clerk-react', '@clerk/themes'],
+          clerk: ['@clerk/react', '@clerk/ui'],
         },
       },
     },

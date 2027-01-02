@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useClerk, useUser } from '@clerk/clerk-react';
+import { useClerk, useUser } from '@clerk/react';
 
 export interface ClerkSyncUser {
   id: string;

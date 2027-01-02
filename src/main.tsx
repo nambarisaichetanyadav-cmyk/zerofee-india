@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ClerkProvider } from '@clerk/clerk-react';
-import { dark } from '@clerk/themes';
+import { ClerkProvider } from '@clerk/react';
+import { dark } from '@clerk/ui/themes';
 import { CLERK_PUBLISHABLE_KEY, isClerkConfigured } from './lib/authConfig';
 import App from './App';
 import './index.css';
@@ -14,15 +14,15 @@ createRoot(rootEl).render(
       <ClerkProvider
         publishableKey={CLERK_PUBLISHABLE_KEY}
         appearance={{
-          baseTheme: dark,
+          theme: dark,
           variables: {
             colorPrimary: '#FFD400',
             colorPrimaryForeground: '#0A0A0A',
             colorBackground: '#141414',
-            colorInputBackground: '#0A0A0A',
-            colorInputText: '#FFFFFF',
-            colorText: '#FFFFFF',
-            colorTextSecondary: '#A3A3A3',
+            colorInput: '#0A0A0A',
+            colorInputForeground: '#FFFFFF',
+            colorForeground: '#FFFFFF',
+            colorMutedForeground: '#A3A3A3',
             borderRadius: '0.5rem',
           },
         }}

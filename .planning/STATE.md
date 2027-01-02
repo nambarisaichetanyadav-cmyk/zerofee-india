@@ -8,6 +8,7 @@
 - **Next Action:** Verify live HackStation deployment on Vercel with Obscura; once user frees a Supabase free project slot (or supplies `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`), apply `supabase/schema.sql` and wire env vars on Vercel.
 
 ## Recent Progress
+- 2027-01-02 — Upgraded Clerk SDK from Core 2 (`@clerk/clerk-react`) to **Clerk Core 3 (`@clerk/react@6.22.4` + `@clerk/ui@1.48.0`)** with `routing="hash"` and Core 3 `appearance.theme: dark` variables so Sign-Up & Google Sign-In work live without the outdated-SDK block.
 - 2027-01-02 — Opened HackStation to **all college students** with **required Sign-In Gate (Google Sign-In via Clerk)**, **3rd-Year+ Bio rule**, and **Beginner-Friendly Team Finder**:
   - Added full-screen `AuthGate.tsx` on entry with prominent **Continue with Google** (live via Clerk when `VITE_CLERK_PUBLISHABLE_KEY` is configured), Year/Branch/Role onboarding, and universal email access (removed `@mvgrce.edu.in`-only block).
   - Strictly locked **Biography** for **1st & 2nd Year** students across UI (`ProfileViews.tsx`, `CrewView.tsx`, `PublicProfileModal`) and state (`handleSaveProfile` in `App.tsx`); unlocks automatically from **3rd Year, 4th Year, and PG/MBA**.

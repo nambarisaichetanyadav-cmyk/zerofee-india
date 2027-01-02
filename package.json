@@ -12,8 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@clerk/clerk-react": "^5.61.12",
-    "@clerk/themes": "^2.4.57",
+    "@clerk/react": "^6.22.4",
+    "@clerk/ui": "^1.48.0",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.0.0",
     "react": "^19.1.0",

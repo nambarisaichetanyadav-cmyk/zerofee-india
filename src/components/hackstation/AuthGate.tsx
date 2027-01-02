@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, ShieldCheck, Sparkles, Users } from 'lucide-react';
-import { SignIn, SignUp } from '@clerk/clerk-react';
+import { SignIn, SignUp } from '@clerk/react';
 import {
   STUDENT_BRANCHES,
   STUDENT_YEARS,
@@ -155,7 +155,7 @@ export function AuthGate({ liveCount, onLocalSignIn }: AuthGateProps) {
                     Sign in securely with <strong className="text-white">Google</strong> or email via Clerk.
                   </p>
                   <div className="flex justify-center">
-                    {mode === 'signup' ? <SignUp routing="virtual" /> : <SignIn routing="virtual" />}
+                    {mode === 'signup' ? <SignUp routing="hash" /> : <SignIn routing="hash" />}
                   </div>
                   <button
                     type="button"

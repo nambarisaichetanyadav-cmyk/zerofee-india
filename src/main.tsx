@@ -7,12 +7,18 @@ import App from './App';
 import './index.css';
 
 const rootEl = document.getElementById('root')!;
+const appOrigin = typeof window !== 'undefined' ? window.location.origin : '/';
 
 createRoot(rootEl).render(
   <StrictMode>
     {isClerkConfigured && CLERK_PUBLISHABLE_KEY ? (
       <ClerkProvider
         publishableKey={CLERK_PUBLISHABLE_KEY}
+        signInForceRedirectUrl={appOrigin}
+        signUpForceRedirectUrl={appOrigin}
+        signInFallbackRedirectUrl={appOrigin}
+        signUpFallbackRedirectUrl={appOrigin}
+        afterSignOutUrl={appOrigin}
         appearance={{
           theme: dark,
           variables: {

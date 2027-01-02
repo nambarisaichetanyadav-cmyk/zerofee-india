@@ -155,7 +155,19 @@ export function AuthGate({ liveCount, onLocalSignIn }: AuthGateProps) {
                     Sign in securely with <strong className="text-white">Google</strong> or email via Clerk.
                   </p>
                   <div className="flex justify-center">
-                    {mode === 'signup' ? <SignUp routing="hash" /> : <SignIn routing="hash" />}
+                    {mode === 'signup' ? (
+                      <SignUp
+                        routing="hash"
+                        forceRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                        fallbackRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                      />
+                    ) : (
+                      <SignIn
+                        routing="hash"
+                        forceRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                        fallbackRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                      />
+                    )}
                   </div>
                   <button
                     type="button"

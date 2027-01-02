@@ -88,7 +88,19 @@ export function AuthModal({ open, onClose, onSubmitAuth }: AuthModalProps) {
               Sign in securely with <strong>Google</strong> or any email via Clerk.
             </p>
             <div className="flex justify-center">
-              {mode === 'signup' ? <SignUp routing="hash" /> : <SignIn routing="hash" />}
+              {mode === 'signup' ? (
+                <SignUp
+                  routing="hash"
+                  forceRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                  fallbackRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                />
+              ) : (
+                <SignIn
+                  routing="hash"
+                  forceRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                  fallbackRedirectUrl={typeof window !== 'undefined' ? window.location.origin : '/'}
+                />
+              )}
             </div>
             <button
               type="button"
